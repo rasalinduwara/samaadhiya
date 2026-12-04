@@ -2,6 +2,8 @@ export interface Palette {
   id: string;
   name: string;
   colors: readonly string[];
+  custom?: boolean;
+  updatedAt?: number;
 }
 
 /** Curated, low-stimulation palettes (8 swatches each). */
@@ -35,6 +37,6 @@ export const PALETTES: readonly Palette[] = [
 
 export const DEFAULT_PALETTE_ID = PALETTES[0]!.id;
 
-export function getPalette(id: string): Palette {
-  return PALETTES.find((p) => p.id === id) ?? PALETTES[0]!;
+export function getPalette(id: string, customPalettes: readonly Palette[] = []): Palette {
+  return customPalettes.find((p) => p.id === id) ?? PALETTES.find((p) => p.id === id) ?? PALETTES[0]!;
 }

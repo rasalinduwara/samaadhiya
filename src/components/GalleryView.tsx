@@ -4,6 +4,7 @@ import type { ArtworkMeta, Category, Tier } from '../types';
 import { CATEGORY_INFO, CATEGORY_ORDER, TIER_INFO, TIER_ORDER } from '../types';
 import { pickDailyMandala, useCatalog } from '../hooks/useCatalog';
 import { loadAllSaved, type SavedArt } from '../store/persistence';
+import { useStudioStore } from '../store/useStudioStore';
 import { navigate } from '../hooks/useHashRoute';
 import { TopUtilityBar } from './TopUtilityBar';
 import { ArtworkThumb } from './ArtworkThumb';
@@ -74,7 +75,11 @@ export function GalleryView() {
   const { artworks, error } = useCatalog();
   const [tier, setTier] = useState<TierFilter>('all');
   const [collection, setCollection] = useState<CollectionFilter>('all');
-  const [saved] = useState(() => loadAllSaved());
+  const syncVersion = useStudioStore((s) => s.syncVersion);
+  const saved = useMemo(() => {
+    void syncVersion;
+    return loadAllSaved();
+  }, [syncVersion]);
   const daily = useMemo(() => (artworks ? pickDailyMandala(artworks) : undefined), [artworks]);
   const hasSaved = Object.keys(saved).length > 0;
 

@@ -15,6 +15,7 @@ import {
   type ParsedArtwork,
 } from '../engine/svgColoring';
 import { createDebounced, loadFills, saveFills } from '../store/persistence';
+import { pushArtwork } from '../store/cloudSync';
 import { useStudioStore } from '../store/useStudioStore';
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
@@ -88,11 +89,25 @@ export function SvgColoringStudio({ artwork }: { artwork: ArtworkMeta }) {
     appliedRef.current = fills;
   }, [fills, status]);
 
-  // ---- Auto-save --------------------------------------------------------------
-  const saverRef = useRef(createDebounced((f: FillState) => saveFills(artwork.id, f), 400));
+  // ---- Auto-save (localStorage + optional cloud sync) -------------------------
+  const saverRef = useRef(
+    createDebounced((f: FillState) => {
+      const ts = saveFills(artwork.id, f);
+      void pushArtwork(artwork.id, f, ts);
+    }, 400),
+  );
   useEffect(() => {
     if (status === 'ready') saverRef.current(fills);
   }, [fills, status]);
+
+  // Refresh from localStorage if cloud sync pulled newer progress
+  const syncVersion = useStudioStore((s) => s.syncVersion);
+  useEffect(() => {
+    if (syncVersion === 0) return;
+    const loaded = loadFills(artwork.id);
+    fillsRef.current = loaded;
+    setFills(loaded);
+  }, [syncVersion, artwork.id]);
   useEffect(() => {
     const saver = saverRef.current;
     const flush = () => saver.flush();

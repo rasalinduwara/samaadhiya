@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronUp, Palette as PaletteIcon, Plus } from 'lucide-react';
-import { PALETTES, getPalette } from '../constants/palettes';
+import { ChevronUp, Palette as PaletteIcon, Pencil, Plus, Trash2 } from 'lucide-react';
+import { PALETTES, getPalette, type Palette } from '../constants/palettes';
 import { useStudioStore } from '../store/useStudioStore';
+import { pushPalette, removeCloudPalette } from '../store/cloudSync';
+import { PaletteEditorModal } from './PaletteEditorModal';
 
 /** Bottom floating toolbar shell, shared across studios. Fades away in Zen Mode. */
 export function FloatingDock({ children }: { children: React.ReactNode }) {
@@ -22,15 +24,20 @@ export function DockGroup({ children, className = '' }: { children: React.ReactN
   return <div className={`flex items-center gap-0.5 ${className}`}>{children}</div>;
 }
 
-/** Palette swatches, palette switcher, and the subtle custom color picker. */
+/** Palette swatches, palette switcher (curated + user-created), and custom color picker. */
 export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
   const paletteId = useStudioStore((s) => s.paletteId);
+  const customPalettes = useStudioStore((s) => s.customPalettes);
   const color = useStudioStore((s) => s.color);
   const customColor = useStudioStore((s) => s.customColor);
   const setColor = useStudioStore((s) => s.setColor);
   const setPalette = useStudioStore((s) => s.setPalette);
-  const palette = getPalette(paletteId);
+  const saveCustomPalette = useStudioStore((s) => s.saveCustomPalette);
+  const deleteCustomPalette = useStudioStore((s) => s.deleteCustomPalette);
+
+  const palette = getPalette(paletteId, customPalettes);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<{ mode: 'new' } | { mode: 'edit'; palette: Palette } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,90 +51,179 @@ export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
 
   const isCustomActive = !palette.colors.includes(color) && color === customColor;
 
+  const handleSavePalette = (data: { id?: string; name: string; colors: string[] }) => {
+    const saved = saveCustomPalette(data);
+    void pushPalette(saved);
+  };
+
+  const handleDeletePalette = (id: string) => {
+    deleteCustomPalette(id);
+    void removeCloudPalette(id);
+  };
+
   return (
-    <div ref={ref} className={`relative flex items-center gap-1 transition-opacity ${dimmed ? 'opacity-50' : ''}`}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={`flex h-10 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink ${open ? 'bg-surface-2 text-ink' : ''}`}
-        aria-label={`Palette: ${palette.name}. Change palette`}
-        title="Change palette"
-      >
-        <PaletteIcon size={17} />
-        <ChevronUp size={13} className={`transition-transform ${open ? '' : 'rotate-180'}`} />
-      </button>
-
-      <div className="flex items-center gap-1" role="radiogroup" aria-label={`${palette.name} colors`}>
-        {palette.colors.map((c) => {
-          const active = c === color;
-          return (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              aria-label={`Color ${c}`}
-              onClick={() => setColor(c)}
-              className="relative flex h-8 w-8 items-center justify-center rounded-full sm:h-9 sm:w-9"
-            >
-              <span
-                className={`block rounded-full transition-all duration-200 ${active ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-6 w-6 sm:h-7 sm:w-7'}`}
-                style={{
-                  background: c,
-                  boxShadow: active ? `0 0 0 2px var(--bg), 0 0 0 3.5px ${c}` : 'inset 0 0 0 1px rgba(0,0,0,0.12)',
-                }}
-              />
-            </button>
-          );
-        })}
-        <label
-          className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full sm:h-9 sm:w-9"
-          title="Custom color"
+    <>
+      <div ref={ref} className={`relative flex items-center gap-1 transition-opacity ${dimmed ? 'opacity-50' : ''}`}>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className={`flex h-10 items-center gap-1 rounded-full px-2.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink ${open ? 'bg-surface-2 text-ink' : ''}`}
+          aria-label={`Palette: ${palette.name}. Change palette`}
+          title={`Palette: ${palette.name}`}
         >
-          <span
-            className="flex h-6 w-6 items-center justify-center rounded-full sm:h-7 sm:w-7"
-            style={{
-              background: isCustomActive ? customColor : `conic-gradient(from 0deg, #C87A5B, #D6CFA3, #7FA087, #8FB3B0, #8796C2, #A08DB8, #C87A5B)`,
-              boxShadow: isCustomActive ? `0 0 0 2px var(--bg), 0 0 0 3.5px ${customColor}` : undefined,
-              opacity: isCustomActive ? 1 : 0.75,
-            }}
-          >
-            {!isCustomActive && <Plus size={12} className="text-[#2C2926]" />}
-          </span>
-          <input
-            type="color"
-            value={customColor}
-            onChange={(e) => setColor(e.target.value.toUpperCase(), true)}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            aria-label="Choose a custom color"
-          />
-        </label>
-      </div>
+          <PaletteIcon size={17} />
+          <ChevronUp size={13} className={`transition-transform ${open ? '' : 'rotate-180'}`} />
+        </button>
 
-      {open && (
-        <div className="glass fade-up absolute bottom-14 left-0 z-40 w-64 rounded-2xl p-1.5">
-          {PALETTES.map((p) => (
+        <div className="flex items-center gap-1" role="radiogroup" aria-label={`${palette.name} colors`}>
+          {palette.colors.map((c, idx) => {
+            const active = c === color;
+            return (
+              <button
+                key={`${c}-${idx}`}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={`Color ${c}`}
+                onClick={() => setColor(c)}
+                className="relative flex h-8 w-8 items-center justify-center rounded-full sm:h-9 sm:w-9"
+              >
+                <span
+                  className={`block rounded-full transition-all duration-200 ${active ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-6 w-6 sm:h-7 sm:w-7'}`}
+                  style={{
+                    background: c,
+                    boxShadow: active ? `0 0 0 2px var(--bg), 0 0 0 3.5px ${c}` : 'inset 0 0 0 1px rgba(0,0,0,0.12)',
+                  }}
+                />
+              </button>
+            );
+          })}
+          <label
+            className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full sm:h-9 sm:w-9"
+            title="Custom color"
+          >
+            <span
+              className="flex h-6 w-6 items-center justify-center rounded-full sm:h-7 sm:w-7"
+              style={{
+                background: isCustomActive
+                  ? customColor
+                  : `conic-gradient(from 0deg, #C87A5B, #D6CFA3, #7FA087, #8FB3B0, #8796C2, #A08DB8, #C87A5B)`,
+                boxShadow: isCustomActive ? `0 0 0 2px var(--bg), 0 0 0 3.5px ${customColor}` : undefined,
+                opacity: isCustomActive ? 1 : 0.75,
+              }}
+            >
+              {!isCustomActive && <Plus size={12} className="text-[#2C2926]" />}
+            </span>
+            <input
+              type="color"
+              value={customColor}
+              onChange={(e) => setColor(e.target.value.toUpperCase(), true)}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              aria-label="Choose a custom color"
+            />
+          </label>
+        </div>
+
+        {open && (
+          <div className="glass fade-up absolute bottom-14 left-0 z-40 max-h-[65vh] w-72 overflow-y-auto rounded-2xl p-1.5">
             <button
-              key={p.id}
               type="button"
               onClick={() => {
-                setPalette(p.id);
                 setOpen(false);
+                setEditing({ mode: 'new' });
               }}
-              className={`flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-2 ${
-                p.id === paletteId ? 'bg-surface-2' : ''
-              }`}
+              className="mb-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-accent transition-colors hover:bg-accent-soft"
             >
-              <span className="text-sm text-ink">{p.name}</span>
-              <span className="flex gap-1">
-                {p.colors.map((c) => (
-                  <span key={c} className="h-4 w-4 rounded-full" style={{ background: c }} />
-                ))}
-              </span>
+              <Plus size={15} />
+              Create custom palette
             </button>
-          ))}
-        </div>
+
+            {customPalettes.length > 0 && (
+              <>
+                <p className="px-3 pb-1 pt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-faint">Your palettes</p>
+                {customPalettes.map((p) => (
+                  <div
+                    key={p.id}
+                    className={`group flex items-center gap-1 rounded-xl transition-colors hover:bg-surface-2 ${
+                      p.id === paletteId ? 'bg-surface-2' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPalette(p.id);
+                        setOpen(false);
+                      }}
+                      className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-2.5 text-left"
+                    >
+                      <span className="truncate text-sm text-ink">{p.name}</span>
+                      <span className="flex gap-1">
+                        {p.colors.map((c, idx) => (
+                          <span key={`${c}-${idx}`} className="h-4 w-4 rounded-full" style={{ background: c }} />
+                        ))}
+                      </span>
+                    </button>
+                    <div className="flex shrink-0 items-center pr-1.5">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${p.name}`}
+                        title="Edit palette"
+                        onClick={() => {
+                          setOpen(false);
+                          setEditing({ mode: 'edit', palette: p });
+                        }}
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${p.name}`}
+                        title="Delete palette"
+                        onClick={() => handleDeletePalette(p.id)}
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-accent"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                <p className="px-3 pb-1 pt-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-faint">Curated</p>
+              </>
+            )}
+
+            {PALETTES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  setPalette(p.id);
+                  setOpen(false);
+                }}
+                className={`flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-2 ${
+                  p.id === paletteId ? 'bg-surface-2' : ''
+                }`}
+              >
+                <span className="text-sm text-ink">{p.name}</span>
+                <span className="flex gap-1">
+                  {p.colors.map((c) => (
+                    <span key={c} className="h-4 w-4 rounded-full" style={{ background: c }} />
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {editing && (
+        <PaletteEditorModal
+          initial={editing.mode === 'edit' ? editing.palette : null}
+          seedColors={palette.colors}
+          onSave={handleSavePalette}
+          onClose={() => setEditing(null)}
+        />
       )}
-    </div>
+    </>
   );
 }

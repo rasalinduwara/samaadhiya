@@ -18,17 +18,18 @@ export function loadFills(artworkId: string): FillState {
   }
 }
 
-export function saveFills(artworkId: string, fills: FillState): void {
+export function saveFills(artworkId: string, fills: FillState, updatedAt = Date.now()): number {
   try {
     if (Object.keys(fills).length === 0) {
       localStorage.removeItem(ART_PREFIX + artworkId);
     } else {
-      const data: SavedArt = { fills, updatedAt: Date.now() };
+      const data: SavedArt = { fills, updatedAt };
       localStorage.setItem(ART_PREFIX + artworkId, JSON.stringify(data));
     }
   } catch {
     /* storage full or unavailable — coloring continues in memory */
   }
+  return updatedAt;
 }
 
 /** All saved artworks: id → saved record. */

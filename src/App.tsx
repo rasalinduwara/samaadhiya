@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Eye } from 'lucide-react';
 import { useStudioStore } from './store/useStudioStore';
+import { initCloudAuth } from './store/cloudSync';
 import { useHashRoute, navigate } from './hooks/useHashRoute';
 import { useCatalog } from './hooks/useCatalog';
 import { ambientRain } from './engine/audioEngine';
@@ -44,6 +45,9 @@ export function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [route.name]);
+
+  // Initialize optional Supabase auth & cloud sync listener
+  useEffect(() => initCloudAuth(), []);
 
   // Stop procedural audio cleanly on unmount
   useEffect(() => () => ambientRain.stop(), []);
