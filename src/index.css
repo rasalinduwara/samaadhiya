@@ -1,0 +1,238 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   Theme tokens — Warm Dark (default) and Warm Paper
+   --------------------------------------------------------------------------- */
+:root {
+  --bg: #1a1918;
+  --surface: #252321;
+  --surface-2: #2e2b28;
+  --ink: #e6e1d6;
+  --muted: #a39c8f;
+  --faint: #6f685e;
+  --border: rgba(230, 225, 214, 0.1);
+  --accent: #d98c5f;
+  --accent-soft: rgba(217, 140, 95, 0.16);
+  --line-color: #e6e1d6;
+  --canvas-bg: #22201e;
+  --shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+:root.light {
+  --bg: #f5f1e8;
+  --surface: #ede7da;
+  --surface-2: #e4ddcd;
+  --ink: #2c2926;
+  --muted: #6e665b;
+  --faint: #a59c8e;
+  --border: rgba(44, 41, 38, 0.12);
+  --accent: #b8653c;
+  --accent-soft: rgba(184, 101, 60, 0.13);
+  --line-color: #2c2926;
+  --canvas-bg: #faf6ee;
+  --shadow: 0 10px 40px -14px rgba(60, 45, 30, 0.28);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 400ms ease,
+    color 400ms ease;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Mandala SVG (inline, interactive)
+   --------------------------------------------------------------------------- */
+.mandala-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.mandala-svg [data-region-id] {
+  fill: var(--canvas-bg);
+  stroke: var(--line-color);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition:
+    fill 220ms ease,
+    stroke 400ms ease;
+}
+
+.mandala-host.is-erasing .mandala-svg [data-region-id] {
+  cursor: cell;
+}
+
+/* Gallery thumbnails: invert line art for the dark theme */
+:root:not(.light) .thumb-plain {
+  filter: invert(0.88) hue-rotate(180deg) sepia(0.12);
+}
+
+/* ---------------------------------------------------------------------------
+   Chrome & Zen Mode
+   --------------------------------------------------------------------------- */
+.chrome {
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+}
+
+.zen .chrome {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zen .chrome-top {
+  transform: translateY(-12px);
+}
+
+.zen .chrome-bottom {
+  transform: translateY(12px);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Range sliders */
+input[type='range'].calm-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  outline: none;
+}
+
+input[type='range'].calm-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  cursor: pointer;
+}
+
+input[type='range'].calm-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------------
+   Breathing ring (4-4-4)
+   --------------------------------------------------------------------------- */
+@keyframes breathe {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+  33.333% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  66.666% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+}
+
+.breathing-halo {
+  animation: breathe 12s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 600ms ease both;
+}
+
+@keyframes slow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.slow-spin {
+  animation: slow-spin 120s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathing-halo,
+  .slow-spin,
+  .fade-up {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

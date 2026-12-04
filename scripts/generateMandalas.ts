@@ -1,0 +1,563 @@
+/**
+ * Parametric SVG mandala generator for Samaadhiya.
+ *
+ * Composes concentric rings of mathematical motifs (lotus petals, scallops,
+ * star spikes, diamonds, lenses, beads, segmented bands) into guaranteed-closed,
+ * fillable SVG regions. Every region carries `data-region-id` and
+ * `data-sym-group` so the studio can fill single regions or whole radial groups.
+ *
+ * Layering contract: each motif ring first lays down "background" sectors whose
+ * radial boundaries run exactly along motif centerlines; the motifs are then
+ * painted on top, hiding those boundaries. Every visible gap is therefore its
+ * own closed, clickable region.
+ *
+ * Run with: npx tsx scripts/generateMandalas.ts
+ */
+import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export type Tier = 'gentle' | 'balanced' | 'intricate' | 'deep-focus';
+export type Category = 'botanical' | 'sacred-geometry' | 'celestial' | 'heritage-lanka' | 'minimalist';
+
+type MotifKind = 'sectors' | 'petals' | 'scallops' | 'spikes' | 'diamonds' | 'lenses' | 'beads' | 'band';
+
+interface ArtworkSpec {
+  id: string;
+  title: string;
+  tier: Tier;
+  category: Category;
+}
+
+interface Region {
+  kind: 'path' | 'circle';
+  d?: string;
+  cx?: number;
+  cy?: number;
+  r?: number;
+  group: string;
+  evenOdd?: boolean;
+}
+
+const C = 500;
+const R_MAX = 482;
+const TOP = -Math.PI / 2;
+
+export const TIER_RANGES: Record<Tier, [number, number]> = {
+  gentle: [20, 50],
+  balanced: [60, 150],
+  intricate: [160, 350],
+  'deep-focus': [400, 900],
+};
+
+// ---------------------------------------------------------------------------
+// Catalog of artworks (curated titles; geometry is procedurally generated)
+// ---------------------------------------------------------------------------
+export const ARTWORKS: ArtworkSpec[] = [
+  // Gentle
+  { id: 'lotus-dawn', title: 'Lotus Dawn', tier: 'gentle', category: 'botanical' },
+  { id: 'quiet-circle', title: 'Quiet Circle', tier: 'gentle', category: 'minimalist' },
+  { id: 'first-star', title: 'First Star', tier: 'gentle', category: 'celestial' },
+  { id: 'seed-of-calm', title: 'Seed of Calm', tier: 'gentle', category: 'sacred-geometry' },
+  { id: 'nelum-bloom', title: 'Nelum Bloom', tier: 'gentle', category: 'heritage-lanka' },
+  { id: 'single-breath', title: 'Single Breath', tier: 'gentle', category: 'minimalist' },
+  { id: 'jasmine-whisper', title: 'Jasmine Whisper', tier: 'gentle', category: 'botanical' },
+  { id: 'moonrise', title: 'Moonrise', tier: 'gentle', category: 'celestial' },
+  // Balanced
+  { id: 'morning-bloom', title: 'Morning Bloom', tier: 'balanced', category: 'botanical' },
+  { id: 'sandakada-pahana', title: 'Sandakada Pahana', tier: 'balanced', category: 'heritage-lanka' },
+  { id: 'golden-ratio', title: 'Golden Ratio', tier: 'balanced', category: 'sacred-geometry' },
+  { id: 'solstice', title: 'Solstice', tier: 'balanced', category: 'celestial' },
+  { id: 'still-water', title: 'Still Water', tier: 'balanced', category: 'minimalist' },
+  { id: 'fern-wheel', title: 'Fern Wheel', tier: 'balanced', category: 'botanical' },
+  { id: 'kandyan-liyawel', title: 'Kandyan Liyawel', tier: 'balanced', category: 'heritage-lanka' },
+  { id: 'vesica-calm', title: 'Vesica Calm', tier: 'balanced', category: 'sacred-geometry' },
+  // Intricate
+  { id: 'stained-glass-lotus', title: 'Stained Glass Lotus', tier: 'intricate', category: 'botanical' },
+  { id: 'sigiriya-lotus', title: 'Sigiriya Lotus', tier: 'intricate', category: 'heritage-lanka' },
+  { id: 'sri-yantra-echo', title: 'Sri Yantra Echo', tier: 'intricate', category: 'sacred-geometry' },
+  { id: 'starfield', title: 'Starfield', tier: 'intricate', category: 'celestial' },
+  { id: 'banyan-shade', title: 'Banyan Shade', tier: 'intricate', category: 'botanical' },
+  { id: 'pethikada-bloom', title: 'Pethikada Bloom', tier: 'intricate', category: 'heritage-lanka' },
+  { id: 'aurora-wheel', title: 'Aurora Wheel', tier: 'intricate', category: 'celestial' },
+  { id: 'open-sky', title: 'Open Sky', tier: 'intricate', category: 'minimalist' },
+  // Deep Focus
+  { id: 'anuradhapura-moonstone', title: 'Anuradhapura Moonstone', tier: 'deep-focus', category: 'heritage-lanka' },
+  { id: 'thousand-petals', title: 'Thousand Petals', tier: 'deep-focus', category: 'botanical' },
+  { id: 'metatrons-hush', title: "Metatron's Hush", tier: 'deep-focus', category: 'sacred-geometry' },
+  { id: 'nebula-garden', title: 'Nebula Garden', tier: 'deep-focus', category: 'celestial' },
+  { id: 'polonnaruwa-wheel', title: 'Polonnaruwa Wheel', tier: 'deep-focus', category: 'heritage-lanka' },
+  { id: 'dalada-halo', title: 'Dalada Halo', tier: 'deep-focus', category: 'heritage-lanka' },
+  { id: 'cathedral-rose', title: 'Cathedral Rose', tier: 'deep-focus', category: 'sacred-geometry' },
+  { id: 'midnight-orchard', title: 'Midnight Orchard', tier: 'deep-focus', category: 'botanical' },
+];
+
+// ---------------------------------------------------------------------------
+// Deterministic RNG
+// ---------------------------------------------------------------------------
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+type Rng = () => number;
+const pick = <T,>(rng: Rng, items: readonly T[]): T => items[Math.floor(rng() * items.length)]!;
+const range = (rng: Rng, min: number, max: number): number => min + rng() * (max - min);
+const intRange = (rng: Rng, min: number, max: number): number => Math.floor(range(rng, min, max + 1));
+
+function weighted<T extends string>(rng: Rng, weights: Partial<Record<T, number>>): T {
+  const entries = Object.entries(weights) as [T, number][];
+  const total = entries.reduce((s, [, w]) => s + w, 0);
+  let roll = rng() * total;
+  for (const [k, w] of entries) {
+    roll -= w;
+    if (roll <= 0) return k;
+  }
+  return entries[entries.length - 1]![0];
+}
+
+// ---------------------------------------------------------------------------
+// Geometry helpers (viewBox 0 0 1000 1000, centered at C,C)
+// ---------------------------------------------------------------------------
+const fx = (n: number): string => (Math.round(n * 100) / 100).toString();
+const P = (r: number, a: number): string => `${fx(C + r * Math.cos(a))} ${fx(C + r * Math.sin(a))}`;
+
+function annularSector(r0: number, r1: number, a0: number, a1: number): string {
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  if (r0 < 0.5) {
+    return `M ${C} ${C} L ${P(r1, a0)} A ${fx(r1)} ${fx(r1)} 0 ${large} 1 ${P(r1, a1)} Z`;
+  }
+  return (
+    `M ${P(r1, a0)} A ${fx(r1)} ${fx(r1)} 0 ${large} 1 ${P(r1, a1)} ` +
+    `L ${P(r0, a1)} A ${fx(r0)} ${fx(r0)} 0 ${large} 0 ${P(r0, a0)} Z`
+  );
+}
+
+function circlePath(r: number): string {
+  return `M ${fx(C - r)} ${C} a ${fx(r)} ${fx(r)} 0 1 0 ${fx(2 * r)} 0 a ${fx(r)} ${fx(r)} 0 1 0 ${fx(-2 * r)} 0 Z`;
+}
+
+function annulus(r0: number, r1: number): string {
+  return `${circlePath(r1)} ${circlePath(r0)}`;
+}
+
+type PetalStyle = 'lotus' | 'round' | 'lens';
+
+function petal(r0: number, r1: number, a: number, w: number, style: PetalStyle): string {
+  const dr = r1 - r0;
+  if (style === 'lens') {
+    const rm = r0 + dr * 0.5;
+    return `M ${P(r0, a)} Q ${P(rm, a - w * 2)} ${P(r1, a)} Q ${P(rm, a + w * 2)} ${P(r0, a)} Z`;
+  }
+  if (style === 'round') {
+    return (
+      `M ${P(r0, a - w)} C ${P(r0 + dr * 0.35, a - w * 1.2)} ${P(r1, a - w * 0.95)} ${P(r1, a)} ` +
+      `C ${P(r1, a + w * 0.95)} ${P(r0 + dr * 0.35, a + w * 1.2)} ${P(r0, a + w)} ` +
+      `A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a - w)} Z`
+    );
+  }
+  return (
+    `M ${P(r0, a - w)} C ${P(r0 + dr * 0.45, a - w * 1.18)} ${P(r0 + dr * 0.8, a - w * 0.45)} ${P(r1, a)} ` +
+    `C ${P(r0 + dr * 0.8, a + w * 0.45)} ${P(r0 + dr * 0.45, a + w * 1.18)} ${P(r0, a + w)} ` +
+    `A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a - w)} Z`
+  );
+}
+
+function spike(r0: number, r1: number, a: number, w: number): string {
+  return `M ${P(r0, a - w)} L ${P(r1, a)} L ${P(r0, a + w)} A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a - w)} Z`;
+}
+
+function diamond(r0: number, r1: number, a: number, w: number): string {
+  const rm = (r0 + r1) / 2;
+  return `M ${P(r0, a)} L ${P(rm, a - w)} L ${P(r1, a)} L ${P(rm, a + w)} Z`;
+}
+
+function scallop(r0: number, r1: number, a0: number, a1: number): string {
+  // Cubic with both control points at rc peaks at ≈ 0.25*r0 + 0.75*rc.
+  const rc = (r1 + 1 - 0.25 * r0) / 0.75;
+  return `M ${P(r0, a0)} C ${P(rc, a0)} ${P(rc, a1)} ${P(r0, a1)} A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a0)} Z`;
+}
+
+// ---------------------------------------------------------------------------
+// Ring builders
+// ---------------------------------------------------------------------------
+interface RingCtx {
+  regions: Region[];
+  rng: Rng;
+  ring: number;
+  r0: number;
+  r1: number;
+  folds: number;
+  offset: number;
+  detail: number; // probability of optional embellishments
+  maxSub: number;
+}
+
+const ang = (ctx: RingCtx, k: number, shift = 0): number => TOP + ctx.offset + ((k + shift) * 2 * Math.PI) / ctx.folds;
+
+function addPath(ctx: RingCtx, d: string, group: string, evenOdd = false): void {
+  ctx.regions.push({ kind: 'path', d, group: `ring${ctx.ring}_${group}`, evenOdd });
+}
+
+function addCircle(ctx: RingCtx, r: number, a: number, radius: number, group: string): void {
+  ctx.regions.push({
+    kind: 'circle',
+    cx: Math.round((C + r * Math.cos(a)) * 100) / 100,
+    cy: Math.round((C + r * Math.sin(a)) * 100) / 100,
+    r: Math.round(radius * 100) / 100,
+    group: `ring${ctx.ring}_${group}`,
+  });
+}
+
+/** Background sectors whose boundaries lie on motif centerlines (k) and optionally half-steps. */
+function backgroundSectors(ctx: RingCtx, r1: number, halfSteps: boolean): void {
+  const parts = halfSteps ? 2 : 1;
+  const n = ctx.folds * parts;
+  for (let i = 0; i < n; i++) {
+    const a0 = ang(ctx, i / parts);
+    const a1 = ang(ctx, (i + 1) / parts);
+    addPath(ctx, annularSector(ctx.r0, r1, a0, a1), halfSteps ? (i % 2 ? 'bgB' : 'bgA') : 'bg');
+  }
+}
+
+function buildSectors(ctx: RingCtx): void {
+  const sub = intRange(ctx.rng, 1, ctx.maxSub);
+  const dr = (ctx.r1 - ctx.r0) / sub;
+  for (let j = 0; j < sub; j++) {
+    const shift = j % 2 === 1 && ctx.rng() < 0.6 ? 0.5 : 0;
+    for (let k = 0; k < ctx.folds; k++) {
+      addPath(
+        ctx,
+        annularSector(ctx.r0 + dr * j, ctx.r0 + dr * (j + 1), ang(ctx, k, shift), ang(ctx, k + 1, shift)),
+        `s${j}`,
+      );
+    }
+  }
+}
+
+function buildPetals(ctx: RingCtx, styles: PetalStyle[]): void {
+  const { rng, r0, r1, folds } = ctx;
+  const step = (2 * Math.PI) / folds;
+  const style = pick(rng, styles);
+  const back = rng() < ctx.detail * 0.8;
+  backgroundSectors(ctx, r1, back);
+  const w = (step / 2) * (style === 'round' ? 0.82 : 0.9);
+  if (back) {
+    for (let k = 0; k < folds; k++) addPath(ctx, petal(r0, r1 - (r1 - r0) * 0.12, ang(ctx, k, 0.5), w * 0.8, style), 'back');
+  }
+  for (let k = 0; k < folds; k++) addPath(ctx, petal(r0, r1, ang(ctx, k), w, style), 'petal');
+  if (rng() < ctx.detail) {
+    const dr = r1 - r0;
+    for (let k = 0; k < folds; k++) {
+      addPath(ctx, petal(r0 + dr * 0.1, r1 - dr * 0.28, ang(ctx, k), w * 0.48, style === 'lens' ? 'lens' : 'lotus'), 'inner');
+    }
+    if (rng() < ctx.detail * 0.7) {
+      for (let k = 0; k < folds; k++) {
+        const rr = Math.min(dr * 0.06, (r0 + dr * 0.25) * Math.sin(w * 0.18));
+        if (rr > 2) addCircle(ctx, r0 + dr * 0.27, ang(ctx, k), rr, 'innerDot');
+      }
+    }
+  }
+  if (!back && rng() < ctx.detail * 0.6) {
+    const dr = r1 - r0;
+    const rm = r0 + dr * 0.82;
+    const rr = Math.min(dr * 0.08, rm * Math.sin(step / 2) * 0.22);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k, 0.5), rr, 'gapDot');
+  }
+}
+
+function buildScallops(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  backgroundSectors(ctx, r1, false);
+  for (let k = 0; k < folds; k++) addPath(ctx, scallop(r0, r1, ang(ctx, k, -0.5), ang(ctx, k, 0.5)), 'scallop');
+  const inner = rng() < ctx.detail;
+  if (inner) {
+    for (let k = 0; k < folds; k++) {
+      addPath(ctx, scallop(r0, r0 + dr * 0.55, ang(ctx, k, -0.32), ang(ctx, k, 0.32)), 'innerScallop');
+    }
+  }
+  if (rng() < ctx.detail * 0.8) {
+    const rm = r0 + dr * (inner ? 0.76 : 0.5);
+    const rr = Math.min(dr * 0.09, rm * Math.sin(Math.PI / folds) * 0.3);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k), rr, 'dot');
+  }
+}
+
+function buildSpikes(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * range(rng, 0.7, 1);
+  for (let k = 0; k < folds; k++) addPath(ctx, spike(r0, r1, ang(ctx, k), w), 'spike');
+  if (rng() < ctx.detail) {
+    for (let k = 0; k < folds; k++) addPath(ctx, spike(r0, r0 + dr * 0.6, ang(ctx, k), w * 0.5), 'innerSpike');
+  }
+  if (rng() < ctx.detail * 0.8) {
+    const rm = r0 + dr * 0.72;
+    const rr = Math.min(dr * 0.08, rm * Math.sin(step / 2) * 0.25);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k, 0.5), rr, 'starDot');
+  }
+}
+
+function buildDiamonds(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * range(rng, 0.6, 0.95);
+  for (let k = 0; k < folds; k++) addPath(ctx, diamond(r0, r1, ang(ctx, k), w), 'diamond');
+  if (rng() < ctx.detail) {
+    for (let k = 0; k < folds; k++) addPath(ctx, diamond(r0 + dr * 0.25, r1 - dr * 0.25, ang(ctx, k), w * 0.45), 'innerDiamond');
+  }
+  if (rng() < ctx.detail * 0.7) {
+    const rm = r0 + dr * 0.5;
+    const rr = Math.min(dr * 0.09, rm * Math.sin(step / 2) * 0.22);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k, 0.5), rr, 'gapDot');
+  }
+}
+
+function buildLenses(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  const half = rng() < ctx.detail * 0.7;
+  backgroundSectors(ctx, r1, half);
+  if (half) {
+    for (let k = 0; k < folds; k++) addPath(ctx, petal(r0 + dr * 0.25, r1, ang(ctx, k, 0.5), step * 0.16, 'lens'), 'backLens');
+  }
+  for (let k = 0; k < folds; k++) addPath(ctx, petal(r0, r1, ang(ctx, k), step * 0.24, 'lens'), 'lens');
+  if (rng() < ctx.detail) {
+    for (let k = 0; k < folds; k++) addPath(ctx, petal(r0 + dr * 0.18, r1 - dr * 0.18, ang(ctx, k), step * 0.11, 'lens'), 'innerLens');
+  }
+}
+
+function buildBeads(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  addPath(ctx, annulus(r0, r1), 'beadBand', true);
+  const count = folds * (rng() < 0.5 ? 1 : 2);
+  const rm = (r0 + r1) / 2;
+  const rr = Math.min(dr * 0.38, rm * Math.sin(Math.PI / count) * 0.8);
+  for (let k = 0; k < count; k++) {
+    const a = TOP + ctx.offset + (k * 2 * Math.PI) / count;
+    addCircle(ctx, rm, a, rr, 'bead');
+  }
+  if (rng() < ctx.detail * 0.5) {
+    for (let k = 0; k < count; k++) {
+      const a = TOP + ctx.offset + (k * 2 * Math.PI) / count;
+      addCircle(ctx, rm, a, rr * 0.45, 'beadCore');
+    }
+  }
+}
+
+function buildBand(ctx: RingCtx): void {
+  addPath(ctx, annulus(ctx.r0, ctx.r1), 'band', true);
+}
+
+// ---------------------------------------------------------------------------
+// Center medallions
+// ---------------------------------------------------------------------------
+function buildCenter(regions: Region[], rng: Rng, rc: number, folds: number, detail: number): void {
+  const ctx: RingCtx = { regions, rng, ring: 0, r0: rc * 0.34, r1: rc, folds, offset: 0, detail, maxSub: 1 };
+  const style = rng();
+  if (style < 0.35 && detail < 0.3) {
+    regions.push({ kind: 'path', d: annulus(rc * 0.45, rc), group: 'center_ring', evenOdd: true });
+    regions.push({ kind: 'circle', cx: C, cy: C, r: rc * 0.45, group: 'center_core' });
+    return;
+  }
+  regions.push({ kind: 'circle', cx: C, cy: C, r: rc * 0.34, group: 'center_core' });
+  const n = folds >= 12 ? folds / 2 : folds;
+  const cctx: RingCtx = { ...ctx, folds: Math.max(6, n), ring: 0 };
+  if (style < 0.7) buildPetals(cctx, ['lotus', 'round']);
+  else buildSpikes(cctx);
+  if (rng() < detail) {
+    regions.push({ kind: 'circle', cx: C, cy: C, r: rc * 0.16, group: 'center_eye' });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Composition
+// ---------------------------------------------------------------------------
+interface TierConfig {
+  folds: number[];
+  rings: [number, number];
+  detail: number;
+  maxSub: number;
+  centerFrac: [number, number];
+}
+
+const TIER_CONFIG: Record<Tier, TierConfig> = {
+  gentle: { folds: [6, 8], rings: [2, 3], detail: 0.12, maxSub: 1, centerFrac: [0.2, 0.28] },
+  balanced: { folds: [8, 10, 12], rings: [3, 5], detail: 0.35, maxSub: 2, centerFrac: [0.15, 0.2] },
+  intricate: { folds: [12, 16], rings: [5, 7], detail: 0.6, maxSub: 2, centerFrac: [0.12, 0.16] },
+  'deep-focus': { folds: [16, 20, 24], rings: [7, 9], detail: 0.85, maxSub: 3, centerFrac: [0.1, 0.13] },
+};
+
+const CATEGORY_WEIGHTS: Record<Category, Partial<Record<MotifKind, number>>> = {
+  botanical: { petals: 5, scallops: 3, beads: 1, sectors: 1, lenses: 1, band: 0.6 },
+  'sacred-geometry': { spikes: 3, diamonds: 3, lenses: 2, sectors: 2, band: 1 },
+  celestial: { spikes: 4, beads: 2.5, sectors: 1, diamonds: 1.5, scallops: 1, band: 0.7 },
+  'heritage-lanka': { petals: 5, scallops: 2.5, beads: 2, sectors: 1, band: 1 },
+  minimalist: { sectors: 3, band: 1.5, petals: 2, beads: 1, scallops: 1.2 },
+};
+
+const PETAL_STYLES: Record<Category, PetalStyle[]> = {
+  botanical: ['lotus', 'round', 'round'],
+  'sacred-geometry': ['lens', 'lotus'],
+  celestial: ['lotus', 'lens'],
+  'heritage-lanka': ['lotus', 'lotus', 'round'],
+  minimalist: ['round', 'lens'],
+};
+
+const RING_WEIGHT: Record<MotifKind, number> = {
+  sectors: 0.8,
+  petals: 1.25,
+  scallops: 0.9,
+  spikes: 1.1,
+  diamonds: 1,
+  lenses: 1.1,
+  beads: 0.55,
+  band: 0.22,
+};
+
+function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: number } {
+  const cfg = TIER_CONFIG[spec.tier];
+  const baseFolds = pick(rng, cfg.folds);
+  const ringCount = intRange(rng, cfg.rings[0], cfg.rings[1]);
+  const kinds: MotifKind[] = [];
+  for (let i = 0; i < ringCount; i++) {
+    let k = weighted<MotifKind>(rng, CATEGORY_WEIGHTS[spec.category]);
+    let guard = 0;
+    while (guard++ < 10 && (kinds[i - 1] === k || (k === 'band' && (i === 0 || kinds[i - 1] === 'beads')))) {
+      k = weighted<MotifKind>(rng, CATEGORY_WEIGHTS[spec.category]);
+    }
+    kinds.push(k);
+  }
+  const rc = R_MAX * range(rng, cfg.centerFrac[0], cfg.centerFrac[1]);
+  const weights = kinds.map((k) => RING_WEIGHT[k] * range(rng, 0.85, 1.15));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const regions: Region[] = [];
+  buildCenter(regions, rng, rc, baseFolds, cfg.detail);
+
+  let r = rc;
+  kinds.forEach((kind, i) => {
+    const dr = ((R_MAX - rc) * weights[i]!) / totalW;
+    const t = i / Math.max(1, ringCount - 1);
+    let folds = baseFolds;
+    if (spec.tier === 'deep-focus' || spec.tier === 'intricate') {
+      if (t < 0.25 && baseFolds >= 16) folds = baseFolds / 2;
+      else if (t > 0.7 && spec.tier === 'deep-focus' && rng() < 0.5) folds = baseFolds * 2;
+    }
+    const ctx: RingCtx = {
+      regions,
+      rng,
+      ring: i + 1,
+      r0: r,
+      r1: r + dr,
+      folds,
+      offset: rng() < 0.5 ? 0 : Math.PI / folds,
+      detail: cfg.detail,
+      maxSub: cfg.maxSub,
+    };
+    switch (kind) {
+      case 'sectors':
+        buildSectors(ctx);
+        break;
+      case 'petals':
+        buildPetals(ctx, PETAL_STYLES[spec.category]);
+        break;
+      case 'scallops':
+        buildScallops(ctx);
+        break;
+      case 'spikes':
+        buildSpikes(ctx);
+        break;
+      case 'diamonds':
+        buildDiamonds(ctx);
+        break;
+      case 'lenses':
+        buildLenses(ctx);
+        break;
+      case 'beads':
+        buildBeads(ctx);
+        break;
+      case 'band':
+        buildBand(ctx);
+        break;
+    }
+    r += dr;
+  });
+  return { regions, folds: baseFolds };
+}
+
+function escapeAttr(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function toSvg(spec: ArtworkSpec, regions: Region[], folds: number, order: number): string {
+  const lines = regions.map((reg, i) => {
+    const id = `r_${String(i + 1).padStart(3, '0')}`;
+    const common = `data-region-id="${id}" data-sym-group="${reg.group}"`;
+    if (reg.kind === 'circle') {
+      return `<circle ${common} cx="${fx(reg.cx!)}" cy="${fx(reg.cy!)}" r="${fx(reg.r!)}"/>`;
+    }
+    return `<path ${common}${reg.evenOdd ? ' fill-rule="evenodd"' : ''} d="${reg.d}"/>`;
+  });
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" data-title="${escapeAttr(spec.title)}" data-tier="${spec.tier}" data-category="${spec.category}" data-folds="${folds}" data-order="${order}">`,
+    `<style>[data-region-id]{fill:#F5F1E8;stroke:#2C2926;stroke-width:1.4;stroke-linejoin:round}</style>`,
+    `<g class="mandala-regions">`,
+    ...lines,
+    `</g>`,
+    `</svg>`,
+    '',
+  ].join('\n');
+}
+
+export function generateArtwork(spec: ArtworkSpec): { svg: string; regionCount: number; folds: number } {
+  const [min, max] = TIER_RANGES[spec.tier];
+  const baseSeed = hashString(spec.id);
+  for (let attempt = 0; attempt < 600; attempt++) {
+    const rng = mulberry32(baseSeed + attempt * 7919);
+    const { regions, folds } = compose(spec, rng);
+    if (regions.length >= min && regions.length <= max) {
+      return { svg: toSvg(spec, regions, folds, ARTWORKS.indexOf(spec)), regionCount: regions.length, folds };
+    }
+  }
+  throw new Error(`Could not generate "${spec.id}" within ${min}-${max} regions`);
+}
+
+function main(): void {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const outDir = join(here, '..', 'public', 'artworks');
+  mkdirSync(outDir, { recursive: true });
+  const keep = new Set(ARTWORKS.map((a) => `${a.id}.svg`));
+  for (const f of readdirSync(outDir)) {
+    if (f.endsWith('.svg') && !keep.has(f) && f.startsWith('gen-')) unlinkSync(join(outDir, f));
+  }
+  for (const spec of ARTWORKS) {
+    const { svg, regionCount } = generateArtwork(spec);
+    writeFileSync(join(outDir, `${spec.id}.svg`), svg, 'utf8');
+    console.log(`  ✓ ${spec.id.padEnd(26)} ${spec.tier.padEnd(11)} ${String(regionCount).padStart(4)} regions`);
+  }
+  console.log(`Generated ${ARTWORKS.length} mandalas → public/artworks`);
+}
+
+main();

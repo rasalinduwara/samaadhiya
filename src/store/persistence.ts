@@ -1,0 +1,119 @@
+import type { FillState } from '../types';
+
+const ART_PREFIX = 'samaadhiya_art_';
+
+export interface SavedArt {
+  fills: FillState;
+  updatedAt: number;
+}
+
+export function loadFills(artworkId: string): FillState {
+  try {
+    const raw = localStorage.getItem(ART_PREFIX + artworkId);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Partial<SavedArt>;
+    return parsed.fills && typeof parsed.fills === 'object' ? parsed.fills : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveFills(artworkId: string, fills: FillState): void {
+  try {
+    if (Object.keys(fills).length === 0) {
+      localStorage.removeItem(ART_PREFIX + artworkId);
+    } else {
+      const data: SavedArt = { fills, updatedAt: Date.now() };
+      localStorage.setItem(ART_PREFIX + artworkId, JSON.stringify(data));
+    }
+  } catch {
+    /* storage full or unavailable — coloring continues in memory */
+  }
+}
+
+/** All saved artworks: id → saved record. */
+export function loadAllSaved(): Record<string, SavedArt> {
+  const out: Record<string, SavedArt> = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(ART_PREFIX)) continue;
+      const parsed = JSON.parse(localStorage.getItem(key) ?? 'null') as SavedArt | null;
+      if (parsed?.fills && Object.keys(parsed.fills).length) out[key.slice(ART_PREFIX.length)] = parsed;
+    }
+  } catch {
+    /* ignore */
+  }
+  return out;
+}
+
+export function createDebounced<T extends unknown[]>(fn: (...args: T) => void, ms: number) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let pending: T | null = null;
+  const run = (...args: T) => {
+    pending = args;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      if (pending) fn(...pending);
+      pending = null;
+    }, ms);
+  };
+  run.flush = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    if (pending) fn(...pending);
+    pending = null;
+  };
+  return run;
+}
+
+// ---------------------------------------------------------------------------
+// IndexedDB (for larger binary saves such as the freehand canvas)
+// ---------------------------------------------------------------------------
+const DB_NAME = 'samaadhiya';
+const STORE = 'kv';
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+function openDb(): Promise<IDBDatabase> {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    dbPromise.catch(() => {
+      dbPromise = null;
+    });
+  }
+  return dbPromise;
+}
+
+export async function idbSet(key: string, value: Blob | null): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      if (value) tx.objectStore(STORE).put(value, key);
+      else tx.objectStore(STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function idbGet(key: string): Promise<Blob | undefined> {
+  try {
+    const db = await openDb();
+    return await new Promise<Blob | undefined>((resolve, reject) => {
+      const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
+      req.onsuccess = () => resolve(req.result as Blob | undefined);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return undefined;
+  }
+}

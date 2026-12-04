@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react';
+import type { ArtworkMeta, Catalog } from '../types';
+import { assetUrl } from '../engine/svgColoring';
+
+let catalogPromise: Promise<ArtworkMeta[]> | null = null;
+
+export function loadCatalog(): Promise<ArtworkMeta[]> {
+  if (!catalogPromise) {
+    catalogPromise = fetch(assetUrl('artworks/catalog.json'))
+      .then((r) => {
+        if (!r.ok) throw new Error('Catalog failed to load');
+        return r.json() as Promise<Catalog>;
+      })
+      .then((c) => c.artworks);
+    catalogPromise.catch(() => {
+      catalogPromise = null;
+    });
+  }
+  return catalogPromise;
+}
+
+export function useCatalog(): { artworks: ArtworkMeta[] | null; error: string | null } {
+  const [artworks, setArtworks] = useState<ArtworkMeta[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadCatalog()
+      .then((a) => alive && setArtworks(a))
+      .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : 'Could not load artworks'));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return { artworks, error };
+}
+
+/** The daily mandala — stable for a calendar day, chosen from the lighter tiers. */
+export function pickDailyMandala(artworks: ArtworkMeta[], date = new Date()): ArtworkMeta | undefined {
+  const pool = artworks.filter((a) => a.tier !== 'deep-focus');
+  const list = pool.length ? pool : artworks;
+  if (!list.length) return undefined;
+  const start = Date.UTC(date.getFullYear(), 0, 0);
+  const day = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86_400_000);
+  return list[(day * 7 + date.getFullYear()) % list.length];
+}

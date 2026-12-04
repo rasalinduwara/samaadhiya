@@ -1,0 +1,382 @@
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
+import { CircleDot, Eraser, Flower2, Maximize, PaintBucket, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
+import type { ArtworkMeta, FillState } from '../types';
+import { TIER_INFO } from '../types';
+import {
+  PRINT_COLORS,
+  buildStaticSvg,
+  downloadBlob,
+  fetchArtworkSvg,
+  parseArtworkSvg,
+  printImage,
+  readThemeColors,
+  svgToPng,
+  type ParsedArtwork,
+} from '../engine/svgColoring';
+import { createDebounced, loadFills, saveFills } from '../store/persistence';
+import { useStudioStore } from '../store/useStudioStore';
+import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
+import { IconButton, TopUtilityBar } from './TopUtilityBar';
+import { BreathingRing } from './BreathingRing';
+import { LogoMark } from './Logo';
+
+const HISTORY_LIMIT = 50;
+const TAP_THRESHOLD = 6; // px of movement before a press counts as a pan
+const EXPORT_SIZE = 2400;
+
+export function SvgColoringStudio({ artwork }: { artwork: ArtworkMeta }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const parsedRef = useRef<ParsedArtwork | null>(null);
+  const markupRef = useRef('');
+  const appliedRef = useRef<FillState>({});
+  const zoomRef = useRef<ReactZoomPanPinchRef>(null);
+
+  const [fills, setFills] = useState<FillState>(() => loadFills(artwork.id));
+  const fillsRef = useRef(fills);
+  const pastRef = useRef<FillState[]>([]);
+  const futureRef = useRef<FillState[]>([]);
+  const [, bump] = useReducer((x: number) => x + 1, 0);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [showHint, setShowHint] = useState(() => !localStorage.getItem('samaadhiya_hint_seen'));
+
+  const tool = useStudioStore((s) => s.tool);
+  const setTool = useStudioStore((s) => s.setTool);
+  const fillScope = useStudioStore((s) => s.fillScope);
+  const setFillScope = useStudioStore((s) => s.setFillScope);
+  const breathing = useStudioStore((s) => s.breathing);
+  const zen = useStudioStore((s) => s.zen);
+  const setExportOptions = useStudioStore((s) => s.setExportOptions);
+
+  // ---- Load & inline the SVG -------------------------------------------------
+  useEffect(() => {
+    let alive = true;
+    setStatus('loading');
+    fetchArtworkSvg(artwork.file)
+      .then((markup) => {
+        if (!alive || !hostRef.current) return;
+        markupRef.current = markup;
+        const parsed = parseArtworkSvg(markup);
+        hostRef.current.replaceChildren(parsed.svg);
+        parsedRef.current = parsed;
+        appliedRef.current = {};
+        setStatus('ready');
+      })
+      .catch(() => alive && setStatus('error'));
+    return () => {
+      alive = false;
+    };
+  }, [artwork.file]);
+
+  // ---- Apply fills to the live DOM (diffed, no React re-render of paths) -----
+  useLayoutEffect(() => {
+    const parsed = parsedRef.current;
+    if (!parsed || status !== 'ready') return;
+    const prev = appliedRef.current;
+    for (const id in prev) {
+      if (!(id in fills)) {
+        const el = parsed.regions.get(id);
+        if (el) el.style.fill = '';
+      }
+    }
+    for (const id in fills) {
+      if (prev[id] !== fills[id]) {
+        const el = parsed.regions.get(id);
+        if (el) el.style.fill = fills[id]!;
+      }
+    }
+    appliedRef.current = fills;
+  }, [fills, status]);
+
+  // ---- Auto-save --------------------------------------------------------------
+  const saverRef = useRef(createDebounced((f: FillState) => saveFills(artwork.id, f), 400));
+  useEffect(() => {
+    if (status === 'ready') saverRef.current(fills);
+  }, [fills, status]);
+  useEffect(() => {
+    const saver = saverRef.current;
+    const flush = () => saver.flush();
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      saver.flush();
+    };
+  }, []);
+
+  // ---- History ----------------------------------------------------------------
+  const commit = useCallback((next: FillState) => {
+    pastRef.current.push(fillsRef.current);
+    if (pastRef.current.length > HISTORY_LIMIT) pastRef.current.shift();
+    futureRef.current = [];
+    fillsRef.current = next;
+    setFills(next);
+    bump();
+  }, []);
+
+  const undo = useCallback(() => {
+    const prev = pastRef.current.pop();
+    if (!prev) return;
+    futureRef.current.push(fillsRef.current);
+    fillsRef.current = prev;
+    setFills(prev);
+    bump();
+  }, []);
+
+  const redo = useCallback(() => {
+    const next = futureRef.current.pop();
+    if (!next) return;
+    pastRef.current.push(fillsRef.current);
+    fillsRef.current = next;
+    setFills(next);
+    bump();
+  }, []);
+
+  const clearAll = useCallback(() => {
+    if (Object.keys(fillsRef.current).length) commit({});
+  }, [commit]);
+
+  // ---- Fill logic -------------------------------------------------------------
+  const applyAt = useCallback(
+    (target: EventTarget | null, erase: boolean) => {
+      const parsed = parsedRef.current;
+      const el = target instanceof Element ? target.closest('[data-region-id]') : null;
+      if (!parsed || !el) return;
+      const { color, fillScope: scope } = useStudioStore.getState();
+      const id = el.getAttribute('data-region-id')!;
+      let ids = [id];
+      if (scope === 'symmetric') {
+        const g = el.getAttribute('data-sym-group');
+        if (g) ids = parsed.groups.get(g) ?? ids;
+      }
+      const next = { ...fillsRef.current };
+      let changed = false;
+      for (const rid of ids) {
+        if (erase) {
+          if (rid in next) {
+            delete next[rid];
+            changed = true;
+          }
+        } else if (next[rid] !== color) {
+          next[rid] = color;
+          changed = true;
+        }
+      }
+      if (changed) commit(next);
+      if (showHint) {
+        setShowHint(false);
+        localStorage.setItem('samaadhiya_hint_seen', '1');
+      }
+    },
+    [commit, showHint],
+  );
+
+  // Tap-vs-drag detection so panning never paints.
+  const downRef = useRef<{ x: number; y: number; id: number } | null>(null);
+  const pointersRef = useRef(new Set<number>());
+  const multiRef = useRef(false);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    pointersRef.current.add(e.pointerId);
+    if (pointersRef.current.size > 1) {
+      multiRef.current = true;
+      downRef.current = null;
+      return;
+    }
+    multiRef.current = false;
+    downRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    pointersRef.current.delete(e.pointerId);
+    const d = downRef.current;
+    downRef.current = null;
+    if (!d || d.id !== e.pointerId || multiRef.current) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP_THRESHOLD) return;
+    applyAt(e.target, useStudioStore.getState().tool === 'erase');
+  };
+  const onPointerCancel = (e: React.PointerEvent) => {
+    pointersRef.current.delete(e.pointerId);
+    downRef.current = null;
+  };
+  const onContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    applyAt(e.target, true);
+  };
+
+  // ---- Keyboard shortcuts -----------------------------------------------------
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+        e.preventDefault();
+        redo();
+      } else if (!mod && e.key.toLowerCase() === 'e') {
+        const s = useStudioStore.getState();
+        s.setTool(s.tool === 'erase' ? 'fill' : 'erase');
+      } else if (!mod && e.key.toLowerCase() === 's') {
+        const s = useStudioStore.getState();
+        s.setFillScope(s.fillScope === 'symmetric' ? 'single' : 'symmetric');
+      } else if (!mod && e.key === '0') {
+        zoomRef.current?.resetTransform();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [undo, redo]);
+
+  // ---- Export -----------------------------------------------------------------
+  useEffect(() => {
+    const slug = `samaadhiya-${artwork.id}`;
+    const render = async (colors = readThemeColors(), blank = false) => {
+      const markup = markupRef.current || (await fetchArtworkSvg(artwork.file));
+      const svg = buildStaticSvg(markup, fillsRef.current, colors, { blank, size: EXPORT_SIZE, padding: 40 });
+      return svgToPng(svg, EXPORT_SIZE);
+    };
+    setExportOptions([
+      {
+        id: 'png',
+        label: 'Download PNG',
+        hint: '2400 × 2400 · current theme',
+        run: async () => downloadBlob(await render(), `${slug}.png`),
+      },
+      {
+        id: 'print-color',
+        label: 'Print-friendly PNG (colored)',
+        hint: 'Your colors on white paper',
+        run: async () => downloadBlob(await render(PRINT_COLORS), `${slug}-print.png`),
+      },
+      {
+        id: 'print-blank',
+        label: 'Blank outline PNG',
+        hint: 'Color it by hand, offline',
+        run: async () => downloadBlob(await render(PRINT_COLORS, true), `${slug}-outline.png`),
+      },
+      {
+        id: 'print',
+        label: 'Print…',
+        hint: 'Open the print dialog',
+        run: async () => printImage(await render(PRINT_COLORS), `Samaadhiya — ${artwork.title}`),
+      },
+    ]);
+    return () => setExportOptions([]);
+  }, [artwork.file, artwork.id, artwork.title, setExportOptions]);
+
+  const filledCount = Object.keys(fills).length;
+  const progress = Math.min(100, Math.round((filledCount / Math.max(1, artwork.regionCount)) * 100));
+  const artSize = 'calc(min(100cqw, 100cqh) * 0.96)';
+
+  return (
+    <div className="fixed inset-0 overflow-hidden overscroll-none bg-bg">
+      <TopUtilityBar studio title={artwork.title} subtitle={`${TIER_INFO[artwork.tier].label} · ${progress}% colored`} />
+
+      <main
+        className={`absolute inset-0 transition-[padding] duration-500 ${zen ? 'p-2' : 'pb-40 pt-16 sm:pb-24 sm:pt-[4.5rem]'}`}
+        aria-label={`${artwork.title} coloring canvas`}
+      >
+        <div className="relative h-full w-full" style={{ containerType: 'size' }}>
+          {breathing && <BreathingRing size="calc(min(100cqw, 100cqh) * 1.02)" />}
+
+          <div
+            className="absolute inset-0"
+            onPointerDownCapture={onPointerDown}
+            onPointerUpCapture={onPointerUp}
+            onPointerCancelCapture={onPointerCancel}
+            onContextMenu={onContextMenu}
+          >
+            <TransformWrapper
+              ref={zoomRef}
+              minScale={1}
+              maxScale={6}
+              initialScale={1}
+              centerOnInit
+              limitToBounds
+              doubleClick={{ disabled: true }}
+              wheel={{ step: 0.12 }}
+              panning={{ velocityDisabled: true }}
+            >
+              <TransformComponent
+                wrapperStyle={{ width: '100%', height: '100%' }}
+                contentStyle={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <div
+                  ref={hostRef}
+                  className={`mandala-host ${tool === 'erase' ? 'is-erasing' : ''} transition-opacity duration-500 ${
+                    status === 'ready' ? 'opacity-100' : 'opacity-0'
+                  }`}
+                  style={{ width: artSize, height: artSize }}
+                />
+              </TransformComponent>
+            </TransformWrapper>
+          </div>
+
+          {status === 'loading' && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <LogoMark size={64} className="slow-spin opacity-60" />
+            </div>
+          )}
+          {status === 'error' && (
+            <div className="absolute inset-0 flex items-center justify-center text-center text-muted">
+              This mandala could not be loaded. Please go back and try again.
+            </div>
+          )}
+        </div>
+      </main>
+
+      {showHint && status === 'ready' && (
+        <div className="chrome pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4">
+          <p className="glass fade-up rounded-full px-4 py-2 text-center text-xs text-muted sm:text-sm">
+            Tap a shape to fill it · Pinch or scroll to zoom · Right-click to erase
+          </p>
+        </div>
+      )}
+
+      {/* Zoom controls */}
+      <div className="chrome absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-1 rounded-full p-1 glass sm:flex">
+        <IconButton label="Zoom in" onClick={() => zoomRef.current?.zoomIn(0.5)}>
+          <ZoomIn size={17} />
+        </IconButton>
+        <IconButton label="Zoom out" onClick={() => zoomRef.current?.zoomOut(0.5)}>
+          <ZoomOut size={17} />
+        </IconButton>
+        <IconButton label="Fit to screen (0)" onClick={() => zoomRef.current?.resetTransform()}>
+          <Maximize size={16} />
+        </IconButton>
+      </div>
+
+      <FloatingDock>
+        <PaletteBar dimmed={tool === 'erase'} />
+        <DockDivider />
+        <DockGroup>
+          <IconButton label="Fill" active={tool === 'fill'} onClick={() => setTool('fill')}>
+            <PaintBucket size={18} />
+          </IconButton>
+          <IconButton label="Erase fill (E · or right-click)" active={tool === 'erase'} onClick={() => setTool('erase')}>
+            <Eraser size={18} />
+          </IconButton>
+          <DockDivider />
+          <IconButton label="Single region" active={fillScope === 'single'} onClick={() => setFillScope('single')}>
+            <CircleDot size={18} />
+          </IconButton>
+          <IconButton label="Symmetric — fill matching regions (S)" active={fillScope === 'symmetric'} onClick={() => setFillScope('symmetric')}>
+            <Flower2 size={18} />
+          </IconButton>
+          <DockDivider />
+          <IconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={pastRef.current.length === 0}>
+            <Undo2 size={18} />
+          </IconButton>
+          <IconButton label="Redo (Ctrl+Y)" onClick={redo} disabled={futureRef.current.length === 0}>
+            <Redo2 size={18} />
+          </IconButton>
+          <IconButton label="Clear all colors" onClick={clearAll} disabled={filledCount === 0}>
+            <Trash2 size={17} />
+          </IconButton>
+        </DockGroup>
+      </FloatingDock>
+    </div>
+  );
+}
