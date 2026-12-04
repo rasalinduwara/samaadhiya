@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E9A06B"/>
+      <stop offset="100%" stop-color="#C8553D"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#1A1918"/>
+  <circle cx="50" cy="50" r="40" fill="none" stroke="#A88A6E" stroke-width="3"/>
+  <g fill="none" stroke="url(#p)" stroke-width="3.2" stroke-linejoin="round">
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z"/>
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z" transform="rotate(45 50 50)"/>
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z" transform="rotate(90 50 50)"/>
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z" transform="rotate(135 50 50)"/>
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z" transform="rotate(180 50 50)"/>
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z" transform="rotate(225 50 50)"/>
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z" transform="rotate(270 50 50)"/>
+    <path d="M50 50 Q43 36 50 22 Q57 36 50 50 Z" transform="rotate(315 50 50)"/>
+  </g>
+</svg>

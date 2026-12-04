@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-04",
+  "artworks": [
+    {
+      "id": "lotus-dawn",
+      "title": "Lotus Dawn",
+      "tier": "gentle",
+      "category": "botanical",
+      "regionCount": 44,
+      "symGroupCount": 9,
+      "folds": 6,
+      "file": "artworks/lotus-dawn.svg"
+    },
+    {
+      "id": "quiet-circle",
+      "title": "Quiet Circle",
+      "tier": "gentle",
+      "category": "minimalist",
+      "regionCount": 27,
+      "symGroupCount": 6,
+      "folds": 8,
+      "file": "artworks/quiet-circle.svg"
+    },
+    {
+      "id": "first-star",
+      "title": "First Star",
+      "tier": "gentle",
+      "category": "celestial",
+      "regionCount": 50,
+      "symGroupCount": 8,
+      "folds": 8,
+      "file": "artworks/first-star.svg"
+    },
+    {
+      "id": "seed-of-calm",
+      "title": "Seed of Calm",
+      "tier": "gentle",
+      "category": "sacred-geometry",
+      "regionCount": 44,
+      "symGroupCount": 9,
+      "folds": 6,
+      "file": "artworks/seed-of-calm.svg"
+    },
+    {
+      "id": "nelum-bloom",
+      "title": "Nelum Bloom",
+      "tier": "gentle",
+      "category": "heritage-lanka",
+      "regionCount": 50,
+      "symGroupCount": 10,
+      "folds": 6,
+      "file": "artworks/nelum-bloom.svg"
+    },
+    {
+      "id": "single-breath",
+      "title": "Single Breath",
+      "tier": "gentle",
+      "category": "minimalist",
+      "regionCount": 26,
+      "symGroupCount": 5,
+      "folds": 8,
+      "file": "artworks/single-breath.svg"
+    },
+    {
+      "id": "jasmine-whisper",
+      "title": "Jasmine Whisper",
+      "tier": "gentle",
+      "category": "botanical",
+      "regionCount": 26,
+      "symGroupCount": 6,
+      "folds": 6,
+      "file": "artworks/jasmine-whisper.svg"
+    },
+    {
+      "id": "moonrise",
+      "title": "Moonrise",
+      "tier": "gentle",
+      "category": "celestial",
+      "regionCount": 50,
+      "symGroupCount": 7,
+      "folds": 8,
+      "file": "artworks/moonrise.svg"
+    },
+    {
+      "id": "morning-bloom",
+      "title": "Morning Bloom",
+      "tier": "balanced",
+      "category": "botanical",
+      "regionCount": 147,
+      "symGroupCount": 16,
+      "folds": 12,
+      "file": "artworks/morning-bloom.svg"
+    },
+    {
+      "id": "sandakada-pahana",
+      "title": "Sandakada Pahana",
+      "tier": "balanced",
+      "category": "heritage-lanka",
+      "regionCount": 122,
+      "symGroupCount": 14,
+      "folds": 12,
+      "file": "artworks/sandakada-pahana.svg"
+    },
+    {
+      "id": "golden-ratio",
+      "title": "Golden Ratio",
+      "tier": "balanced",
+      "category": "sacred-geometry",
+      "regionCount": 115,
+      "symGroupCount": 12,
+      "folds": 12,
+      "file": "artworks/golden-ratio.svg"
+    },
+    {
+      "id": "solstice",
+      "title": "Solstice",
+      "tier": "balanced",
+      "category": "celestial",
+      "regionCount": 136,
+      "symGroupCount": 15,
+      "folds": 12,
+      "file": "artworks/solstice.svg"
+    },
+    {
+      "id": "still-water",
+      "title": "Still Water",
+      "tier": "balanced",
+      "category": "minimalist",
+      "regionCount": 81,
+      "symGroupCount": 11,
+      "folds": 12,
+      "file": "artworks/still-water.svg"
+    },
+    {
+      "id": "fern-wheel",
+      "title": "Fern Wheel",
+      "tier": "balanced",
+      "category": "botanical",
+      "regionCount": 74,
+      "symGroupCount": 9,
+      "folds": 12,
+      "file": "artworks/fern-wheel.svg"
+    },
+    {
+      "id": "kandyan-liyawel",
+      "title": "Kandyan Liyawel",
+      "tier": "balanced",
+      "category": "heritage-lanka",
+      "regionCount": 83,
+      "symGroupCount": 11,
+      "folds": 8,
+      "file": "artworks/kandyan-liyawel.svg"
+    },
+    {
+      "id": "vesica-calm",
+      "title": "Vesica Calm",
+      "tier": "balanced",
+      "category": "sacred-geometry",
+      "regionCount": 101,
+      "symGroupCount": 11,
+      "folds": 10,
+      "file": "artworks/vesica-calm.svg"
+    },
+    {
+      "id": "stained-glass-lotus",
+      "title": "Stained Glass Lotus",
+      "tier": "intricate",
+      "category": "botanical",
+      "regionCount": 348,
+      "symGroupCount": 30,
+      "folds": 16,
+      "file": "artworks/stained-glass-lotus.svg"
+    },
+    {
+      "id": "sigiriya-lotus",
+      "title": "Sigiriya Lotus",
+      "tier": "intricate",
+      "category": "heritage-lanka",
+      "regionCount": 316,
+      "symGroupCount": 28,
+      "folds": 16,
+      "file": "artworks/sigiriya-lotus.svg"
+    },
+    {
+      "id": "sri-yantra-echo",
+      "title": "Sri Yantra Echo",
+      "tier": "intricate",
+      "category": "sacred-geometry",
+      "regionCount": 218,
+      "symGroupCount": 21,
+      "folds": 16,
+      "file": "artworks/sri-yantra-echo.svg"
+    },
+    {
+      "id": "starfield",
+      "title": "Starfield",
+      "tier": "intricate",
+      "category": "celestial",
+      "regionCount": 228,
+      "symGroupCount": 22,
+      "folds": 16,
+      "file": "artworks/starfield.svg"
+    },
+    {
+      "id": "banyan-shade",
+      "title": "Banyan Shade",
+      "tier": "intricate",
+      "category": "botanical",
+      "regionCount": 255,
+      "symGroupCount": 26,
+      "folds": 12,
+      "file": "artworks/banyan-shade.svg"
+    },
+    {
+      "id": "pethikada-bloom",
+      "title": "Pethikada Bloom",
+      "tier": "intricate",
+      "category": "heritage-lanka",
+      "regionCount": 195,
+      "symGroupCount": 19,
+      "folds": 12,
+      "file": "artworks/pethikada-bloom.svg"
+    },
+    {
+      "id": "aurora-wheel",
+      "title": "Aurora Wheel",
+      "tier": "intricate",
+      "category": "celestial",
+      "regionCount": 255,
+      "symGroupCount": 26,
+      "folds": 12,
+      "file": "artworks/aurora-wheel.svg"
+    },
+    {
+      "id": "open-sky",
+      "title": "Open Sky",
+      "tier": "intricate",
+      "category": "minimalist",
+      "regionCount": 274,
+      "symGroupCount": 24,
+      "folds": 16,
+      "file": "artworks/open-sky.svg"
+    },
+    {
+      "id": "anuradhapura-moonstone",
+      "title": "Anuradhapura Moonstone",
+      "tier": "deep-focus",
+      "category": "heritage-lanka",
+      "regionCount": 712,
+      "symGroupCount": 30,
+      "folds": 24,
+      "file": "artworks/anuradhapura-moonstone.svg"
+    },
+    {
+      "id": "thousand-petals",
+      "title": "Thousand Petals",
+      "tier": "deep-focus",
+      "category": "botanical",
+      "regionCount": 748,
+      "symGroupCount": 36,
+      "folds": 24,
+      "file": "artworks/thousand-petals.svg"
+    },
+    {
+      "id": "metatrons-hush",
+      "title": "Metatron's Hush",
+      "tier": "deep-focus",
+      "category": "sacred-geometry",
+      "regionCount": 433,
+      "symGroupCount": 28,
+      "folds": 20,
+      "file": "artworks/metatrons-hush.svg"
+    },
+    {
+      "id": "nebula-garden",
+      "title": "Nebula Garden",
+      "tier": "deep-focus",
+      "category": "celestial",
+      "regionCount": 603,
+      "symGroupCount": 29,
+      "folds": 24,
+      "file": "artworks/nebula-garden.svg"
+    },
+    {
+      "id": "polonnaruwa-wheel",
+      "title": "Polonnaruwa Wheel",
+      "tier": "deep-focus",
+      "category": "heritage-lanka",
+      "regionCount": 545,
+      "symGroupCount": 32,
+      "folds": 20,
+      "file": "artworks/polonnaruwa-wheel.svg"
+    },
+    {
+      "id": "dalada-halo",
+      "title": "Dalada Halo",
+      "tier": "deep-focus",
+      "category": "heritage-lanka",
+      "regionCount": 797,
+      "symGroupCount": 38,
+      "folds": 24,
+      "file": "artworks/dalada-halo.svg"
+    },
+    {
+      "id": "cathedral-rose",
+      "title": "Cathedral Rose",
+      "tier": "deep-focus",
+      "category": "sacred-geometry",
+      "regionCount": 572,
+      "symGroupCount": 32,
+      "folds": 20,
+      "file": "artworks/cathedral-rose.svg"
+    },
+    {
+      "id": "midnight-orchard",
+      "title": "Midnight Orchard",
+      "tier": "deep-focus",
+      "category": "botanical",
+      "regionCount": 711,
+      "symGroupCount": 33,
+      "folds": 24,
+      "file": "artworks/midnight-orchard.svg"
+    }
+  ]
+}
