@@ -20,13 +20,26 @@ import { fileURLToPath } from 'node:url';
 export type Tier = 'gentle' | 'balanced' | 'intricate' | 'deep-focus';
 export type Category = 'botanical' | 'sacred-geometry' | 'celestial' | 'heritage-lanka' | 'minimalist';
 
-type MotifKind = 'sectors' | 'petals' | 'scallops' | 'spikes' | 'diamonds' | 'lenses' | 'beads' | 'band';
+type MotifKind =
+  | 'sectors'
+  | 'petals'
+  | 'scallops'
+  | 'spikes'
+  | 'diamonds'
+  | 'lenses'
+  | 'beads'
+  | 'band'
+  | 'arches'
+  | 'chevrons'
+  | 'crescents'
+  | 'teardrops';
 
 interface ArtworkSpec {
   id: string;
   title: string;
   tier: Tier;
   category: Category;
+  signatureMotifs?: MotifKind[];
 }
 
 interface Region {
@@ -63,6 +76,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'single-breath', title: 'Single Breath', tier: 'gentle', category: 'minimalist' },
   { id: 'jasmine-whisper', title: 'Jasmine Whisper', tier: 'gentle', category: 'botanical' },
   { id: 'moonrise', title: 'Moonrise', tier: 'gentle', category: 'celestial' },
+  { id: 'bodhi-leaf', title: 'Bodhi Leaf', tier: 'gentle', category: 'heritage-lanka', signatureMotifs: ['teardrops', 'arches'] },
+  { id: 'crescent-tide', title: 'Crescent Tide', tier: 'gentle', category: 'celestial', signatureMotifs: ['crescents', 'beads'] },
+  { id: 'pebble-ripples', title: 'Pebble Ripples', tier: 'gentle', category: 'minimalist', signatureMotifs: ['chevrons', 'band'] },
+  { id: 'frangipani-bloom', title: 'Frangipani Bloom', tier: 'gentle', category: 'botanical', signatureMotifs: ['teardrops', 'petals'] },
   // Balanced
   { id: 'morning-bloom', title: 'Morning Bloom', tier: 'balanced', category: 'botanical' },
   { id: 'sandakada-pahana', title: 'Sandakada Pahana', tier: 'balanced', category: 'heritage-lanka' },
@@ -72,6 +89,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'fern-wheel', title: 'Fern Wheel', tier: 'balanced', category: 'botanical' },
   { id: 'kandyan-liyawel', title: 'Kandyan Liyawel', tier: 'balanced', category: 'heritage-lanka' },
   { id: 'vesica-calm', title: 'Vesica Calm', tier: 'balanced', category: 'sacred-geometry' },
+  { id: 'temple-torana', title: 'Temple Torana', tier: 'balanced', category: 'heritage-lanka', signatureMotifs: ['arches', 'beads'] },
+  { id: 'ember-chevron', title: 'Ember Chevron', tier: 'balanced', category: 'sacred-geometry', signatureMotifs: ['chevrons', 'diamonds'] },
+  { id: 'eclipse-halo', title: 'Eclipse Halo', tier: 'balanced', category: 'celestial', signatureMotifs: ['crescents', 'spikes'] },
+  { id: 'monsoon-drops', title: 'Monsoon Drops', tier: 'balanced', category: 'botanical', signatureMotifs: ['teardrops', 'scallops'] },
   // Intricate
   { id: 'stained-glass-lotus', title: 'Stained Glass Lotus', tier: 'intricate', category: 'botanical' },
   { id: 'sigiriya-lotus', title: 'Sigiriya Lotus', tier: 'intricate', category: 'heritage-lanka' },
@@ -81,6 +102,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'pethikada-bloom', title: 'Pethikada Bloom', tier: 'intricate', category: 'heritage-lanka' },
   { id: 'aurora-wheel', title: 'Aurora Wheel', tier: 'intricate', category: 'celestial' },
   { id: 'open-sky', title: 'Open Sky', tier: 'intricate', category: 'minimalist' },
+  { id: 'kandy-esala', title: 'Kandy Esala', tier: 'intricate', category: 'heritage-lanka', signatureMotifs: ['arches', 'chevrons', 'beads'] },
+  { id: 'sacred-torus', title: 'Sacred Torus', tier: 'intricate', category: 'sacred-geometry', signatureMotifs: ['chevrons', 'lenses', 'diamonds'] },
+  { id: 'lunar-chronicle', title: 'Lunar Chronicle', tier: 'intricate', category: 'celestial', signatureMotifs: ['crescents', 'arches', 'beads'] },
+  { id: 'dewdrop-canopy', title: 'Dewdrop Canopy', tier: 'intricate', category: 'botanical', signatureMotifs: ['teardrops', 'scallops', 'petals'] },
   // Deep Focus
   { id: 'anuradhapura-moonstone', title: 'Anuradhapura Moonstone', tier: 'deep-focus', category: 'heritage-lanka' },
   { id: 'thousand-petals', title: 'Thousand Petals', tier: 'deep-focus', category: 'botanical' },
@@ -90,6 +115,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'dalada-halo', title: 'Dalada Halo', tier: 'deep-focus', category: 'heritage-lanka' },
   { id: 'cathedral-rose', title: 'Cathedral Rose', tier: 'deep-focus', category: 'sacred-geometry' },
   { id: 'midnight-orchard', title: 'Midnight Orchard', tier: 'deep-focus', category: 'botanical' },
+  { id: 'ruwanwelisaya-halo', title: 'Ruwanwelisaya Halo', tier: 'deep-focus', category: 'heritage-lanka', signatureMotifs: ['arches', 'teardrops', 'beads', 'chevrons'] },
+  { id: 'constellation-vault', title: 'Constellation Vault', tier: 'deep-focus', category: 'celestial', signatureMotifs: ['crescents', 'spikes', 'beads', 'arches'] },
+  { id: 'labyrinth-bloom', title: 'Labyrinth Bloom', tier: 'deep-focus', category: 'sacred-geometry', signatureMotifs: ['chevrons', 'diamonds', 'lenses', 'arches'] },
+  { id: 'rainforest-crown', title: 'Rainforest Crown', tier: 'deep-focus', category: 'botanical', signatureMotifs: ['teardrops', 'scallops', 'petals', 'arches'] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -371,6 +400,116 @@ function buildBand(ctx: RingCtx): void {
   addPath(ctx, annulus(ctx.r0, ctx.r1), 'band', true);
 }
 
+/** Pointed temple / gothic ogee arch. */
+function ogeeArch(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  return (
+    `M ${P(r0, a - w)} C ${P(r0 + dr * 0.52, a - w * 1.15)} ${P(r0 + dr * 0.72, a - w * 0.14)} ${P(r1, a)} ` +
+    `C ${P(r0 + dr * 0.72, a + w * 0.14)} ${P(r0 + dr * 0.52, a + w * 1.15)} ${P(r0, a + w)} ` +
+    `A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a - w)} Z`
+  );
+}
+
+function buildArches(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * 0.94;
+  for (let k = 0; k < folds; k++) addPath(ctx, ogeeArch(r0, r1, ang(ctx, k), w), 'arch');
+  if (rng() < Math.max(0.4, ctx.detail)) {
+    for (let k = 0; k < folds; k++) addPath(ctx, ogeeArch(r0, r0 + dr * 0.62, ang(ctx, k), w * 0.58), 'innerArch');
+  }
+  if (rng() < ctx.detail * 0.85) {
+    const rm = r0 + dr * 0.32;
+    const rr = Math.min(dr * 0.09, rm * Math.sin(w * 0.35));
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k), rr, 'archDot');
+  }
+}
+
+/** Interlocking radial chevron band. */
+function chevron(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  return (
+    `M ${P(r0, a - w)} L ${P(r0 + dr * 0.52, a)} L ${P(r0, a + w)} ` +
+    `L ${P(r0 + dr * 0.48, a + w)} L ${P(r1, a)} L ${P(r0 + dr * 0.48, a - w)} Z`
+  );
+}
+
+function buildChevrons(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * 0.96;
+  for (let k = 0; k < folds; k++) addPath(ctx, chevron(r0, r1, ang(ctx, k), w), 'chevron');
+  if (rng() < Math.max(0.35, ctx.detail)) {
+    for (let k = 0; k < folds; k++) addPath(ctx, spike(r0, r0 + dr * 0.48, ang(ctx, k), w * 0.7), 'chevronBase');
+  }
+  if (rng() < ctx.detail * 0.8) {
+    const rm = r0 + dr * 0.78;
+    const rr = Math.min(dr * 0.08, rm * Math.sin(step / 2) * 0.25);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k, 0.5), rr, 'chevronDot');
+  }
+}
+
+/** Lunar crescent arc cradling a subtle star dot. */
+function crescent(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  const rMid = r0 + dr * 0.56;
+  return (
+    `M ${P(r1 - dr * 0.08, a - w * 0.85)} ` +
+    `Q ${P(r0 + dr * 0.06, a)} ${P(r1 - dr * 0.08, a + w * 0.85)} ` +
+    `Q ${P(rMid, a)} ${P(r1 - dr * 0.08, a - w * 0.85)} Z`
+  );
+}
+
+function buildCrescents(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * 0.92;
+  for (let k = 0; k < folds; k++) addPath(ctx, crescent(r0, r1, ang(ctx, k), w), 'crescent');
+  const rm = r0 + dr * 0.76;
+  const rr = Math.min(dr * 0.14, rm * Math.sin(step / 2) * 0.36);
+  if (rr > 2.5) {
+    for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k), rr, 'moonOrb');
+  }
+  if (rng() < ctx.detail * 0.75 && rr > 4) {
+    for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k), rr * 0.45, 'moonCore');
+  }
+}
+
+/** Organic Bodhi-leaf / teardrop motif. */
+function teardrop(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  return (
+    `M ${P(r0 + dr * 0.06, a)} ` +
+    `C ${P(r0 + dr * 0.08, a - w * 1.25)} ${P(r0 + dr * 0.62, a - w * 0.95)} ${P(r1, a)} ` +
+    `C ${P(r0 + dr * 0.62, a + w * 0.95)} ${P(r0 + dr * 0.08, a + w * 1.25)} ${P(r0 + dr * 0.06, a)} Z`
+  );
+}
+
+function buildTeardrops(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * 0.85;
+  for (let k = 0; k < folds; k++) addPath(ctx, teardrop(r0, r1, ang(ctx, k), w), 'teardrop');
+  if (rng() < Math.max(0.4, ctx.detail)) {
+    for (let k = 0; k < folds; k++) {
+      addPath(ctx, teardrop(r0 + dr * 0.16, r1 - dr * 0.24, ang(ctx, k), w * 0.46), 'innerDrop');
+    }
+  }
+  if (rng() < ctx.detail * 0.75) {
+    const rm = r0 + dr * 0.74;
+    const rr = Math.min(dr * 0.08, rm * Math.sin(step / 2) * 0.24);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k, 0.5), rr, 'dropDew');
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Center medallions
 // ---------------------------------------------------------------------------
@@ -435,6 +574,10 @@ const RING_WEIGHT: Record<MotifKind, number> = {
   lenses: 1.1,
   beads: 0.55,
   band: 0.22,
+  arches: 1.25,
+  chevrons: 0.95,
+  crescents: 1.1,
+  teardrops: 1.2,
 };
 
 function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: number } {
@@ -442,8 +585,16 @@ function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: numbe
   const baseFolds = pick(rng, cfg.folds);
   const ringCount = intRange(rng, cfg.rings[0], cfg.rings[1]);
   const kinds: MotifKind[] = [];
+  const sig = spec.signatureMotifs ?? [];
   for (let i = 0; i < ringCount; i++) {
-    let k = weighted<MotifKind>(rng, CATEGORY_WEIGHTS[spec.category]);
+    let k: MotifKind;
+    if (sig.length > 0 && i < sig.length) {
+      k = sig[i]!;
+    } else if (sig.length > 0 && rng() < 0.45) {
+      k = pick(rng, sig);
+    } else {
+      k = weighted<MotifKind>(rng, CATEGORY_WEIGHTS[spec.category]);
+    }
     let guard = 0;
     while (guard++ < 10 && (kinds[i - 1] === k || (k === 'band' && (i === 0 || kinds[i - 1] === 'beads')))) {
       k = weighted<MotifKind>(rng, CATEGORY_WEIGHTS[spec.category]);
@@ -500,6 +651,18 @@ function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: numbe
         break;
       case 'band':
         buildBand(ctx);
+        break;
+      case 'arches':
+        buildArches(ctx);
+        break;
+      case 'chevrons':
+        buildChevrons(ctx);
+        break;
+      case 'crescents':
+        buildCrescents(ctx);
+        break;
+      case 'teardrops':
+        buildTeardrops(ctx);
         break;
     }
     r += dr;

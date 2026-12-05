@@ -26,6 +26,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'single-breath': 'Minimalist rings spaced for slow inhaling and exhaling as you fill each band.',
   'jasmine-whisper': 'Delicate night-blooming jasmine contours with generous space to rest your eyes.',
   moonrise: 'Luminous lunar arcs and soft scallops echoing a peaceful twilight horizon.',
+  'bodhi-leaf': 'Inspired by the sacred Bo tree leaf, with broad, sheltering curves for a calm breath.',
+  'crescent-tide': 'Gentle lunar crescents orbiting a still center like calm evening tides.',
+  'pebble-ripples': 'Rhythmic chevrons and quiet bands expanding outward like ripples from a stone.',
+  'frangipani-bloom': 'Soft temple-flower teardrops arranged in wide, unhurried botanical symmetry.',
 
   // Balanced
   'morning-bloom': 'Layered garden petals opening in balanced rhythm, ideal for a ten-minute reset.',
@@ -36,6 +40,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'fern-wheel': 'Unfurling woodland fronds arranged in a gentle botanical wheel.',
   'kandyan-liyawel': 'Flowing Kandyan vine-and-lotus rhythms crafted for steady, meditative coloring.',
   'vesica-calm': 'Overlapping sacred lenses forming a tranquil geometric sanctuary.',
+  'temple-torana': 'Pointed ogee temple arches and pearl beads framing a serene lotus sanctuary.',
+  'ember-chevron': 'Interlocking chevrons and diamonds pulsing gently outward in warm geometric harmony.',
+  'eclipse-halo': 'Lunar crescent crowns and soft solar rays balanced around a quiet center.',
+  'monsoon-drops': 'Delicate teardrop leaves catching the first cool drops of a tropical rain.',
 
   // Intricate
   'stained-glass-lotus': 'Luminous cathedral-like botanical chambers waiting for rich, jewel-toned fills.',
@@ -46,6 +54,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'pethikada-bloom': 'Traditional Sri Lankan temple-cloth floral borders woven into an intricate mandala.',
   'aurora-wheel': 'Sweeping ribbons of polar light captured in finely divided radial arcs.',
   'open-sky': 'Crisp architectural rings subdivided into hundreds of crisp, airy facets.',
+  'kandy-esala': 'Ceremonial Kandyan arches, flame chevrons, and pearl borders woven for deep focus.',
+  'sacred-torus': 'Layered geometric chevrons, lenses, and diamonds echoing a living torus field.',
+  'lunar-chronicle': 'Phases of the moon ringed by fine stardust beads and celestial ogee arches.',
+  'dewdrop-canopy': 'Cascading teardrop petals and scalloped fronds arranged in lush botanical symmetry.',
 
   // Deep Focus
   'anuradhapura-moonstone': 'An heirloom-scale moonstone mandala with intricate concentric carvings meant for zooming in.',
@@ -56,6 +68,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'dalada-halo': 'A ceremonial halo of fine petals, scallops, and pearl beads crafted for deep stillness.',
   'cathedral-rose': 'A grand rose-window mandala of finely leaded tracery and radiant symmetry.',
   'midnight-orchard': 'Lush nocturnal blooms layered with delicate seeds and filigree for long quiet evenings.',
+  'ruwanwelisaya-halo': 'A monumental mandala of temple arches, sacred teardrops, flame chevrons, and pearl tiers.',
+  'constellation-vault': 'Hundreds of crescent chambers, star spikes, and cosmic beads crafted for deep immersion.',
+  'labyrinth-bloom': 'Dense chevron corridors and faceted diamonds inviting slow, meditative zooming.',
+  'rainforest-crown': 'An intricate canopy of teardrops, scalloped ferns, and arched blossoms for long quiet sessions.',
 };
 
 export function getArtworkDetail(id: string, category: Category): ArtworkDetail {

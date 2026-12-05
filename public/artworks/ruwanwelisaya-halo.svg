@@ -1,0 +1,650 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" data-title="Ruwanwelisaya Halo" data-tier="deep-focus" data-category="heritage-lanka" data-folds="20" data-order="44">
+<style>[data-region-id]{fill:#F5F1E8;stroke:#2C2926;stroke-width:1.4;stroke-linejoin:round}</style>
+<g class="mandala-regions">
+<circle data-region-id="r_001" data-sym-group="center_core" cx="500" cy="500" r="17.32"/>
+<path data-region-id="r_002" data-sym-group="ring0_bgA" d="M 500 449.07 A 50.93 50.93 0 0 1 515.74 451.56 L 505.35 483.53 A 17.32 17.32 0 0 0 500 482.68 Z"/>
+<path data-region-id="r_003" data-sym-group="ring0_bgB" d="M 515.74 451.56 A 50.93 50.93 0 0 1 529.94 458.8 L 510.18 485.99 A 17.32 17.32 0 0 0 505.35 483.53 Z"/>
+<path data-region-id="r_004" data-sym-group="ring0_bgA" d="M 529.94 458.8 A 50.93 50.93 0 0 1 541.2 470.06 L 514.01 489.82 A 17.32 17.32 0 0 0 510.18 485.99 Z"/>
+<path data-region-id="r_005" data-sym-group="ring0_bgB" d="M 541.2 470.06 A 50.93 50.93 0 0 1 548.44 484.26 L 516.47 494.65 A 17.32 17.32 0 0 0 514.01 489.82 Z"/>
+<path data-region-id="r_006" data-sym-group="ring0_bgA" d="M 548.44 484.26 A 50.93 50.93 0 0 1 550.93 500 L 517.32 500 A 17.32 17.32 0 0 0 516.47 494.65 Z"/>
+<path data-region-id="r_007" data-sym-group="ring0_bgB" d="M 550.93 500 A 50.93 50.93 0 0 1 548.44 515.74 L 516.47 505.35 A 17.32 17.32 0 0 0 517.32 500 Z"/>
+<path data-region-id="r_008" data-sym-group="ring0_bgA" d="M 548.44 515.74 A 50.93 50.93 0 0 1 541.2 529.94 L 514.01 510.18 A 17.32 17.32 0 0 0 516.47 505.35 Z"/>
+<path data-region-id="r_009" data-sym-group="ring0_bgB" d="M 541.2 529.94 A 50.93 50.93 0 0 1 529.94 541.2 L 510.18 514.01 A 17.32 17.32 0 0 0 514.01 510.18 Z"/>
+<path data-region-id="r_010" data-sym-group="ring0_bgA" d="M 529.94 541.2 A 50.93 50.93 0 0 1 515.74 548.44 L 505.35 516.47 A 17.32 17.32 0 0 0 510.18 514.01 Z"/>
+<path data-region-id="r_011" data-sym-group="ring0_bgB" d="M 515.74 548.44 A 50.93 50.93 0 0 1 500 550.93 L 500 517.32 A 17.32 17.32 0 0 0 505.35 516.47 Z"/>
+<path data-region-id="r_012" data-sym-group="ring0_bgA" d="M 500 550.93 A 50.93 50.93 0 0 1 484.26 548.44 L 494.65 516.47 A 17.32 17.32 0 0 0 500 517.32 Z"/>
+<path data-region-id="r_013" data-sym-group="ring0_bgB" d="M 484.26 548.44 A 50.93 50.93 0 0 1 470.06 541.2 L 489.82 514.01 A 17.32 17.32 0 0 0 494.65 516.47 Z"/>
+<path data-region-id="r_014" data-sym-group="ring0_bgA" d="M 470.06 541.2 A 50.93 50.93 0 0 1 458.8 529.94 L 485.99 510.18 A 17.32 17.32 0 0 0 489.82 514.01 Z"/>
+<path data-region-id="r_015" data-sym-group="ring0_bgB" d="M 458.8 529.94 A 50.93 50.93 0 0 1 451.56 515.74 L 483.53 505.35 A 17.32 17.32 0 0 0 485.99 510.18 Z"/>
+<path data-region-id="r_016" data-sym-group="ring0_bgA" d="M 451.56 515.74 A 50.93 50.93 0 0 1 449.07 500 L 482.68 500 A 17.32 17.32 0 0 0 483.53 505.35 Z"/>
+<path data-region-id="r_017" data-sym-group="ring0_bgB" d="M 449.07 500 A 50.93 50.93 0 0 1 451.56 484.26 L 483.53 494.65 A 17.32 17.32 0 0 0 482.68 500 Z"/>
+<path data-region-id="r_018" data-sym-group="ring0_bgA" d="M 451.56 484.26 A 50.93 50.93 0 0 1 458.8 470.06 L 485.99 489.82 A 17.32 17.32 0 0 0 483.53 494.65 Z"/>
+<path data-region-id="r_019" data-sym-group="ring0_bgB" d="M 458.8 470.06 A 50.93 50.93 0 0 1 470.06 458.8 L 489.82 485.99 A 17.32 17.32 0 0 0 485.99 489.82 Z"/>
+<path data-region-id="r_020" data-sym-group="ring0_bgA" d="M 470.06 458.8 A 50.93 50.93 0 0 1 484.26 451.56 L 494.65 483.53 A 17.32 17.32 0 0 0 489.82 485.99 Z"/>
+<path data-region-id="r_021" data-sym-group="ring0_bgB" d="M 484.26 451.56 A 50.93 50.93 0 0 1 500 449.07 L 500 482.68 A 17.32 17.32 0 0 0 494.65 483.53 Z"/>
+<path data-region-id="r_022" data-sym-group="ring0_back" d="M 501.52 482.75 C 501.45 469.41 508.64 459.94 514.49 455.4 C 516.56 462.51 516.81 474.4 508.91 485.15 A 17.32 17.32 0 0 0 501.52 482.75 Z"/>
+<path data-region-id="r_023" data-sym-group="ring0_back" d="M 511.37 486.94 C 519.15 476.1 530.53 472.67 537.94 472.43 C 535.43 479.41 528.65 489.17 515.94 493.22 A 17.32 17.32 0 0 0 511.37 486.94 Z"/>
+<path data-region-id="r_024" data-sym-group="ring0_back" d="M 516.88 496.12 C 529.54 491.92 540.77 495.84 546.9 500 C 540.77 504.16 529.54 508.08 516.88 503.88 A 17.32 17.32 0 0 0 516.88 496.12 Z"/>
+<path data-region-id="r_025" data-sym-group="ring0_back" d="M 515.94 506.78 C 528.65 510.83 535.43 520.59 537.94 527.57 C 530.53 527.33 519.15 523.9 511.37 513.06 A 17.32 17.32 0 0 0 515.94 506.78 Z"/>
+<path data-region-id="r_026" data-sym-group="ring0_back" d="M 508.91 514.85 C 516.81 525.6 516.56 537.49 514.49 544.6 C 508.64 540.06 501.45 530.59 501.52 517.25 A 17.32 17.32 0 0 0 508.91 514.85 Z"/>
+<path data-region-id="r_027" data-sym-group="ring0_back" d="M 498.48 517.25 C 498.55 530.59 491.36 540.06 485.51 544.6 C 483.44 537.49 483.19 525.6 491.09 514.85 A 17.32 17.32 0 0 0 498.48 517.25 Z"/>
+<path data-region-id="r_028" data-sym-group="ring0_back" d="M 488.63 513.06 C 480.85 523.9 469.47 527.33 462.06 527.57 C 464.57 520.59 471.35 510.83 484.06 506.78 A 17.32 17.32 0 0 0 488.63 513.06 Z"/>
+<path data-region-id="r_029" data-sym-group="ring0_back" d="M 483.12 503.88 C 470.46 508.08 459.23 504.16 453.1 500 C 459.23 495.84 470.46 491.92 483.12 496.12 A 17.32 17.32 0 0 0 483.12 503.88 Z"/>
+<path data-region-id="r_030" data-sym-group="ring0_back" d="M 484.06 493.22 C 471.35 489.17 464.57 479.41 462.06 472.43 C 469.47 472.67 480.85 476.1 488.63 486.94 A 17.32 17.32 0 0 0 484.06 493.22 Z"/>
+<path data-region-id="r_031" data-sym-group="ring0_back" d="M 491.09 485.15 C 483.19 474.4 483.44 462.51 485.51 455.4 C 491.36 459.94 498.55 469.41 498.48 482.75 A 17.32 17.32 0 0 0 491.09 485.15 Z"/>
+<path data-region-id="r_032" data-sym-group="ring0_petal" d="M 495.17 483.37 C 489.38 469.35 494.39 456.15 500 449.07 C 505.61 456.15 510.62 469.35 504.83 483.37 A 17.32 17.32 0 0 0 495.17 483.37 Z"/>
+<path data-region-id="r_033" data-sym-group="ring0_petal" d="M 505.87 483.71 C 509.42 468.96 521.24 461.23 529.94 458.8 C 530.31 467.82 526.61 481.45 513.68 489.39 A 17.32 17.32 0 0 0 505.87 483.71 Z"/>
+<path data-region-id="r_034" data-sym-group="ring0_petal" d="M 514.32 490.27 C 525.87 480.42 539.97 481.11 548.44 484.26 C 543.44 491.78 532.44 500.63 517.31 499.46 A 17.32 17.32 0 0 0 514.32 490.27 Z"/>
+<path data-region-id="r_035" data-sym-group="ring0_petal" d="M 517.31 500.54 C 532.44 499.37 543.44 508.22 548.44 515.74 C 539.97 518.89 525.87 519.58 514.32 509.73 A 17.32 17.32 0 0 0 517.31 500.54 Z"/>
+<path data-region-id="r_036" data-sym-group="ring0_petal" d="M 513.68 510.61 C 526.61 518.55 530.31 532.18 529.94 541.2 C 521.24 538.77 509.42 531.04 505.87 516.29 A 17.32 17.32 0 0 0 513.68 510.61 Z"/>
+<path data-region-id="r_037" data-sym-group="ring0_petal" d="M 504.83 516.63 C 510.62 530.65 505.61 543.85 500 550.93 C 494.39 543.85 489.38 530.65 495.17 516.63 A 17.32 17.32 0 0 0 504.83 516.63 Z"/>
+<path data-region-id="r_038" data-sym-group="ring0_petal" d="M 494.13 516.29 C 490.58 531.04 478.76 538.77 470.06 541.2 C 469.69 532.18 473.39 518.55 486.32 510.61 A 17.32 17.32 0 0 0 494.13 516.29 Z"/>
+<path data-region-id="r_039" data-sym-group="ring0_petal" d="M 485.68 509.73 C 474.13 519.58 460.03 518.89 451.56 515.74 C 456.56 508.22 467.56 499.37 482.69 500.54 A 17.32 17.32 0 0 0 485.68 509.73 Z"/>
+<path data-region-id="r_040" data-sym-group="ring0_petal" d="M 482.69 499.46 C 467.56 500.63 456.56 491.78 451.56 484.26 C 460.03 481.11 474.13 480.42 485.68 490.27 A 17.32 17.32 0 0 0 482.69 499.46 Z"/>
+<path data-region-id="r_041" data-sym-group="ring0_petal" d="M 486.32 489.39 C 473.39 481.45 469.69 467.82 470.06 458.8 C 478.76 461.23 490.58 468.96 494.13 483.71 A 17.32 17.32 0 0 0 486.32 489.39 Z"/>
+<path data-region-id="r_042" data-sym-group="ring0_inner" d="M 497.2 479.51 C 495.21 470.33 497.72 462.72 500 458.48 C 502.28 462.72 504.79 470.33 502.8 479.51 A 20.68 20.68 0 0 0 497.2 479.51 Z"/>
+<path data-region-id="r_043" data-sym-group="ring0_inner" d="M 509.78 481.78 C 513.56 473.18 520.07 468.5 524.4 466.41 C 523.76 471.18 521.32 478.81 514.31 485.07 A 20.68 20.68 0 0 0 509.78 481.78 Z"/>
+<path data-region-id="r_044" data-sym-group="ring0_inner" d="M 518.62 491.01 C 526.74 486.27 534.75 486.31 539.49 487.17 C 536.16 490.65 529.7 495.39 520.35 496.33 A 20.68 20.68 0 0 0 518.62 491.01 Z"/>
+<path data-region-id="r_045" data-sym-group="ring0_inner" d="M 520.35 503.67 C 529.7 504.61 536.16 509.35 539.49 512.83 C 534.75 513.69 526.74 513.73 518.62 508.99 A 20.68 20.68 0 0 0 520.35 503.67 Z"/>
+<path data-region-id="r_046" data-sym-group="ring0_inner" d="M 514.31 514.93 C 521.32 521.19 523.76 528.82 524.4 533.59 C 520.07 531.5 513.56 526.82 509.78 518.22 A 20.68 20.68 0 0 0 514.31 514.93 Z"/>
+<path data-region-id="r_047" data-sym-group="ring0_inner" d="M 502.8 520.49 C 504.79 529.67 502.28 537.28 500 541.52 C 497.72 537.28 495.21 529.67 497.2 520.49 A 20.68 20.68 0 0 0 502.8 520.49 Z"/>
+<path data-region-id="r_048" data-sym-group="ring0_inner" d="M 490.22 518.22 C 486.44 526.82 479.93 531.5 475.6 533.59 C 476.24 528.82 478.68 521.19 485.69 514.93 A 20.68 20.68 0 0 0 490.22 518.22 Z"/>
+<path data-region-id="r_049" data-sym-group="ring0_inner" d="M 481.38 508.99 C 473.26 513.73 465.25 513.69 460.51 512.83 C 463.84 509.35 470.3 504.61 479.65 503.67 A 20.68 20.68 0 0 0 481.38 508.99 Z"/>
+<path data-region-id="r_050" data-sym-group="ring0_inner" d="M 479.65 496.33 C 470.3 495.39 463.84 490.65 460.51 487.17 C 465.25 486.31 473.26 486.27 481.38 491.01 A 20.68 20.68 0 0 0 479.65 496.33 Z"/>
+<path data-region-id="r_051" data-sym-group="ring0_inner" d="M 485.69 485.07 C 478.68 478.81 476.24 471.18 475.6 466.41 C 479.93 468.5 486.44 473.18 490.22 481.78 A 20.68 20.68 0 0 0 485.69 485.07 Z"/>
+<circle data-region-id="r_052" data-sym-group="center_eye" cx="500" cy="500" r="8.15"/>
+<path data-region-id="r_053" data-sym-group="ring1_bg" d="M 500 379.09 A 120.91 120.91 0 0 1 571.07 402.18 L 529.94 458.8 A 50.93 50.93 0 0 0 500 449.07 Z"/>
+<path data-region-id="r_054" data-sym-group="ring1_bg" d="M 571.07 402.18 A 120.91 120.91 0 0 1 614.99 462.64 L 548.44 484.26 A 50.93 50.93 0 0 0 529.94 458.8 Z"/>
+<path data-region-id="r_055" data-sym-group="ring1_bg" d="M 614.99 462.64 A 120.91 120.91 0 0 1 614.99 537.36 L 548.44 515.74 A 50.93 50.93 0 0 0 548.44 484.26 Z"/>
+<path data-region-id="r_056" data-sym-group="ring1_bg" d="M 614.99 537.36 A 120.91 120.91 0 0 1 571.07 597.82 L 529.94 541.2 A 50.93 50.93 0 0 0 548.44 515.74 Z"/>
+<path data-region-id="r_057" data-sym-group="ring1_bg" d="M 571.07 597.82 A 120.91 120.91 0 0 1 500 620.91 L 500 550.93 A 50.93 50.93 0 0 0 529.94 541.2 Z"/>
+<path data-region-id="r_058" data-sym-group="ring1_bg" d="M 500 620.91 A 120.91 120.91 0 0 1 428.93 597.82 L 470.06 541.2 A 50.93 50.93 0 0 0 500 550.93 Z"/>
+<path data-region-id="r_059" data-sym-group="ring1_bg" d="M 428.93 597.82 A 120.91 120.91 0 0 1 385.01 537.36 L 451.56 515.74 A 50.93 50.93 0 0 0 470.06 541.2 Z"/>
+<path data-region-id="r_060" data-sym-group="ring1_bg" d="M 385.01 537.36 A 120.91 120.91 0 0 1 385.01 462.64 L 451.56 484.26 A 50.93 50.93 0 0 0 451.56 515.74 Z"/>
+<path data-region-id="r_061" data-sym-group="ring1_bg" d="M 385.01 462.64 A 120.91 120.91 0 0 1 428.93 402.18 L 470.06 458.8 A 50.93 50.93 0 0 0 451.56 484.26 Z"/>
+<path data-region-id="r_062" data-sym-group="ring1_bg" d="M 428.93 402.18 A 120.91 120.91 0 0 1 500 379.09 L 500 449.07 A 50.93 50.93 0 0 0 470.06 458.8 Z"/>
+<path data-region-id="r_063" data-sym-group="ring1_arch" d="M 485.18 451.27 C 470.91 417.67 495.81 398.77 500 379.09 C 504.19 398.77 529.09 417.67 514.82 451.27 A 50.93 50.93 0 0 0 485.18 451.27 Z"/>
+<path data-region-id="r_064" data-sym-group="ring1_arch" d="M 516.65 451.87 C 524.86 416.29 556.11 415.64 571.07 402.18 C 562.89 420.56 571.93 450.49 540.63 469.29 A 50.93 50.93 0 0 0 516.65 451.87 Z"/>
+<path data-region-id="r_065" data-sym-group="ring1_arch" d="M 541.76 470.85 C 569.32 446.89 594.98 464.74 614.99 462.64 C 597.57 472.7 587.29 502.22 550.92 499.04 A 50.93 50.93 0 0 0 541.76 470.85 Z"/>
+<path data-region-id="r_066" data-sym-group="ring1_arch" d="M 550.92 500.96 C 587.29 497.78 597.57 527.3 614.99 537.36 C 594.98 535.26 569.32 553.11 541.76 529.15 A 50.93 50.93 0 0 0 550.92 500.96 Z"/>
+<path data-region-id="r_067" data-sym-group="ring1_arch" d="M 540.63 530.71 C 571.93 549.51 562.89 579.44 571.07 597.82 C 556.11 584.36 524.86 583.71 516.65 548.13 A 50.93 50.93 0 0 0 540.63 530.71 Z"/>
+<path data-region-id="r_068" data-sym-group="ring1_arch" d="M 514.82 548.73 C 529.09 582.33 504.19 601.23 500 620.91 C 495.81 601.23 470.91 582.33 485.18 548.73 A 50.93 50.93 0 0 0 514.82 548.73 Z"/>
+<path data-region-id="r_069" data-sym-group="ring1_arch" d="M 483.35 548.13 C 475.14 583.71 443.89 584.36 428.93 597.82 C 437.11 579.44 428.07 549.51 459.37 530.71 A 50.93 50.93 0 0 0 483.35 548.13 Z"/>
+<path data-region-id="r_070" data-sym-group="ring1_arch" d="M 458.24 529.15 C 430.68 553.11 405.02 535.26 385.01 537.36 C 402.43 527.3 412.71 497.78 449.08 500.96 A 50.93 50.93 0 0 0 458.24 529.15 Z"/>
+<path data-region-id="r_071" data-sym-group="ring1_arch" d="M 449.08 499.04 C 412.71 502.22 402.43 472.7 385.01 462.64 C 405.02 464.74 430.68 446.89 458.24 470.85 A 50.93 50.93 0 0 0 449.08 499.04 Z"/>
+<path data-region-id="r_072" data-sym-group="ring1_arch" d="M 459.37 469.29 C 428.07 450.49 437.11 420.56 428.93 402.18 C 443.89 415.64 475.14 416.29 483.35 451.87 A 50.93 50.93 0 0 0 459.37 469.29 Z"/>
+<path data-region-id="r_073" data-sym-group="ring1_innerArch" d="M 491.32 449.81 C 485.62 427.93 498.03 417.85 500 405.68 C 501.97 417.85 514.38 427.93 508.68 449.81 A 50.93 50.93 0 0 0 491.32 449.81 Z"/>
+<path data-region-id="r_074" data-sym-group="ring1_innerArch" d="M 522.48 454.3 C 530.73 433.24 546.69 432.38 555.44 423.69 C 549.88 434.7 554 450.15 536.52 464.5 A 50.93 50.93 0 0 0 522.48 454.3 Z"/>
+<path data-region-id="r_075" data-sym-group="ring1_innerArch" d="M 545.05 476.24 C 564.1 464.05 577.52 472.74 589.7 470.85 C 578.74 476.49 572.99 491.41 550.41 492.75 A 50.93 50.93 0 0 0 545.05 476.24 Z"/>
+<path data-region-id="r_076" data-sym-group="ring1_innerArch" d="M 550.41 507.25 C 572.99 508.59 578.74 523.51 589.7 529.15 C 577.52 527.26 564.1 535.95 545.05 523.76 A 50.93 50.93 0 0 0 550.41 507.25 Z"/>
+<path data-region-id="r_077" data-sym-group="ring1_innerArch" d="M 536.52 535.5 C 554 549.85 549.88 565.3 555.44 576.31 C 546.69 567.62 530.73 566.76 522.48 545.7 A 50.93 50.93 0 0 0 536.52 535.5 Z"/>
+<path data-region-id="r_078" data-sym-group="ring1_innerArch" d="M 508.68 550.19 C 514.38 572.07 501.97 582.15 500 594.32 C 498.03 582.15 485.62 572.07 491.32 550.19 A 50.93 50.93 0 0 0 508.68 550.19 Z"/>
+<path data-region-id="r_079" data-sym-group="ring1_innerArch" d="M 477.52 545.7 C 469.27 566.76 453.31 567.62 444.56 576.31 C 450.12 565.3 446 549.85 463.48 535.5 A 50.93 50.93 0 0 0 477.52 545.7 Z"/>
+<path data-region-id="r_080" data-sym-group="ring1_innerArch" d="M 454.95 523.76 C 435.9 535.95 422.48 527.26 410.3 529.15 C 421.26 523.51 427.01 508.59 449.59 507.25 A 50.93 50.93 0 0 0 454.95 523.76 Z"/>
+<path data-region-id="r_081" data-sym-group="ring1_innerArch" d="M 449.59 492.75 C 427.01 491.41 421.26 476.49 410.3 470.85 C 422.48 472.74 435.9 464.05 454.95 476.24 A 50.93 50.93 0 0 0 449.59 492.75 Z"/>
+<path data-region-id="r_082" data-sym-group="ring1_innerArch" d="M 463.48 464.5 C 446 450.15 450.12 434.7 444.56 423.69 C 453.31 432.38 469.27 433.24 477.52 454.3 A 50.93 50.93 0 0 0 463.48 464.5 Z"/>
+<circle data-region-id="r_083" data-sym-group="ring1_archDot" cx="500" cy="426.68" r="6.3"/>
+<circle data-region-id="r_084" data-sym-group="ring1_archDot" cx="543.1" cy="440.68" r="6.3"/>
+<circle data-region-id="r_085" data-sym-group="ring1_archDot" cx="569.74" cy="477.34" r="6.3"/>
+<circle data-region-id="r_086" data-sym-group="ring1_archDot" cx="569.74" cy="522.66" r="6.3"/>
+<circle data-region-id="r_087" data-sym-group="ring1_archDot" cx="543.1" cy="559.32" r="6.3"/>
+<circle data-region-id="r_088" data-sym-group="ring1_archDot" cx="500" cy="573.32" r="6.3"/>
+<circle data-region-id="r_089" data-sym-group="ring1_archDot" cx="456.9" cy="559.32" r="6.3"/>
+<circle data-region-id="r_090" data-sym-group="ring1_archDot" cx="430.26" cy="522.66" r="6.3"/>
+<circle data-region-id="r_091" data-sym-group="ring1_archDot" cx="430.26" cy="477.34" r="6.3"/>
+<circle data-region-id="r_092" data-sym-group="ring1_archDot" cx="456.9" cy="440.68" r="6.3"/>
+<path data-region-id="r_093" data-sym-group="ring2_bg" d="M 554.43 332.48 A 176.14 176.14 0 0 1 642.5 396.47 L 597.82 428.93 A 120.91 120.91 0 0 0 537.36 385.01 Z"/>
+<path data-region-id="r_094" data-sym-group="ring2_bg" d="M 642.5 396.47 A 176.14 176.14 0 0 1 676.14 500 L 620.91 500 A 120.91 120.91 0 0 0 597.82 428.93 Z"/>
+<path data-region-id="r_095" data-sym-group="ring2_bg" d="M 676.14 500 A 176.14 176.14 0 0 1 642.5 603.53 L 597.82 571.07 A 120.91 120.91 0 0 0 620.91 500 Z"/>
+<path data-region-id="r_096" data-sym-group="ring2_bg" d="M 642.5 603.53 A 176.14 176.14 0 0 1 554.43 667.52 L 537.36 614.99 A 120.91 120.91 0 0 0 597.82 571.07 Z"/>
+<path data-region-id="r_097" data-sym-group="ring2_bg" d="M 554.43 667.52 A 176.14 176.14 0 0 1 445.57 667.52 L 462.64 614.99 A 120.91 120.91 0 0 0 537.36 614.99 Z"/>
+<path data-region-id="r_098" data-sym-group="ring2_bg" d="M 445.57 667.52 A 176.14 176.14 0 0 1 357.5 603.53 L 402.18 571.07 A 120.91 120.91 0 0 0 462.64 614.99 Z"/>
+<path data-region-id="r_099" data-sym-group="ring2_bg" d="M 357.5 603.53 A 176.14 176.14 0 0 1 323.86 500 L 379.09 500 A 120.91 120.91 0 0 0 402.18 571.07 Z"/>
+<path data-region-id="r_100" data-sym-group="ring2_bg" d="M 323.86 500 A 176.14 176.14 0 0 1 357.5 396.47 L 402.18 428.93 A 120.91 120.91 0 0 0 379.09 500 Z"/>
+<path data-region-id="r_101" data-sym-group="ring2_bg" d="M 357.5 396.47 A 176.14 176.14 0 0 1 445.57 332.48 L 462.64 385.01 A 120.91 120.91 0 0 0 402.18 428.93 Z"/>
+<path data-region-id="r_102" data-sym-group="ring2_bg" d="M 445.57 332.48 A 176.14 176.14 0 0 1 554.43 332.48 L 537.36 385.01 A 120.91 120.91 0 0 0 462.64 385.01 Z"/>
+<path data-region-id="r_103" data-sym-group="ring2_teardrop" d="M 538.39 381.85 C 497.54 374.69 509.38 345.13 554.43 332.48 C 583.44 369.2 575.64 400.07 538.39 381.85 Z"/>
+<path data-region-id="r_104" data-sym-group="ring2_teardrop" d="M 600.5 426.98 C 571.66 397.18 598.62 380.22 642.5 396.47 C 644.39 443.22 619.93 463.62 600.5 426.98 Z"/>
+<path data-region-id="r_105" data-sym-group="ring2_teardrop" d="M 624.23 500 C 618.41 458.94 650.19 461.06 676.14 500 C 650.19 538.94 618.41 541.06 624.23 500 Z"/>
+<path data-region-id="r_106" data-sym-group="ring2_teardrop" d="M 600.5 573.02 C 619.93 536.38 644.39 556.78 642.5 603.53 C 598.62 619.78 571.66 602.82 600.5 573.02 Z"/>
+<path data-region-id="r_107" data-sym-group="ring2_teardrop" d="M 538.39 618.15 C 575.64 599.93 583.44 630.8 554.43 667.52 C 509.38 654.87 497.54 625.31 538.39 618.15 Z"/>
+<path data-region-id="r_108" data-sym-group="ring2_teardrop" d="M 461.61 618.15 C 502.46 625.31 490.62 654.87 445.57 667.52 C 416.56 630.8 424.36 599.93 461.61 618.15 Z"/>
+<path data-region-id="r_109" data-sym-group="ring2_teardrop" d="M 399.5 573.02 C 428.34 602.82 401.38 619.78 357.5 603.53 C 355.61 556.78 380.07 536.38 399.5 573.02 Z"/>
+<path data-region-id="r_110" data-sym-group="ring2_teardrop" d="M 375.77 500 C 381.59 541.06 349.81 538.94 323.86 500 C 349.81 461.06 381.59 458.94 375.77 500 Z"/>
+<path data-region-id="r_111" data-sym-group="ring2_teardrop" d="M 399.5 426.98 C 380.07 463.62 355.61 443.22 357.5 396.47 C 401.38 380.22 428.34 397.18 399.5 426.98 Z"/>
+<path data-region-id="r_112" data-sym-group="ring2_teardrop" d="M 461.61 381.85 C 424.36 400.07 416.56 369.2 445.57 332.48 C 490.62 345.13 502.46 374.69 461.61 381.85 Z"/>
+<circle data-region-id="r_113" data-sym-group="ring2_dropDew" cx="595.09" cy="369.12" r="4.42"/>
+<circle data-region-id="r_114" data-sym-group="ring2_dropDew" cx="653.86" cy="450.01" r="4.42"/>
+<circle data-region-id="r_115" data-sym-group="ring2_dropDew" cx="653.86" cy="549.99" r="4.42"/>
+<circle data-region-id="r_116" data-sym-group="ring2_dropDew" cx="595.09" cy="630.88" r="4.42"/>
+<circle data-region-id="r_117" data-sym-group="ring2_dropDew" cx="500" cy="661.78" r="4.42"/>
+<circle data-region-id="r_118" data-sym-group="ring2_dropDew" cx="404.91" cy="630.88" r="4.42"/>
+<circle data-region-id="r_119" data-sym-group="ring2_dropDew" cx="346.14" cy="549.99" r="4.42"/>
+<circle data-region-id="r_120" data-sym-group="ring2_dropDew" cx="346.14" cy="450.01" r="4.42"/>
+<circle data-region-id="r_121" data-sym-group="ring2_dropDew" cx="404.91" cy="369.12" r="4.42"/>
+<circle data-region-id="r_122" data-sym-group="ring2_dropDew" cx="500" cy="338.22" r="4.42"/>
+<path data-region-id="r_123" data-sym-group="ring3_beadBand" fill-rule="evenodd" d="M 294.75 500 a 205.25 205.25 0 1 0 410.5 0 a 205.25 205.25 0 1 0 -410.5 0 Z M 323.86 500 a 176.14 176.14 0 1 0 352.28 0 a 176.14 176.14 0 1 0 -352.28 0 Z"/>
+<circle data-region-id="r_124" data-sym-group="ring3_bead" cx="529.83" cy="311.65" r="11.06"/>
+<circle data-region-id="r_125" data-sym-group="ring3_bead" cx="558.93" cy="318.64" r="11.06"/>
+<circle data-region-id="r_126" data-sym-group="ring3_bead" cx="586.57" cy="330.09" r="11.06"/>
+<circle data-region-id="r_127" data-sym-group="ring3_bead" cx="612.09" cy="345.72" r="11.06"/>
+<circle data-region-id="r_128" data-sym-group="ring3_bead" cx="634.84" cy="365.16" r="11.06"/>
+<circle data-region-id="r_129" data-sym-group="ring3_bead" cx="654.28" cy="387.91" r="11.06"/>
+<circle data-region-id="r_130" data-sym-group="ring3_bead" cx="669.91" cy="413.43" r="11.06"/>
+<circle data-region-id="r_131" data-sym-group="ring3_bead" cx="681.36" cy="441.07" r="11.06"/>
+<circle data-region-id="r_132" data-sym-group="ring3_bead" cx="688.35" cy="470.17" r="11.06"/>
+<circle data-region-id="r_133" data-sym-group="ring3_bead" cx="690.69" cy="500" r="11.06"/>
+<circle data-region-id="r_134" data-sym-group="ring3_bead" cx="688.35" cy="529.83" r="11.06"/>
+<circle data-region-id="r_135" data-sym-group="ring3_bead" cx="681.36" cy="558.93" r="11.06"/>
+<circle data-region-id="r_136" data-sym-group="ring3_bead" cx="669.91" cy="586.57" r="11.06"/>
+<circle data-region-id="r_137" data-sym-group="ring3_bead" cx="654.28" cy="612.09" r="11.06"/>
+<circle data-region-id="r_138" data-sym-group="ring3_bead" cx="634.84" cy="634.84" r="11.06"/>
+<circle data-region-id="r_139" data-sym-group="ring3_bead" cx="612.09" cy="654.28" r="11.06"/>
+<circle data-region-id="r_140" data-sym-group="ring3_bead" cx="586.57" cy="669.91" r="11.06"/>
+<circle data-region-id="r_141" data-sym-group="ring3_bead" cx="558.93" cy="681.36" r="11.06"/>
+<circle data-region-id="r_142" data-sym-group="ring3_bead" cx="529.83" cy="688.35" r="11.06"/>
+<circle data-region-id="r_143" data-sym-group="ring3_bead" cx="500" cy="690.69" r="11.06"/>
+<circle data-region-id="r_144" data-sym-group="ring3_bead" cx="470.17" cy="688.35" r="11.06"/>
+<circle data-region-id="r_145" data-sym-group="ring3_bead" cx="441.07" cy="681.36" r="11.06"/>
+<circle data-region-id="r_146" data-sym-group="ring3_bead" cx="413.43" cy="669.91" r="11.06"/>
+<circle data-region-id="r_147" data-sym-group="ring3_bead" cx="387.91" cy="654.28" r="11.06"/>
+<circle data-region-id="r_148" data-sym-group="ring3_bead" cx="365.16" cy="634.84" r="11.06"/>
+<circle data-region-id="r_149" data-sym-group="ring3_bead" cx="345.72" cy="612.09" r="11.06"/>
+<circle data-region-id="r_150" data-sym-group="ring3_bead" cx="330.09" cy="586.57" r="11.06"/>
+<circle data-region-id="r_151" data-sym-group="ring3_bead" cx="318.64" cy="558.93" r="11.06"/>
+<circle data-region-id="r_152" data-sym-group="ring3_bead" cx="311.65" cy="529.83" r="11.06"/>
+<circle data-region-id="r_153" data-sym-group="ring3_bead" cx="309.31" cy="500" r="11.06"/>
+<circle data-region-id="r_154" data-sym-group="ring3_bead" cx="311.65" cy="470.17" r="11.06"/>
+<circle data-region-id="r_155" data-sym-group="ring3_bead" cx="318.64" cy="441.07" r="11.06"/>
+<circle data-region-id="r_156" data-sym-group="ring3_bead" cx="330.09" cy="413.43" r="11.06"/>
+<circle data-region-id="r_157" data-sym-group="ring3_bead" cx="345.72" cy="387.91" r="11.06"/>
+<circle data-region-id="r_158" data-sym-group="ring3_bead" cx="365.16" cy="365.16" r="11.06"/>
+<circle data-region-id="r_159" data-sym-group="ring3_bead" cx="387.91" cy="345.72" r="11.06"/>
+<circle data-region-id="r_160" data-sym-group="ring3_bead" cx="413.43" cy="330.09" r="11.06"/>
+<circle data-region-id="r_161" data-sym-group="ring3_bead" cx="441.07" cy="318.64" r="11.06"/>
+<circle data-region-id="r_162" data-sym-group="ring3_bead" cx="470.17" cy="311.65" r="11.06"/>
+<circle data-region-id="r_163" data-sym-group="ring3_bead" cx="500" cy="309.31" r="11.06"/>
+<path data-region-id="r_164" data-sym-group="ring4_bg" d="M 500 247.23 A 252.77 252.77 0 0 1 578.11 259.6 L 563.43 304.79 A 205.25 205.25 0 0 0 500 294.75 Z"/>
+<path data-region-id="r_165" data-sym-group="ring4_bg" d="M 578.11 259.6 A 252.77 252.77 0 0 1 648.58 295.5 L 620.64 333.95 A 205.25 205.25 0 0 0 563.43 304.79 Z"/>
+<path data-region-id="r_166" data-sym-group="ring4_bg" d="M 648.58 295.5 A 252.77 252.77 0 0 1 704.5 351.42 L 666.05 379.36 A 205.25 205.25 0 0 0 620.64 333.95 Z"/>
+<path data-region-id="r_167" data-sym-group="ring4_bg" d="M 704.5 351.42 A 252.77 252.77 0 0 1 740.4 421.89 L 695.21 436.57 A 205.25 205.25 0 0 0 666.05 379.36 Z"/>
+<path data-region-id="r_168" data-sym-group="ring4_bg" d="M 740.4 421.89 A 252.77 252.77 0 0 1 752.77 500 L 705.25 500 A 205.25 205.25 0 0 0 695.21 436.57 Z"/>
+<path data-region-id="r_169" data-sym-group="ring4_bg" d="M 752.77 500 A 252.77 252.77 0 0 1 740.4 578.11 L 695.21 563.43 A 205.25 205.25 0 0 0 705.25 500 Z"/>
+<path data-region-id="r_170" data-sym-group="ring4_bg" d="M 740.4 578.11 A 252.77 252.77 0 0 1 704.5 648.58 L 666.05 620.64 A 205.25 205.25 0 0 0 695.21 563.43 Z"/>
+<path data-region-id="r_171" data-sym-group="ring4_bg" d="M 704.5 648.58 A 252.77 252.77 0 0 1 648.58 704.5 L 620.64 666.05 A 205.25 205.25 0 0 0 666.05 620.64 Z"/>
+<path data-region-id="r_172" data-sym-group="ring4_bg" d="M 648.58 704.5 A 252.77 252.77 0 0 1 578.11 740.4 L 563.43 695.21 A 205.25 205.25 0 0 0 620.64 666.05 Z"/>
+<path data-region-id="r_173" data-sym-group="ring4_bg" d="M 578.11 740.4 A 252.77 252.77 0 0 1 500 752.77 L 500 705.25 A 205.25 205.25 0 0 0 563.43 695.21 Z"/>
+<path data-region-id="r_174" data-sym-group="ring4_bg" d="M 500 752.77 A 252.77 252.77 0 0 1 421.89 740.4 L 436.57 695.21 A 205.25 205.25 0 0 0 500 705.25 Z"/>
+<path data-region-id="r_175" data-sym-group="ring4_bg" d="M 421.89 740.4 A 252.77 252.77 0 0 1 351.42 704.5 L 379.36 666.05 A 205.25 205.25 0 0 0 436.57 695.21 Z"/>
+<path data-region-id="r_176" data-sym-group="ring4_bg" d="M 351.42 704.5 A 252.77 252.77 0 0 1 295.5 648.58 L 333.95 620.64 A 205.25 205.25 0 0 0 379.36 666.05 Z"/>
+<path data-region-id="r_177" data-sym-group="ring4_bg" d="M 295.5 648.58 A 252.77 252.77 0 0 1 259.6 578.11 L 304.79 563.43 A 205.25 205.25 0 0 0 333.95 620.64 Z"/>
+<path data-region-id="r_178" data-sym-group="ring4_bg" d="M 259.6 578.11 A 252.77 252.77 0 0 1 247.23 500 L 294.75 500 A 205.25 205.25 0 0 0 304.79 563.43 Z"/>
+<path data-region-id="r_179" data-sym-group="ring4_bg" d="M 247.23 500 A 252.77 252.77 0 0 1 259.6 421.89 L 304.79 436.57 A 205.25 205.25 0 0 0 294.75 500 Z"/>
+<path data-region-id="r_180" data-sym-group="ring4_bg" d="M 259.6 421.89 A 252.77 252.77 0 0 1 295.5 351.42 L 333.95 379.36 A 205.25 205.25 0 0 0 304.79 436.57 Z"/>
+<path data-region-id="r_181" data-sym-group="ring4_bg" d="M 295.5 351.42 A 252.77 252.77 0 0 1 351.42 295.5 L 379.36 333.95 A 205.25 205.25 0 0 0 333.95 379.36 Z"/>
+<path data-region-id="r_182" data-sym-group="ring4_bg" d="M 351.42 295.5 A 252.77 252.77 0 0 1 421.89 259.6 L 436.57 304.79 A 205.25 205.25 0 0 0 379.36 333.95 Z"/>
+<path data-region-id="r_183" data-sym-group="ring4_bg" d="M 421.89 259.6 A 252.77 252.77 0 0 1 500 247.23 L 500 294.75 A 205.25 205.25 0 0 0 436.57 304.79 Z"/>
+<path data-region-id="r_184" data-sym-group="ring4_chevron" d="M 469.17 297.08 L 500 270.04 L 530.83 297.08 L 534.26 274.53 L 500 247.23 L 465.74 274.53 Z"/>
+<path data-region-id="r_185" data-sym-group="ring4_chevron" d="M 533.38 297.48 L 571.06 281.29 L 592.03 316.54 L 602.26 296.15 L 578.11 259.6 L 537.09 274.97 Z"/>
+<path data-region-id="r_186" data-sym-group="ring4_chevron" d="M 594.33 317.71 L 635.17 313.96 L 644.22 353.96 L 660.25 337.73 L 648.58 295.5 L 604.81 297.45 Z"/>
+<path data-region-id="r_187" data-sym-group="ring4_chevron" d="M 646.04 355.78 L 686.04 364.83 L 682.29 405.67 L 702.55 395.19 L 704.5 351.42 L 662.27 339.75 Z"/>
+<path data-region-id="r_188" data-sym-group="ring4_chevron" d="M 683.46 407.97 L 718.71 428.94 L 702.52 466.62 L 725.03 462.91 L 740.4 421.89 L 703.85 397.74 Z"/>
+<path data-region-id="r_189" data-sym-group="ring4_chevron" d="M 702.92 469.17 L 729.96 500 L 702.92 530.83 L 725.47 534.26 L 752.77 500 L 725.47 465.74 Z"/>
+<path data-region-id="r_190" data-sym-group="ring4_chevron" d="M 702.52 533.38 L 718.71 571.06 L 683.46 592.03 L 703.85 602.26 L 740.4 578.11 L 725.03 537.09 Z"/>
+<path data-region-id="r_191" data-sym-group="ring4_chevron" d="M 682.29 594.33 L 686.04 635.17 L 646.04 644.22 L 662.27 660.25 L 704.5 648.58 L 702.55 604.81 Z"/>
+<path data-region-id="r_192" data-sym-group="ring4_chevron" d="M 644.22 646.04 L 635.17 686.04 L 594.33 682.29 L 604.81 702.55 L 648.58 704.5 L 660.25 662.27 Z"/>
+<path data-region-id="r_193" data-sym-group="ring4_chevron" d="M 592.03 683.46 L 571.06 718.71 L 533.38 702.52 L 537.09 725.03 L 578.11 740.4 L 602.26 703.85 Z"/>
+<path data-region-id="r_194" data-sym-group="ring4_chevron" d="M 530.83 702.92 L 500 729.96 L 469.17 702.92 L 465.74 725.47 L 500 752.77 L 534.26 725.47 Z"/>
+<path data-region-id="r_195" data-sym-group="ring4_chevron" d="M 466.62 702.52 L 428.94 718.71 L 407.97 683.46 L 397.74 703.85 L 421.89 740.4 L 462.91 725.03 Z"/>
+<path data-region-id="r_196" data-sym-group="ring4_chevron" d="M 405.67 682.29 L 364.83 686.04 L 355.78 646.04 L 339.75 662.27 L 351.42 704.5 L 395.19 702.55 Z"/>
+<path data-region-id="r_197" data-sym-group="ring4_chevron" d="M 353.96 644.22 L 313.96 635.17 L 317.71 594.33 L 297.45 604.81 L 295.5 648.58 L 337.73 660.25 Z"/>
+<path data-region-id="r_198" data-sym-group="ring4_chevron" d="M 316.54 592.03 L 281.29 571.06 L 297.48 533.38 L 274.97 537.09 L 259.6 578.11 L 296.15 602.26 Z"/>
+<path data-region-id="r_199" data-sym-group="ring4_chevron" d="M 297.08 530.83 L 270.04 500 L 297.08 469.17 L 274.53 465.74 L 247.23 500 L 274.53 534.26 Z"/>
+<path data-region-id="r_200" data-sym-group="ring4_chevron" d="M 297.48 466.62 L 281.29 428.94 L 316.54 407.97 L 296.15 397.74 L 259.6 421.89 L 274.97 462.91 Z"/>
+<path data-region-id="r_201" data-sym-group="ring4_chevron" d="M 317.71 405.67 L 313.96 364.83 L 353.96 355.78 L 337.73 339.75 L 295.5 351.42 L 297.45 395.19 Z"/>
+<path data-region-id="r_202" data-sym-group="ring4_chevron" d="M 355.78 353.96 L 364.83 313.96 L 405.67 317.71 L 395.19 297.45 L 351.42 295.5 L 339.75 337.73 Z"/>
+<path data-region-id="r_203" data-sym-group="ring4_chevron" d="M 407.97 316.54 L 428.94 281.29 L 466.62 297.48 L 462.91 274.97 L 421.89 259.6 L 397.74 296.15 Z"/>
+<path data-region-id="r_204" data-sym-group="ring4_chevronBase" d="M 478.37 295.89 L 500 271.94 L 521.63 295.89 A 205.25 205.25 0 0 0 478.37 295.89 Z"/>
+<path data-region-id="r_205" data-sym-group="ring4_chevronBase" d="M 542.51 299.2 L 570.48 283.1 L 583.64 312.56 A 205.25 205.25 0 0 0 542.51 299.2 Z"/>
+<path data-region-id="r_206" data-sym-group="ring4_chevronBase" d="M 602.48 322.16 L 634.05 315.49 L 637.47 347.58 A 205.25 205.25 0 0 0 602.48 322.16 Z"/>
+<path data-region-id="r_207" data-sym-group="ring4_chevronBase" d="M 652.42 362.53 L 684.51 365.95 L 677.84 397.52 A 205.25 205.25 0 0 0 652.42 362.53 Z"/>
+<path data-region-id="r_208" data-sym-group="ring4_chevronBase" d="M 687.44 416.36 L 716.9 429.52 L 700.8 457.49 A 205.25 205.25 0 0 0 687.44 416.36 Z"/>
+<path data-region-id="r_209" data-sym-group="ring4_chevronBase" d="M 704.11 478.37 L 728.06 500 L 704.11 521.63 A 205.25 205.25 0 0 0 704.11 478.37 Z"/>
+<path data-region-id="r_210" data-sym-group="ring4_chevronBase" d="M 700.8 542.51 L 716.9 570.48 L 687.44 583.64 A 205.25 205.25 0 0 0 700.8 542.51 Z"/>
+<path data-region-id="r_211" data-sym-group="ring4_chevronBase" d="M 677.84 602.48 L 684.51 634.05 L 652.42 637.47 A 205.25 205.25 0 0 0 677.84 602.48 Z"/>
+<path data-region-id="r_212" data-sym-group="ring4_chevronBase" d="M 637.47 652.42 L 634.05 684.51 L 602.48 677.84 A 205.25 205.25 0 0 0 637.47 652.42 Z"/>
+<path data-region-id="r_213" data-sym-group="ring4_chevronBase" d="M 583.64 687.44 L 570.48 716.9 L 542.51 700.8 A 205.25 205.25 0 0 0 583.64 687.44 Z"/>
+<path data-region-id="r_214" data-sym-group="ring4_chevronBase" d="M 521.63 704.11 L 500 728.06 L 478.37 704.11 A 205.25 205.25 0 0 0 521.63 704.11 Z"/>
+<path data-region-id="r_215" data-sym-group="ring4_chevronBase" d="M 457.49 700.8 L 429.52 716.9 L 416.36 687.44 A 205.25 205.25 0 0 0 457.49 700.8 Z"/>
+<path data-region-id="r_216" data-sym-group="ring4_chevronBase" d="M 397.52 677.84 L 365.95 684.51 L 362.53 652.42 A 205.25 205.25 0 0 0 397.52 677.84 Z"/>
+<path data-region-id="r_217" data-sym-group="ring4_chevronBase" d="M 347.58 637.47 L 315.49 634.05 L 322.16 602.48 A 205.25 205.25 0 0 0 347.58 637.47 Z"/>
+<path data-region-id="r_218" data-sym-group="ring4_chevronBase" d="M 312.56 583.64 L 283.1 570.48 L 299.2 542.51 A 205.25 205.25 0 0 0 312.56 583.64 Z"/>
+<path data-region-id="r_219" data-sym-group="ring4_chevronBase" d="M 295.89 521.63 L 271.94 500 L 295.89 478.37 A 205.25 205.25 0 0 0 295.89 521.63 Z"/>
+<path data-region-id="r_220" data-sym-group="ring4_chevronBase" d="M 299.2 457.49 L 283.1 429.52 L 312.56 416.36 A 205.25 205.25 0 0 0 299.2 457.49 Z"/>
+<path data-region-id="r_221" data-sym-group="ring4_chevronBase" d="M 322.16 397.52 L 315.49 365.95 L 347.58 362.53 A 205.25 205.25 0 0 0 322.16 397.52 Z"/>
+<path data-region-id="r_222" data-sym-group="ring4_chevronBase" d="M 362.53 347.58 L 365.95 315.49 L 397.52 322.16 A 205.25 205.25 0 0 0 362.53 347.58 Z"/>
+<path data-region-id="r_223" data-sym-group="ring4_chevronBase" d="M 416.36 312.56 L 429.52 283.1 L 457.49 299.2 A 205.25 205.25 0 0 0 416.36 312.56 Z"/>
+<circle data-region-id="r_224" data-sym-group="ring4_chevronDot" cx="537.91" cy="260.66" r="3.8"/>
+<circle data-region-id="r_225" data-sym-group="ring4_chevronDot" cx="610.01" cy="284.09" r="3.8"/>
+<circle data-region-id="r_226" data-sym-group="ring4_chevronDot" cx="671.35" cy="328.65" r="3.8"/>
+<circle data-region-id="r_227" data-sym-group="ring4_chevronDot" cx="715.91" cy="389.99" r="3.8"/>
+<circle data-region-id="r_228" data-sym-group="ring4_chevronDot" cx="739.34" cy="462.09" r="3.8"/>
+<circle data-region-id="r_229" data-sym-group="ring4_chevronDot" cx="739.34" cy="537.91" r="3.8"/>
+<circle data-region-id="r_230" data-sym-group="ring4_chevronDot" cx="715.91" cy="610.01" r="3.8"/>
+<circle data-region-id="r_231" data-sym-group="ring4_chevronDot" cx="671.35" cy="671.35" r="3.8"/>
+<circle data-region-id="r_232" data-sym-group="ring4_chevronDot" cx="610.01" cy="715.91" r="3.8"/>
+<circle data-region-id="r_233" data-sym-group="ring4_chevronDot" cx="537.91" cy="739.34" r="3.8"/>
+<circle data-region-id="r_234" data-sym-group="ring4_chevronDot" cx="462.09" cy="739.34" r="3.8"/>
+<circle data-region-id="r_235" data-sym-group="ring4_chevronDot" cx="389.99" cy="715.91" r="3.8"/>
+<circle data-region-id="r_236" data-sym-group="ring4_chevronDot" cx="328.65" cy="671.35" r="3.8"/>
+<circle data-region-id="r_237" data-sym-group="ring4_chevronDot" cx="284.09" cy="610.01" r="3.8"/>
+<circle data-region-id="r_238" data-sym-group="ring4_chevronDot" cx="260.66" cy="537.91" r="3.8"/>
+<circle data-region-id="r_239" data-sym-group="ring4_chevronDot" cx="260.66" cy="462.09" r="3.8"/>
+<circle data-region-id="r_240" data-sym-group="ring4_chevronDot" cx="284.09" cy="389.99" r="3.8"/>
+<circle data-region-id="r_241" data-sym-group="ring4_chevronDot" cx="328.65" cy="328.65" r="3.8"/>
+<circle data-region-id="r_242" data-sym-group="ring4_chevronDot" cx="389.99" cy="284.09" r="3.8"/>
+<circle data-region-id="r_243" data-sym-group="ring4_chevronDot" cx="462.09" cy="260.66" r="3.8"/>
+<path data-region-id="r_244" data-sym-group="ring5_bg" d="M 500 194.71 A 305.29 305.29 0 0 1 594.34 209.66 L 578.11 259.6 A 252.77 252.77 0 0 0 500 247.23 Z"/>
+<path data-region-id="r_245" data-sym-group="ring5_bg" d="M 594.34 209.66 A 305.29 305.29 0 0 1 679.44 253.02 L 648.58 295.5 A 252.77 252.77 0 0 0 578.11 259.6 Z"/>
+<path data-region-id="r_246" data-sym-group="ring5_bg" d="M 679.44 253.02 A 305.29 305.29 0 0 1 746.98 320.56 L 704.5 351.42 A 252.77 252.77 0 0 0 648.58 295.5 Z"/>
+<path data-region-id="r_247" data-sym-group="ring5_bg" d="M 746.98 320.56 A 305.29 305.29 0 0 1 790.34 405.66 L 740.4 421.89 A 252.77 252.77 0 0 0 704.5 351.42 Z"/>
+<path data-region-id="r_248" data-sym-group="ring5_bg" d="M 790.34 405.66 A 305.29 305.29 0 0 1 805.29 500 L 752.77 500 A 252.77 252.77 0 0 0 740.4 421.89 Z"/>
+<path data-region-id="r_249" data-sym-group="ring5_bg" d="M 805.29 500 A 305.29 305.29 0 0 1 790.34 594.34 L 740.4 578.11 A 252.77 252.77 0 0 0 752.77 500 Z"/>
+<path data-region-id="r_250" data-sym-group="ring5_bg" d="M 790.34 594.34 A 305.29 305.29 0 0 1 746.98 679.44 L 704.5 648.58 A 252.77 252.77 0 0 0 740.4 578.11 Z"/>
+<path data-region-id="r_251" data-sym-group="ring5_bg" d="M 746.98 679.44 A 305.29 305.29 0 0 1 679.44 746.98 L 648.58 704.5 A 252.77 252.77 0 0 0 704.5 648.58 Z"/>
+<path data-region-id="r_252" data-sym-group="ring5_bg" d="M 679.44 746.98 A 305.29 305.29 0 0 1 594.34 790.34 L 578.11 740.4 A 252.77 252.77 0 0 0 648.58 704.5 Z"/>
+<path data-region-id="r_253" data-sym-group="ring5_bg" d="M 594.34 790.34 A 305.29 305.29 0 0 1 500 805.29 L 500 752.77 A 252.77 252.77 0 0 0 578.11 740.4 Z"/>
+<path data-region-id="r_254" data-sym-group="ring5_bg" d="M 500 805.29 A 305.29 305.29 0 0 1 405.66 790.34 L 421.89 740.4 A 252.77 252.77 0 0 0 500 752.77 Z"/>
+<path data-region-id="r_255" data-sym-group="ring5_bg" d="M 405.66 790.34 A 305.29 305.29 0 0 1 320.56 746.98 L 351.42 704.5 A 252.77 252.77 0 0 0 421.89 740.4 Z"/>
+<path data-region-id="r_256" data-sym-group="ring5_bg" d="M 320.56 746.98 A 305.29 305.29 0 0 1 253.02 679.44 L 295.5 648.58 A 252.77 252.77 0 0 0 351.42 704.5 Z"/>
+<path data-region-id="r_257" data-sym-group="ring5_bg" d="M 253.02 679.44 A 305.29 305.29 0 0 1 209.66 594.34 L 259.6 578.11 A 252.77 252.77 0 0 0 295.5 648.58 Z"/>
+<path data-region-id="r_258" data-sym-group="ring5_bg" d="M 209.66 594.34 A 305.29 305.29 0 0 1 194.71 500 L 247.23 500 A 252.77 252.77 0 0 0 259.6 578.11 Z"/>
+<path data-region-id="r_259" data-sym-group="ring5_bg" d="M 194.71 500 A 305.29 305.29 0 0 1 209.66 405.66 L 259.6 421.89 A 252.77 252.77 0 0 0 247.23 500 Z"/>
+<path data-region-id="r_260" data-sym-group="ring5_bg" d="M 209.66 405.66 A 305.29 305.29 0 0 1 253.02 320.56 L 295.5 351.42 A 252.77 252.77 0 0 0 259.6 421.89 Z"/>
+<path data-region-id="r_261" data-sym-group="ring5_bg" d="M 253.02 320.56 A 305.29 305.29 0 0 1 320.56 253.02 L 351.42 295.5 A 252.77 252.77 0 0 0 295.5 351.42 Z"/>
+<path data-region-id="r_262" data-sym-group="ring5_bg" d="M 320.56 253.02 A 305.29 305.29 0 0 1 405.66 209.66 L 421.89 259.6 A 252.77 252.77 0 0 0 351.42 295.5 Z"/>
+<path data-region-id="r_263" data-sym-group="ring5_bg" d="M 405.66 209.66 A 305.29 305.29 0 0 1 500 194.71 L 500 247.23 A 252.77 252.77 0 0 0 421.89 259.6 Z"/>
+<path data-region-id="r_264" data-sym-group="ring5_teardrop" d="M 500 244.08 C 457.31 246.6 463.91 216.96 500 194.71 C 536.09 216.96 542.69 246.6 500 244.08 Z"/>
+<path data-region-id="r_265" data-sym-group="ring5_teardrop" d="M 579.08 256.6 C 537.71 245.81 553.14 219.66 594.34 209.66 C 621.79 241.97 618.91 272.19 579.08 256.6 Z"/>
+<path data-region-id="r_266" data-sym-group="ring5_teardrop" d="M 650.43 292.95 C 614.41 269.9 637.16 249.8 679.44 253.02 C 695.57 292.23 683.48 320.08 650.43 292.95 Z"/>
+<path data-region-id="r_267" data-sym-group="ring5_teardrop" d="M 707.05 349.57 C 679.92 316.52 707.77 304.43 746.98 320.56 C 750.2 362.84 730.1 385.59 707.05 349.57 Z"/>
+<path data-region-id="r_268" data-sym-group="ring5_teardrop" d="M 743.4 420.92 C 727.81 381.09 758.03 378.21 790.34 405.66 C 780.34 446.86 754.19 462.29 743.4 420.92 Z"/>
+<path data-region-id="r_269" data-sym-group="ring5_teardrop" d="M 755.92 500 C 753.4 457.31 783.04 463.91 805.29 500 C 783.04 536.09 753.4 542.69 755.92 500 Z"/>
+<path data-region-id="r_270" data-sym-group="ring5_teardrop" d="M 743.4 579.08 C 754.19 537.71 780.34 553.14 790.34 594.34 C 758.03 621.79 727.81 618.91 743.4 579.08 Z"/>
+<path data-region-id="r_271" data-sym-group="ring5_teardrop" d="M 707.05 650.43 C 730.1 614.41 750.2 637.16 746.98 679.44 C 707.77 695.57 679.92 683.48 707.05 650.43 Z"/>
+<path data-region-id="r_272" data-sym-group="ring5_teardrop" d="M 650.43 707.05 C 683.48 679.92 695.57 707.77 679.44 746.98 C 637.16 750.2 614.41 730.1 650.43 707.05 Z"/>
+<path data-region-id="r_273" data-sym-group="ring5_teardrop" d="M 579.08 743.4 C 618.91 727.81 621.79 758.03 594.34 790.34 C 553.14 780.34 537.71 754.19 579.08 743.4 Z"/>
+<path data-region-id="r_274" data-sym-group="ring5_teardrop" d="M 500 755.92 C 542.69 753.4 536.09 783.04 500 805.29 C 463.91 783.04 457.31 753.4 500 755.92 Z"/>
+<path data-region-id="r_275" data-sym-group="ring5_teardrop" d="M 420.92 743.4 C 462.29 754.19 446.86 780.34 405.66 790.34 C 378.21 758.03 381.09 727.81 420.92 743.4 Z"/>
+<path data-region-id="r_276" data-sym-group="ring5_teardrop" d="M 349.57 707.05 C 385.59 730.1 362.84 750.2 320.56 746.98 C 304.43 707.77 316.52 679.92 349.57 707.05 Z"/>
+<path data-region-id="r_277" data-sym-group="ring5_teardrop" d="M 292.95 650.43 C 320.08 683.48 292.23 695.57 253.02 679.44 C 249.8 637.16 269.9 614.41 292.95 650.43 Z"/>
+<path data-region-id="r_278" data-sym-group="ring5_teardrop" d="M 256.6 579.08 C 272.19 618.91 241.97 621.79 209.66 594.34 C 219.66 553.14 245.81 537.71 256.6 579.08 Z"/>
+<path data-region-id="r_279" data-sym-group="ring5_teardrop" d="M 244.08 500 C 246.6 542.69 216.96 536.09 194.71 500 C 216.96 463.91 246.6 457.31 244.08 500 Z"/>
+<path data-region-id="r_280" data-sym-group="ring5_teardrop" d="M 256.6 420.92 C 245.81 462.29 219.66 446.86 209.66 405.66 C 241.97 378.21 272.19 381.09 256.6 420.92 Z"/>
+<path data-region-id="r_281" data-sym-group="ring5_teardrop" d="M 292.95 349.57 C 269.9 385.59 249.8 362.84 253.02 320.56 C 292.23 304.43 320.08 316.52 292.95 349.57 Z"/>
+<path data-region-id="r_282" data-sym-group="ring5_teardrop" d="M 349.57 292.95 C 316.52 320.08 304.43 292.23 320.56 253.02 C 362.84 249.8 385.59 269.9 349.57 292.95 Z"/>
+<path data-region-id="r_283" data-sym-group="ring5_teardrop" d="M 420.92 256.6 C 381.09 272.19 378.21 241.97 405.66 209.66 C 446.86 219.66 462.29 245.81 420.92 256.6 Z"/>
+<path data-region-id="r_284" data-sym-group="ring5_innerDrop" d="M 500 236.93 C 479.78 237.08 483.63 219.77 500 207.32 C 516.37 219.77 520.22 237.08 500 236.93 Z"/>
+<path data-region-id="r_285" data-sym-group="ring5_innerDrop" d="M 581.29 249.81 C 562.01 243.7 571.03 228.42 590.44 221.64 C 602.16 238.54 600.48 256.2 581.29 249.81 Z"/>
+<path data-region-id="r_286" data-sym-group="ring5_innerDrop" d="M 654.63 287.18 C 638.18 275.41 651.47 263.67 672.03 263.21 C 677.96 282.91 670.9 299.18 654.63 287.18 Z"/>
+<path data-region-id="r_287" data-sym-group="ring5_innerDrop" d="M 712.82 345.37 C 700.82 329.1 717.09 322.04 736.79 327.97 C 736.33 348.53 724.59 361.82 712.82 345.37 Z"/>
+<path data-region-id="r_288" data-sym-group="ring5_innerDrop" d="M 750.19 418.71 C 743.8 399.52 761.46 397.84 778.36 409.56 C 771.58 428.97 756.3 437.99 750.19 418.71 Z"/>
+<path data-region-id="r_289" data-sym-group="ring5_innerDrop" d="M 763.07 500 C 762.92 479.78 780.23 483.63 792.68 500 C 780.23 516.37 762.92 520.22 763.07 500 Z"/>
+<path data-region-id="r_290" data-sym-group="ring5_innerDrop" d="M 750.19 581.29 C 756.3 562.01 771.58 571.03 778.36 590.44 C 761.46 602.16 743.8 600.48 750.19 581.29 Z"/>
+<path data-region-id="r_291" data-sym-group="ring5_innerDrop" d="M 712.82 654.63 C 724.59 638.18 736.33 651.47 736.79 672.03 C 717.09 677.96 700.82 670.9 712.82 654.63 Z"/>
+<path data-region-id="r_292" data-sym-group="ring5_innerDrop" d="M 654.63 712.82 C 670.9 700.82 677.96 717.09 672.03 736.79 C 651.47 736.33 638.18 724.59 654.63 712.82 Z"/>
+<path data-region-id="r_293" data-sym-group="ring5_innerDrop" d="M 581.29 750.19 C 600.48 743.8 602.16 761.46 590.44 778.36 C 571.03 771.58 562.01 756.3 581.29 750.19 Z"/>
+<path data-region-id="r_294" data-sym-group="ring5_innerDrop" d="M 500 763.07 C 520.22 762.92 516.37 780.23 500 792.68 C 483.63 780.23 479.78 762.92 500 763.07 Z"/>
+<path data-region-id="r_295" data-sym-group="ring5_innerDrop" d="M 418.71 750.19 C 437.99 756.3 428.97 771.58 409.56 778.36 C 397.84 761.46 399.52 743.8 418.71 750.19 Z"/>
+<path data-region-id="r_296" data-sym-group="ring5_innerDrop" d="M 345.37 712.82 C 361.82 724.59 348.53 736.33 327.97 736.79 C 322.04 717.09 329.1 700.82 345.37 712.82 Z"/>
+<path data-region-id="r_297" data-sym-group="ring5_innerDrop" d="M 287.18 654.63 C 299.18 670.9 282.91 677.96 263.21 672.03 C 263.67 651.47 275.41 638.18 287.18 654.63 Z"/>
+<path data-region-id="r_298" data-sym-group="ring5_innerDrop" d="M 249.81 581.29 C 256.2 600.48 238.54 602.16 221.64 590.44 C 228.42 571.03 243.7 562.01 249.81 581.29 Z"/>
+<path data-region-id="r_299" data-sym-group="ring5_innerDrop" d="M 236.93 500 C 237.08 520.22 219.77 516.37 207.32 500 C 219.77 483.63 237.08 479.78 236.93 500 Z"/>
+<path data-region-id="r_300" data-sym-group="ring5_innerDrop" d="M 249.81 418.71 C 243.7 437.99 228.42 428.97 221.64 409.56 C 238.54 397.84 256.2 399.52 249.81 418.71 Z"/>
+<path data-region-id="r_301" data-sym-group="ring5_innerDrop" d="M 287.18 345.37 C 275.41 361.82 263.67 348.53 263.21 327.97 C 282.91 322.04 299.18 329.1 287.18 345.37 Z"/>
+<path data-region-id="r_302" data-sym-group="ring5_innerDrop" d="M 345.37 287.18 C 329.1 299.18 322.04 282.91 327.97 263.21 C 348.53 263.67 361.82 275.41 345.37 287.18 Z"/>
+<path data-region-id="r_303" data-sym-group="ring5_innerDrop" d="M 418.71 249.81 C 399.52 256.2 397.84 238.54 409.56 221.64 C 428.97 228.42 437.99 243.7 418.71 249.81 Z"/>
+<circle data-region-id="r_304" data-sym-group="ring5_dropDew" cx="545.62" cy="211.96" r="4.2"/>
+<circle data-region-id="r_305" data-sym-group="ring5_dropDew" cx="632.4" cy="240.15" r="4.2"/>
+<circle data-region-id="r_306" data-sym-group="ring5_dropDew" cx="706.22" cy="293.78" r="4.2"/>
+<circle data-region-id="r_307" data-sym-group="ring5_dropDew" cx="759.85" cy="367.6" r="4.2"/>
+<circle data-region-id="r_308" data-sym-group="ring5_dropDew" cx="788.04" cy="454.38" r="4.2"/>
+<circle data-region-id="r_309" data-sym-group="ring5_dropDew" cx="788.04" cy="545.62" r="4.2"/>
+<circle data-region-id="r_310" data-sym-group="ring5_dropDew" cx="759.85" cy="632.4" r="4.2"/>
+<circle data-region-id="r_311" data-sym-group="ring5_dropDew" cx="706.22" cy="706.22" r="4.2"/>
+<circle data-region-id="r_312" data-sym-group="ring5_dropDew" cx="632.4" cy="759.85" r="4.2"/>
+<circle data-region-id="r_313" data-sym-group="ring5_dropDew" cx="545.62" cy="788.04" r="4.2"/>
+<circle data-region-id="r_314" data-sym-group="ring5_dropDew" cx="454.38" cy="788.04" r="4.2"/>
+<circle data-region-id="r_315" data-sym-group="ring5_dropDew" cx="367.6" cy="759.85" r="4.2"/>
+<circle data-region-id="r_316" data-sym-group="ring5_dropDew" cx="293.78" cy="706.22" r="4.2"/>
+<circle data-region-id="r_317" data-sym-group="ring5_dropDew" cx="240.15" cy="632.4" r="4.2"/>
+<circle data-region-id="r_318" data-sym-group="ring5_dropDew" cx="211.96" cy="545.62" r="4.2"/>
+<circle data-region-id="r_319" data-sym-group="ring5_dropDew" cx="211.96" cy="454.38" r="4.2"/>
+<circle data-region-id="r_320" data-sym-group="ring5_dropDew" cx="240.15" cy="367.6" r="4.2"/>
+<circle data-region-id="r_321" data-sym-group="ring5_dropDew" cx="293.78" cy="293.78" r="4.2"/>
+<circle data-region-id="r_322" data-sym-group="ring5_dropDew" cx="367.6" cy="240.15" r="4.2"/>
+<circle data-region-id="r_323" data-sym-group="ring5_dropDew" cx="454.38" cy="211.96" r="4.2"/>
+<path data-region-id="r_324" data-sym-group="ring6_bg" d="M 500 125.86 A 374.14 374.14 0 0 1 615.62 144.17 L 594.34 209.66 A 305.29 305.29 0 0 0 500 194.71 Z"/>
+<path data-region-id="r_325" data-sym-group="ring6_bg" d="M 615.62 144.17 A 374.14 374.14 0 0 1 719.92 197.31 L 679.44 253.02 A 305.29 305.29 0 0 0 594.34 209.66 Z"/>
+<path data-region-id="r_326" data-sym-group="ring6_bg" d="M 719.92 197.31 A 374.14 374.14 0 0 1 802.69 280.08 L 746.98 320.56 A 305.29 305.29 0 0 0 679.44 253.02 Z"/>
+<path data-region-id="r_327" data-sym-group="ring6_bg" d="M 802.69 280.08 A 374.14 374.14 0 0 1 855.83 384.38 L 790.34 405.66 A 305.29 305.29 0 0 0 746.98 320.56 Z"/>
+<path data-region-id="r_328" data-sym-group="ring6_bg" d="M 855.83 384.38 A 374.14 374.14 0 0 1 874.14 500 L 805.29 500 A 305.29 305.29 0 0 0 790.34 405.66 Z"/>
+<path data-region-id="r_329" data-sym-group="ring6_bg" d="M 874.14 500 A 374.14 374.14 0 0 1 855.83 615.62 L 790.34 594.34 A 305.29 305.29 0 0 0 805.29 500 Z"/>
+<path data-region-id="r_330" data-sym-group="ring6_bg" d="M 855.83 615.62 A 374.14 374.14 0 0 1 802.69 719.92 L 746.98 679.44 A 305.29 305.29 0 0 0 790.34 594.34 Z"/>
+<path data-region-id="r_331" data-sym-group="ring6_bg" d="M 802.69 719.92 A 374.14 374.14 0 0 1 719.92 802.69 L 679.44 746.98 A 305.29 305.29 0 0 0 746.98 679.44 Z"/>
+<path data-region-id="r_332" data-sym-group="ring6_bg" d="M 719.92 802.69 A 374.14 374.14 0 0 1 615.62 855.83 L 594.34 790.34 A 305.29 305.29 0 0 0 679.44 746.98 Z"/>
+<path data-region-id="r_333" data-sym-group="ring6_bg" d="M 615.62 855.83 A 374.14 374.14 0 0 1 500 874.14 L 500 805.29 A 305.29 305.29 0 0 0 594.34 790.34 Z"/>
+<path data-region-id="r_334" data-sym-group="ring6_bg" d="M 500 874.14 A 374.14 374.14 0 0 1 384.38 855.83 L 405.66 790.34 A 305.29 305.29 0 0 0 500 805.29 Z"/>
+<path data-region-id="r_335" data-sym-group="ring6_bg" d="M 384.38 855.83 A 374.14 374.14 0 0 1 280.08 802.69 L 320.56 746.98 A 305.29 305.29 0 0 0 405.66 790.34 Z"/>
+<path data-region-id="r_336" data-sym-group="ring6_bg" d="M 280.08 802.69 A 374.14 374.14 0 0 1 197.31 719.92 L 253.02 679.44 A 305.29 305.29 0 0 0 320.56 746.98 Z"/>
+<path data-region-id="r_337" data-sym-group="ring6_bg" d="M 197.31 719.92 A 374.14 374.14 0 0 1 144.17 615.62 L 209.66 594.34 A 305.29 305.29 0 0 0 253.02 679.44 Z"/>
+<path data-region-id="r_338" data-sym-group="ring6_bg" d="M 144.17 615.62 A 374.14 374.14 0 0 1 125.86 500 L 194.71 500 A 305.29 305.29 0 0 0 209.66 594.34 Z"/>
+<path data-region-id="r_339" data-sym-group="ring6_bg" d="M 125.86 500 A 374.14 374.14 0 0 1 144.17 384.38 L 209.66 405.66 A 305.29 305.29 0 0 0 194.71 500 Z"/>
+<path data-region-id="r_340" data-sym-group="ring6_bg" d="M 144.17 384.38 A 374.14 374.14 0 0 1 197.31 280.08 L 253.02 320.56 A 305.29 305.29 0 0 0 209.66 405.66 Z"/>
+<path data-region-id="r_341" data-sym-group="ring6_bg" d="M 197.31 280.08 A 374.14 374.14 0 0 1 280.08 197.31 L 320.56 253.02 A 305.29 305.29 0 0 0 253.02 320.56 Z"/>
+<path data-region-id="r_342" data-sym-group="ring6_bg" d="M 280.08 197.31 A 374.14 374.14 0 0 1 384.38 144.17 L 405.66 209.66 A 305.29 305.29 0 0 0 320.56 253.02 Z"/>
+<path data-region-id="r_343" data-sym-group="ring6_bg" d="M 384.38 144.17 A 374.14 374.14 0 0 1 500 125.86 L 500 194.71 A 305.29 305.29 0 0 0 405.66 209.66 Z"/>
+<path data-region-id="r_344" data-sym-group="ring6_arch" d="M 455.09 198.04 C 442.36 163.81 492.66 145.21 500 125.86 C 507.34 145.21 557.64 163.81 544.91 198.04 A 305.29 305.29 0 0 0 455.09 198.04 Z"/>
+<path data-region-id="r_345" data-sym-group="ring6_arch" d="M 550.6 198.94 C 549.07 162.46 602.66 160.31 615.62 144.17 C 616.61 164.84 658.71 198.08 636.03 226.69 A 305.29 305.29 0 0 0 550.6 198.94 Z"/>
+<path data-region-id="r_346" data-sym-group="ring6_arch" d="M 641.15 229.31 C 650.97 194.14 702.6 208.66 719.92 197.31 C 714.47 217.28 744.24 261.9 713.83 282.11 A 305.29 305.29 0 0 0 641.15 229.31 Z"/>
+<path data-region-id="r_347" data-sym-group="ring6_arch" d="M 717.89 286.17 C 738.1 255.76 782.72 285.53 802.69 280.08 C 791.34 297.4 805.86 349.03 770.69 358.85 A 305.29 305.29 0 0 0 717.89 286.17 Z"/>
+<path data-region-id="r_348" data-sym-group="ring6_arch" d="M 773.31 363.97 C 801.92 341.29 835.16 383.39 855.83 384.38 C 839.69 397.34 837.54 450.93 801.06 449.4 A 305.29 305.29 0 0 0 773.31 363.97 Z"/>
+<path data-region-id="r_349" data-sym-group="ring6_arch" d="M 801.96 455.09 C 836.19 442.36 854.79 492.66 874.14 500 C 854.79 507.34 836.19 557.64 801.96 544.91 A 305.29 305.29 0 0 0 801.96 455.09 Z"/>
+<path data-region-id="r_350" data-sym-group="ring6_arch" d="M 801.06 550.6 C 837.54 549.07 839.69 602.66 855.83 615.62 C 835.16 616.61 801.92 658.71 773.31 636.03 A 305.29 305.29 0 0 0 801.06 550.6 Z"/>
+<path data-region-id="r_351" data-sym-group="ring6_arch" d="M 770.69 641.15 C 805.86 650.97 791.34 702.6 802.69 719.92 C 782.72 714.47 738.1 744.24 717.89 713.83 A 305.29 305.29 0 0 0 770.69 641.15 Z"/>
+<path data-region-id="r_352" data-sym-group="ring6_arch" d="M 713.83 717.89 C 744.24 738.1 714.47 782.72 719.92 802.69 C 702.6 791.34 650.97 805.86 641.15 770.69 A 305.29 305.29 0 0 0 713.83 717.89 Z"/>
+<path data-region-id="r_353" data-sym-group="ring6_arch" d="M 636.03 773.31 C 658.71 801.92 616.61 835.16 615.62 855.83 C 602.66 839.69 549.07 837.54 550.6 801.06 A 305.29 305.29 0 0 0 636.03 773.31 Z"/>
+<path data-region-id="r_354" data-sym-group="ring6_arch" d="M 544.91 801.96 C 557.64 836.19 507.34 854.79 500 874.14 C 492.66 854.79 442.36 836.19 455.09 801.96 A 305.29 305.29 0 0 0 544.91 801.96 Z"/>
+<path data-region-id="r_355" data-sym-group="ring6_arch" d="M 449.4 801.06 C 450.93 837.54 397.34 839.69 384.38 855.83 C 383.39 835.16 341.29 801.92 363.97 773.31 A 305.29 305.29 0 0 0 449.4 801.06 Z"/>
+<path data-region-id="r_356" data-sym-group="ring6_arch" d="M 358.85 770.69 C 349.03 805.86 297.4 791.34 280.08 802.69 C 285.53 782.72 255.76 738.1 286.17 717.89 A 305.29 305.29 0 0 0 358.85 770.69 Z"/>
+<path data-region-id="r_357" data-sym-group="ring6_arch" d="M 282.11 713.83 C 261.9 744.24 217.28 714.47 197.31 719.92 C 208.66 702.6 194.14 650.97 229.31 641.15 A 305.29 305.29 0 0 0 282.11 713.83 Z"/>
+<path data-region-id="r_358" data-sym-group="ring6_arch" d="M 226.69 636.03 C 198.08 658.71 164.84 616.61 144.17 615.62 C 160.31 602.66 162.46 549.07 198.94 550.6 A 305.29 305.29 0 0 0 226.69 636.03 Z"/>
+<path data-region-id="r_359" data-sym-group="ring6_arch" d="M 198.04 544.91 C 163.81 557.64 145.21 507.34 125.86 500 C 145.21 492.66 163.81 442.36 198.04 455.09 A 305.29 305.29 0 0 0 198.04 544.91 Z"/>
+<path data-region-id="r_360" data-sym-group="ring6_arch" d="M 198.94 449.4 C 162.46 450.93 160.31 397.34 144.17 384.38 C 164.84 383.39 198.08 341.29 226.69 363.97 A 305.29 305.29 0 0 0 198.94 449.4 Z"/>
+<path data-region-id="r_361" data-sym-group="ring6_arch" d="M 229.31 358.85 C 194.14 349.03 208.66 297.4 197.31 280.08 C 217.28 285.53 261.9 255.76 282.11 286.17 A 305.29 305.29 0 0 0 229.31 358.85 Z"/>
+<path data-region-id="r_362" data-sym-group="ring6_arch" d="M 286.17 282.11 C 255.76 261.9 285.53 217.28 280.08 197.31 C 297.4 208.66 349.03 194.14 358.85 229.31 A 305.29 305.29 0 0 0 286.17 282.11 Z"/>
+<path data-region-id="r_363" data-sym-group="ring6_arch" d="M 363.97 226.69 C 341.29 198.08 383.39 164.84 384.38 144.17 C 397.34 160.31 450.93 162.46 449.4 198.94 A 305.29 305.29 0 0 0 363.97 226.69 Z"/>
+<circle data-region-id="r_364" data-sym-group="ring6_archDot" cx="500" cy="172.68" r="6.2"/>
+<circle data-region-id="r_365" data-sym-group="ring6_archDot" cx="601.15" cy="188.7" r="6.2"/>
+<circle data-region-id="r_366" data-sym-group="ring6_archDot" cx="692.39" cy="235.19" r="6.2"/>
+<circle data-region-id="r_367" data-sym-group="ring6_archDot" cx="764.81" cy="307.61" r="6.2"/>
+<circle data-region-id="r_368" data-sym-group="ring6_archDot" cx="811.3" cy="398.85" r="6.2"/>
+<circle data-region-id="r_369" data-sym-group="ring6_archDot" cx="827.32" cy="500" r="6.2"/>
+<circle data-region-id="r_370" data-sym-group="ring6_archDot" cx="811.3" cy="601.15" r="6.2"/>
+<circle data-region-id="r_371" data-sym-group="ring6_archDot" cx="764.81" cy="692.39" r="6.2"/>
+<circle data-region-id="r_372" data-sym-group="ring6_archDot" cx="692.39" cy="764.81" r="6.2"/>
+<circle data-region-id="r_373" data-sym-group="ring6_archDot" cx="601.15" cy="811.3" r="6.2"/>
+<circle data-region-id="r_374" data-sym-group="ring6_archDot" cx="500" cy="827.32" r="6.2"/>
+<circle data-region-id="r_375" data-sym-group="ring6_archDot" cx="398.85" cy="811.3" r="6.2"/>
+<circle data-region-id="r_376" data-sym-group="ring6_archDot" cx="307.61" cy="764.81" r="6.2"/>
+<circle data-region-id="r_377" data-sym-group="ring6_archDot" cx="235.19" cy="692.39" r="6.2"/>
+<circle data-region-id="r_378" data-sym-group="ring6_archDot" cx="188.7" cy="601.15" r="6.2"/>
+<circle data-region-id="r_379" data-sym-group="ring6_archDot" cx="172.68" cy="500" r="6.2"/>
+<circle data-region-id="r_380" data-sym-group="ring6_archDot" cx="188.7" cy="398.85" r="6.2"/>
+<circle data-region-id="r_381" data-sym-group="ring6_archDot" cx="235.19" cy="307.61" r="6.2"/>
+<circle data-region-id="r_382" data-sym-group="ring6_archDot" cx="307.61" cy="235.19" r="6.2"/>
+<circle data-region-id="r_383" data-sym-group="ring6_archDot" cx="398.85" cy="188.7" r="6.2"/>
+<path data-region-id="r_384" data-sym-group="ring7_bgA" d="M 534.82 57.51 A 443.86 443.86 0 0 1 569.43 61.61 L 558.53 130.46 A 374.14 374.14 0 0 0 529.35 127.01 Z"/>
+<path data-region-id="r_385" data-sym-group="ring7_bgB" d="M 569.43 61.61 A 443.86 443.86 0 0 1 603.62 68.41 L 587.34 136.19 A 374.14 374.14 0 0 0 558.53 130.46 Z"/>
+<path data-region-id="r_386" data-sym-group="ring7_bgA" d="M 603.62 68.41 A 443.86 443.86 0 0 1 637.16 77.87 L 615.62 144.17 A 374.14 374.14 0 0 0 587.34 136.19 Z"/>
+<path data-region-id="r_387" data-sym-group="ring7_bgB" d="M 637.16 77.87 A 443.86 443.86 0 0 1 669.86 89.93 L 643.18 154.34 A 374.14 374.14 0 0 0 615.62 144.17 Z"/>
+<path data-region-id="r_388" data-sym-group="ring7_bgA" d="M 669.86 89.93 A 443.86 443.86 0 0 1 701.51 104.52 L 669.86 166.64 A 374.14 374.14 0 0 0 643.18 154.34 Z"/>
+<path data-region-id="r_389" data-sym-group="ring7_bgB" d="M 701.51 104.52 A 443.86 443.86 0 0 1 731.92 121.55 L 695.49 180.99 A 374.14 374.14 0 0 0 669.86 166.64 Z"/>
+<path data-region-id="r_390" data-sym-group="ring7_bgA" d="M 731.92 121.55 A 443.86 443.86 0 0 1 760.89 140.91 L 719.92 197.31 A 374.14 374.14 0 0 0 695.49 180.99 Z"/>
+<path data-region-id="r_391" data-sym-group="ring7_bgB" d="M 760.89 140.91 A 443.86 443.86 0 0 1 788.26 162.49 L 742.99 215.5 A 374.14 374.14 0 0 0 719.92 197.31 Z"/>
+<path data-region-id="r_392" data-sym-group="ring7_bgA" d="M 788.26 162.49 A 443.86 443.86 0 0 1 813.86 186.14 L 764.56 235.44 A 374.14 374.14 0 0 0 742.99 215.5 Z"/>
+<path data-region-id="r_393" data-sym-group="ring7_bgB" d="M 813.86 186.14 A 443.86 443.86 0 0 1 837.51 211.74 L 784.5 257.01 A 374.14 374.14 0 0 0 764.56 235.44 Z"/>
+<path data-region-id="r_394" data-sym-group="ring7_bgA" d="M 837.51 211.74 A 443.86 443.86 0 0 1 859.09 239.11 L 802.69 280.08 A 374.14 374.14 0 0 0 784.5 257.01 Z"/>
+<path data-region-id="r_395" data-sym-group="ring7_bgB" d="M 859.09 239.11 A 443.86 443.86 0 0 1 878.45 268.08 L 819.01 304.51 A 374.14 374.14 0 0 0 802.69 280.08 Z"/>
+<path data-region-id="r_396" data-sym-group="ring7_bgA" d="M 878.45 268.08 A 443.86 443.86 0 0 1 895.48 298.49 L 833.36 330.14 A 374.14 374.14 0 0 0 819.01 304.51 Z"/>
+<path data-region-id="r_397" data-sym-group="ring7_bgB" d="M 895.48 298.49 A 443.86 443.86 0 0 1 910.07 330.14 L 845.66 356.82 A 374.14 374.14 0 0 0 833.36 330.14 Z"/>
+<path data-region-id="r_398" data-sym-group="ring7_bgA" d="M 910.07 330.14 A 443.86 443.86 0 0 1 922.13 362.84 L 855.83 384.38 A 374.14 374.14 0 0 0 845.66 356.82 Z"/>
+<path data-region-id="r_399" data-sym-group="ring7_bgB" d="M 922.13 362.84 A 443.86 443.86 0 0 1 931.59 396.38 L 863.81 412.66 A 374.14 374.14 0 0 0 855.83 384.38 Z"/>
+<path data-region-id="r_400" data-sym-group="ring7_bgA" d="M 931.59 396.38 A 443.86 443.86 0 0 1 938.39 430.57 L 869.54 441.47 A 374.14 374.14 0 0 0 863.81 412.66 Z"/>
+<path data-region-id="r_401" data-sym-group="ring7_bgB" d="M 938.39 430.57 A 443.86 443.86 0 0 1 942.49 465.18 L 872.99 470.65 A 374.14 374.14 0 0 0 869.54 441.47 Z"/>
+<path data-region-id="r_402" data-sym-group="ring7_bgA" d="M 942.49 465.18 A 443.86 443.86 0 0 1 943.86 500 L 874.14 500 A 374.14 374.14 0 0 0 872.99 470.65 Z"/>
+<path data-region-id="r_403" data-sym-group="ring7_bgB" d="M 943.86 500 A 443.86 443.86 0 0 1 942.49 534.82 L 872.99 529.35 A 374.14 374.14 0 0 0 874.14 500 Z"/>
+<path data-region-id="r_404" data-sym-group="ring7_bgA" d="M 942.49 534.82 A 443.86 443.86 0 0 1 938.39 569.43 L 869.54 558.53 A 374.14 374.14 0 0 0 872.99 529.35 Z"/>
+<path data-region-id="r_405" data-sym-group="ring7_bgB" d="M 938.39 569.43 A 443.86 443.86 0 0 1 931.59 603.62 L 863.81 587.34 A 374.14 374.14 0 0 0 869.54 558.53 Z"/>
+<path data-region-id="r_406" data-sym-group="ring7_bgA" d="M 931.59 603.62 A 443.86 443.86 0 0 1 922.13 637.16 L 855.83 615.62 A 374.14 374.14 0 0 0 863.81 587.34 Z"/>
+<path data-region-id="r_407" data-sym-group="ring7_bgB" d="M 922.13 637.16 A 443.86 443.86 0 0 1 910.07 669.86 L 845.66 643.18 A 374.14 374.14 0 0 0 855.83 615.62 Z"/>
+<path data-region-id="r_408" data-sym-group="ring7_bgA" d="M 910.07 669.86 A 443.86 443.86 0 0 1 895.48 701.51 L 833.36 669.86 A 374.14 374.14 0 0 0 845.66 643.18 Z"/>
+<path data-region-id="r_409" data-sym-group="ring7_bgB" d="M 895.48 701.51 A 443.86 443.86 0 0 1 878.45 731.92 L 819.01 695.49 A 374.14 374.14 0 0 0 833.36 669.86 Z"/>
+<path data-region-id="r_410" data-sym-group="ring7_bgA" d="M 878.45 731.92 A 443.86 443.86 0 0 1 859.09 760.89 L 802.69 719.92 A 374.14 374.14 0 0 0 819.01 695.49 Z"/>
+<path data-region-id="r_411" data-sym-group="ring7_bgB" d="M 859.09 760.89 A 443.86 443.86 0 0 1 837.51 788.26 L 784.5 742.99 A 374.14 374.14 0 0 0 802.69 719.92 Z"/>
+<path data-region-id="r_412" data-sym-group="ring7_bgA" d="M 837.51 788.26 A 443.86 443.86 0 0 1 813.86 813.86 L 764.56 764.56 A 374.14 374.14 0 0 0 784.5 742.99 Z"/>
+<path data-region-id="r_413" data-sym-group="ring7_bgB" d="M 813.86 813.86 A 443.86 443.86 0 0 1 788.26 837.51 L 742.99 784.5 A 374.14 374.14 0 0 0 764.56 764.56 Z"/>
+<path data-region-id="r_414" data-sym-group="ring7_bgA" d="M 788.26 837.51 A 443.86 443.86 0 0 1 760.89 859.09 L 719.92 802.69 A 374.14 374.14 0 0 0 742.99 784.5 Z"/>
+<path data-region-id="r_415" data-sym-group="ring7_bgB" d="M 760.89 859.09 A 443.86 443.86 0 0 1 731.92 878.45 L 695.49 819.01 A 374.14 374.14 0 0 0 719.92 802.69 Z"/>
+<path data-region-id="r_416" data-sym-group="ring7_bgA" d="M 731.92 878.45 A 443.86 443.86 0 0 1 701.51 895.48 L 669.86 833.36 A 374.14 374.14 0 0 0 695.49 819.01 Z"/>
+<path data-region-id="r_417" data-sym-group="ring7_bgB" d="M 701.51 895.48 A 443.86 443.86 0 0 1 669.86 910.07 L 643.18 845.66 A 374.14 374.14 0 0 0 669.86 833.36 Z"/>
+<path data-region-id="r_418" data-sym-group="ring7_bgA" d="M 669.86 910.07 A 443.86 443.86 0 0 1 637.16 922.13 L 615.62 855.83 A 374.14 374.14 0 0 0 643.18 845.66 Z"/>
+<path data-region-id="r_419" data-sym-group="ring7_bgB" d="M 637.16 922.13 A 443.86 443.86 0 0 1 603.62 931.59 L 587.34 863.81 A 374.14 374.14 0 0 0 615.62 855.83 Z"/>
+<path data-region-id="r_420" data-sym-group="ring7_bgA" d="M 603.62 931.59 A 443.86 443.86 0 0 1 569.43 938.39 L 558.53 869.54 A 374.14 374.14 0 0 0 587.34 863.81 Z"/>
+<path data-region-id="r_421" data-sym-group="ring7_bgB" d="M 569.43 938.39 A 443.86 443.86 0 0 1 534.82 942.49 L 529.35 872.99 A 374.14 374.14 0 0 0 558.53 869.54 Z"/>
+<path data-region-id="r_422" data-sym-group="ring7_bgA" d="M 534.82 942.49 A 443.86 443.86 0 0 1 500 943.86 L 500 874.14 A 374.14 374.14 0 0 0 529.35 872.99 Z"/>
+<path data-region-id="r_423" data-sym-group="ring7_bgB" d="M 500 943.86 A 443.86 443.86 0 0 1 465.18 942.49 L 470.65 872.99 A 374.14 374.14 0 0 0 500 874.14 Z"/>
+<path data-region-id="r_424" data-sym-group="ring7_bgA" d="M 465.18 942.49 A 443.86 443.86 0 0 1 430.57 938.39 L 441.47 869.54 A 374.14 374.14 0 0 0 470.65 872.99 Z"/>
+<path data-region-id="r_425" data-sym-group="ring7_bgB" d="M 430.57 938.39 A 443.86 443.86 0 0 1 396.38 931.59 L 412.66 863.81 A 374.14 374.14 0 0 0 441.47 869.54 Z"/>
+<path data-region-id="r_426" data-sym-group="ring7_bgA" d="M 396.38 931.59 A 443.86 443.86 0 0 1 362.84 922.13 L 384.38 855.83 A 374.14 374.14 0 0 0 412.66 863.81 Z"/>
+<path data-region-id="r_427" data-sym-group="ring7_bgB" d="M 362.84 922.13 A 443.86 443.86 0 0 1 330.14 910.07 L 356.82 845.66 A 374.14 374.14 0 0 0 384.38 855.83 Z"/>
+<path data-region-id="r_428" data-sym-group="ring7_bgA" d="M 330.14 910.07 A 443.86 443.86 0 0 1 298.49 895.48 L 330.14 833.36 A 374.14 374.14 0 0 0 356.82 845.66 Z"/>
+<path data-region-id="r_429" data-sym-group="ring7_bgB" d="M 298.49 895.48 A 443.86 443.86 0 0 1 268.08 878.45 L 304.51 819.01 A 374.14 374.14 0 0 0 330.14 833.36 Z"/>
+<path data-region-id="r_430" data-sym-group="ring7_bgA" d="M 268.08 878.45 A 443.86 443.86 0 0 1 239.11 859.09 L 280.08 802.69 A 374.14 374.14 0 0 0 304.51 819.01 Z"/>
+<path data-region-id="r_431" data-sym-group="ring7_bgB" d="M 239.11 859.09 A 443.86 443.86 0 0 1 211.74 837.51 L 257.01 784.5 A 374.14 374.14 0 0 0 280.08 802.69 Z"/>
+<path data-region-id="r_432" data-sym-group="ring7_bgA" d="M 211.74 837.51 A 443.86 443.86 0 0 1 186.14 813.86 L 235.44 764.56 A 374.14 374.14 0 0 0 257.01 784.5 Z"/>
+<path data-region-id="r_433" data-sym-group="ring7_bgB" d="M 186.14 813.86 A 443.86 443.86 0 0 1 162.49 788.26 L 215.5 742.99 A 374.14 374.14 0 0 0 235.44 764.56 Z"/>
+<path data-region-id="r_434" data-sym-group="ring7_bgA" d="M 162.49 788.26 A 443.86 443.86 0 0 1 140.91 760.89 L 197.31 719.92 A 374.14 374.14 0 0 0 215.5 742.99 Z"/>
+<path data-region-id="r_435" data-sym-group="ring7_bgB" d="M 140.91 760.89 A 443.86 443.86 0 0 1 121.55 731.92 L 180.99 695.49 A 374.14 374.14 0 0 0 197.31 719.92 Z"/>
+<path data-region-id="r_436" data-sym-group="ring7_bgA" d="M 121.55 731.92 A 443.86 443.86 0 0 1 104.52 701.51 L 166.64 669.86 A 374.14 374.14 0 0 0 180.99 695.49 Z"/>
+<path data-region-id="r_437" data-sym-group="ring7_bgB" d="M 104.52 701.51 A 443.86 443.86 0 0 1 89.93 669.86 L 154.34 643.18 A 374.14 374.14 0 0 0 166.64 669.86 Z"/>
+<path data-region-id="r_438" data-sym-group="ring7_bgA" d="M 89.93 669.86 A 443.86 443.86 0 0 1 77.87 637.16 L 144.17 615.62 A 374.14 374.14 0 0 0 154.34 643.18 Z"/>
+<path data-region-id="r_439" data-sym-group="ring7_bgB" d="M 77.87 637.16 A 443.86 443.86 0 0 1 68.41 603.62 L 136.19 587.34 A 374.14 374.14 0 0 0 144.17 615.62 Z"/>
+<path data-region-id="r_440" data-sym-group="ring7_bgA" d="M 68.41 603.62 A 443.86 443.86 0 0 1 61.61 569.43 L 130.46 558.53 A 374.14 374.14 0 0 0 136.19 587.34 Z"/>
+<path data-region-id="r_441" data-sym-group="ring7_bgB" d="M 61.61 569.43 A 443.86 443.86 0 0 1 57.51 534.82 L 127.01 529.35 A 374.14 374.14 0 0 0 130.46 558.53 Z"/>
+<path data-region-id="r_442" data-sym-group="ring7_bgA" d="M 57.51 534.82 A 443.86 443.86 0 0 1 56.14 500 L 125.86 500 A 374.14 374.14 0 0 0 127.01 529.35 Z"/>
+<path data-region-id="r_443" data-sym-group="ring7_bgB" d="M 56.14 500 A 443.86 443.86 0 0 1 57.51 465.18 L 127.01 470.65 A 374.14 374.14 0 0 0 125.86 500 Z"/>
+<path data-region-id="r_444" data-sym-group="ring7_bgA" d="M 57.51 465.18 A 443.86 443.86 0 0 1 61.61 430.57 L 130.46 441.47 A 374.14 374.14 0 0 0 127.01 470.65 Z"/>
+<path data-region-id="r_445" data-sym-group="ring7_bgB" d="M 61.61 430.57 A 443.86 443.86 0 0 1 68.41 396.38 L 136.19 412.66 A 374.14 374.14 0 0 0 130.46 441.47 Z"/>
+<path data-region-id="r_446" data-sym-group="ring7_bgA" d="M 68.41 396.38 A 443.86 443.86 0 0 1 77.87 362.84 L 144.17 384.38 A 374.14 374.14 0 0 0 136.19 412.66 Z"/>
+<path data-region-id="r_447" data-sym-group="ring7_bgB" d="M 77.87 362.84 A 443.86 443.86 0 0 1 89.93 330.14 L 154.34 356.82 A 374.14 374.14 0 0 0 144.17 384.38 Z"/>
+<path data-region-id="r_448" data-sym-group="ring7_bgA" d="M 89.93 330.14 A 443.86 443.86 0 0 1 104.52 298.49 L 166.64 330.14 A 374.14 374.14 0 0 0 154.34 356.82 Z"/>
+<path data-region-id="r_449" data-sym-group="ring7_bgB" d="M 104.52 298.49 A 443.86 443.86 0 0 1 121.55 268.08 L 180.99 304.51 A 374.14 374.14 0 0 0 166.64 330.14 Z"/>
+<path data-region-id="r_450" data-sym-group="ring7_bgA" d="M 121.55 268.08 A 443.86 443.86 0 0 1 140.91 239.11 L 197.31 280.08 A 374.14 374.14 0 0 0 180.99 304.51 Z"/>
+<path data-region-id="r_451" data-sym-group="ring7_bgB" d="M 140.91 239.11 A 443.86 443.86 0 0 1 162.49 211.74 L 215.5 257.01 A 374.14 374.14 0 0 0 197.31 280.08 Z"/>
+<path data-region-id="r_452" data-sym-group="ring7_bgA" d="M 162.49 211.74 A 443.86 443.86 0 0 1 186.14 186.14 L 235.44 235.44 A 374.14 374.14 0 0 0 215.5 257.01 Z"/>
+<path data-region-id="r_453" data-sym-group="ring7_bgB" d="M 186.14 186.14 A 443.86 443.86 0 0 1 211.74 162.49 L 257.01 215.5 A 374.14 374.14 0 0 0 235.44 235.44 Z"/>
+<path data-region-id="r_454" data-sym-group="ring7_bgA" d="M 211.74 162.49 A 443.86 443.86 0 0 1 239.11 140.91 L 280.08 197.31 A 374.14 374.14 0 0 0 257.01 215.5 Z"/>
+<path data-region-id="r_455" data-sym-group="ring7_bgB" d="M 239.11 140.91 A 443.86 443.86 0 0 1 268.08 121.55 L 304.51 180.99 A 374.14 374.14 0 0 0 280.08 197.31 Z"/>
+<path data-region-id="r_456" data-sym-group="ring7_bgA" d="M 268.08 121.55 A 443.86 443.86 0 0 1 298.49 104.52 L 330.14 166.64 A 374.14 374.14 0 0 0 304.51 180.99 Z"/>
+<path data-region-id="r_457" data-sym-group="ring7_bgB" d="M 298.49 104.52 A 443.86 443.86 0 0 1 330.14 89.93 L 356.82 154.34 A 374.14 374.14 0 0 0 330.14 166.64 Z"/>
+<path data-region-id="r_458" data-sym-group="ring7_bgA" d="M 330.14 89.93 A 443.86 443.86 0 0 1 362.84 77.87 L 384.38 144.17 A 374.14 374.14 0 0 0 356.82 154.34 Z"/>
+<path data-region-id="r_459" data-sym-group="ring7_bgB" d="M 362.84 77.87 A 443.86 443.86 0 0 1 396.38 68.41 L 412.66 136.19 A 374.14 374.14 0 0 0 384.38 144.17 Z"/>
+<path data-region-id="r_460" data-sym-group="ring7_bgA" d="M 396.38 68.41 A 443.86 443.86 0 0 1 430.57 61.61 L 441.47 130.46 A 374.14 374.14 0 0 0 412.66 136.19 Z"/>
+<path data-region-id="r_461" data-sym-group="ring7_bgB" d="M 430.57 61.61 A 443.86 443.86 0 0 1 465.18 57.51 L 470.65 127.01 A 374.14 374.14 0 0 0 441.47 130.46 Z"/>
+<path data-region-id="r_462" data-sym-group="ring7_bgA" d="M 465.18 57.51 A 443.86 443.86 0 0 1 500 56.14 L 500 125.86 A 374.14 374.14 0 0 0 470.65 127.01 Z"/>
+<path data-region-id="r_463" data-sym-group="ring7_bgB" d="M 500 56.14 A 443.86 443.86 0 0 1 534.82 57.51 L 529.35 127.01 A 374.14 374.14 0 0 0 500 125.86 Z"/>
+<path data-region-id="r_464" data-sym-group="ring7_back" d="M 537.55 127.75 C 536.25 99.89 555.55 80.44 568.13 69.87 C 576.82 83.81 589.17 108.27 579.32 134.36 A 374.14 374.14 0 0 0 537.55 127.75 Z"/>
+<path data-region-id="r_465" data-sym-group="ring7_back" d="M 595.32 138.2 C 598.39 110.49 620.5 94.29 634.57 85.82 C 640.98 100.95 649.35 127.04 635.54 151.27 A 374.14 374.14 0 0 0 595.32 138.2 Z"/>
+<path data-region-id="r_466" data-sym-group="ring7_back" d="M 650.74 157.57 C 658.12 130.67 682.48 118.14 697.71 111.97 C 701.67 127.92 705.85 155 688.43 176.77 A 374.14 374.14 0 0 0 650.74 157.57 Z"/>
+<path data-region-id="r_467" data-sym-group="ring7_back" d="M 702.46 185.37 C 713.95 159.96 739.97 151.39 755.98 147.68 C 757.4 164.05 757.29 191.45 736.67 210.23 A 374.14 374.14 0 0 0 702.46 185.37 Z"/>
+<path data-region-id="r_468" data-sym-group="ring7_back" d="M 749.18 220.91 C 764.51 197.61 791.55 193.22 807.94 192.06 C 806.78 208.45 802.39 235.49 779.09 250.82 A 374.14 374.14 0 0 0 749.18 220.91 Z"/>
+<path data-region-id="r_469" data-sym-group="ring7_back" d="M 789.77 263.33 C 808.55 242.71 835.95 242.6 852.32 244.02 C 848.61 260.03 840.04 286.05 814.63 297.54 A 374.14 374.14 0 0 0 789.77 263.33 Z"/>
+<path data-region-id="r_470" data-sym-group="ring7_back" d="M 823.23 311.57 C 845 294.15 872.08 298.33 888.03 302.29 C 881.86 317.52 869.33 341.88 842.43 349.26 A 374.14 374.14 0 0 0 823.23 311.57 Z"/>
+<path data-region-id="r_471" data-sym-group="ring7_back" d="M 848.73 364.46 C 872.96 350.65 899.05 359.02 914.18 365.43 C 905.71 379.5 889.51 401.61 861.8 404.68 A 374.14 374.14 0 0 0 848.73 364.46 Z"/>
+<path data-region-id="r_472" data-sym-group="ring7_back" d="M 865.64 420.68 C 891.73 410.83 916.19 423.18 930.13 431.87 C 919.56 444.45 900.11 463.75 872.25 462.45 A 374.14 374.14 0 0 0 865.64 420.68 Z"/>
+<path data-region-id="r_473" data-sym-group="ring7_back" d="M 873.54 478.85 C 900.86 473.21 923.09 489.23 935.49 500 C 923.09 510.77 900.86 526.79 873.54 521.15 A 374.14 374.14 0 0 0 873.54 478.85 Z"/>
+<path data-region-id="r_474" data-sym-group="ring7_back" d="M 872.25 537.55 C 900.11 536.25 919.56 555.55 930.13 568.13 C 916.19 576.82 891.73 589.17 865.64 579.32 A 374.14 374.14 0 0 0 872.25 537.55 Z"/>
+<path data-region-id="r_475" data-sym-group="ring7_back" d="M 861.8 595.32 C 889.51 598.39 905.71 620.5 914.18 634.57 C 899.05 640.98 872.96 649.35 848.73 635.54 A 374.14 374.14 0 0 0 861.8 595.32 Z"/>
+<path data-region-id="r_476" data-sym-group="ring7_back" d="M 842.43 650.74 C 869.33 658.12 881.86 682.48 888.03 697.71 C 872.08 701.67 845 705.85 823.23 688.43 A 374.14 374.14 0 0 0 842.43 650.74 Z"/>
+<path data-region-id="r_477" data-sym-group="ring7_back" d="M 814.63 702.46 C 840.04 713.95 848.61 739.97 852.32 755.98 C 835.95 757.4 808.55 757.29 789.77 736.67 A 374.14 374.14 0 0 0 814.63 702.46 Z"/>
+<path data-region-id="r_478" data-sym-group="ring7_back" d="M 779.09 749.18 C 802.39 764.51 806.78 791.55 807.94 807.94 C 791.55 806.78 764.51 802.39 749.18 779.09 A 374.14 374.14 0 0 0 779.09 749.18 Z"/>
+<path data-region-id="r_479" data-sym-group="ring7_back" d="M 736.67 789.77 C 757.29 808.55 757.4 835.95 755.98 852.32 C 739.97 848.61 713.95 840.04 702.46 814.63 A 374.14 374.14 0 0 0 736.67 789.77 Z"/>
+<path data-region-id="r_480" data-sym-group="ring7_back" d="M 688.43 823.23 C 705.85 845 701.67 872.08 697.71 888.03 C 682.48 881.86 658.12 869.33 650.74 842.43 A 374.14 374.14 0 0 0 688.43 823.23 Z"/>
+<path data-region-id="r_481" data-sym-group="ring7_back" d="M 635.54 848.73 C 649.35 872.96 640.98 899.05 634.57 914.18 C 620.5 905.71 598.39 889.51 595.32 861.8 A 374.14 374.14 0 0 0 635.54 848.73 Z"/>
+<path data-region-id="r_482" data-sym-group="ring7_back" d="M 579.32 865.64 C 589.17 891.73 576.82 916.19 568.13 930.13 C 555.55 919.56 536.25 900.11 537.55 872.25 A 374.14 374.14 0 0 0 579.32 865.64 Z"/>
+<path data-region-id="r_483" data-sym-group="ring7_back" d="M 521.15 873.54 C 526.79 900.86 510.77 923.09 500 935.49 C 489.23 923.09 473.21 900.86 478.85 873.54 A 374.14 374.14 0 0 0 521.15 873.54 Z"/>
+<path data-region-id="r_484" data-sym-group="ring7_back" d="M 462.45 872.25 C 463.75 900.11 444.45 919.56 431.87 930.13 C 423.18 916.19 410.83 891.73 420.68 865.64 A 374.14 374.14 0 0 0 462.45 872.25 Z"/>
+<path data-region-id="r_485" data-sym-group="ring7_back" d="M 404.68 861.8 C 401.61 889.51 379.5 905.71 365.43 914.18 C 359.02 899.05 350.65 872.96 364.46 848.73 A 374.14 374.14 0 0 0 404.68 861.8 Z"/>
+<path data-region-id="r_486" data-sym-group="ring7_back" d="M 349.26 842.43 C 341.88 869.33 317.52 881.86 302.29 888.03 C 298.33 872.08 294.15 845 311.57 823.23 A 374.14 374.14 0 0 0 349.26 842.43 Z"/>
+<path data-region-id="r_487" data-sym-group="ring7_back" d="M 297.54 814.63 C 286.05 840.04 260.03 848.61 244.02 852.32 C 242.6 835.95 242.71 808.55 263.33 789.77 A 374.14 374.14 0 0 0 297.54 814.63 Z"/>
+<path data-region-id="r_488" data-sym-group="ring7_back" d="M 250.82 779.09 C 235.49 802.39 208.45 806.78 192.06 807.94 C 193.22 791.55 197.61 764.51 220.91 749.18 A 374.14 374.14 0 0 0 250.82 779.09 Z"/>
+<path data-region-id="r_489" data-sym-group="ring7_back" d="M 210.23 736.67 C 191.45 757.29 164.05 757.4 147.68 755.98 C 151.39 739.97 159.96 713.95 185.37 702.46 A 374.14 374.14 0 0 0 210.23 736.67 Z"/>
+<path data-region-id="r_490" data-sym-group="ring7_back" d="M 176.77 688.43 C 155 705.85 127.92 701.67 111.97 697.71 C 118.14 682.48 130.67 658.12 157.57 650.74 A 374.14 374.14 0 0 0 176.77 688.43 Z"/>
+<path data-region-id="r_491" data-sym-group="ring7_back" d="M 151.27 635.54 C 127.04 649.35 100.95 640.98 85.82 634.57 C 94.29 620.5 110.49 598.39 138.2 595.32 A 374.14 374.14 0 0 0 151.27 635.54 Z"/>
+<path data-region-id="r_492" data-sym-group="ring7_back" d="M 134.36 579.32 C 108.27 589.17 83.81 576.82 69.87 568.13 C 80.44 555.55 99.89 536.25 127.75 537.55 A 374.14 374.14 0 0 0 134.36 579.32 Z"/>
+<path data-region-id="r_493" data-sym-group="ring7_back" d="M 126.46 521.15 C 99.14 526.79 76.91 510.77 64.51 500 C 76.91 489.23 99.14 473.21 126.46 478.85 A 374.14 374.14 0 0 0 126.46 521.15 Z"/>
+<path data-region-id="r_494" data-sym-group="ring7_back" d="M 127.75 462.45 C 99.89 463.75 80.44 444.45 69.87 431.87 C 83.81 423.18 108.27 410.83 134.36 420.68 A 374.14 374.14 0 0 0 127.75 462.45 Z"/>
+<path data-region-id="r_495" data-sym-group="ring7_back" d="M 138.2 404.68 C 110.49 401.61 94.29 379.5 85.82 365.43 C 100.95 359.02 127.04 350.65 151.27 364.46 A 374.14 374.14 0 0 0 138.2 404.68 Z"/>
+<path data-region-id="r_496" data-sym-group="ring7_back" d="M 157.57 349.26 C 130.67 341.88 118.14 317.52 111.97 302.29 C 127.92 298.33 155 294.15 176.77 311.57 A 374.14 374.14 0 0 0 157.57 349.26 Z"/>
+<path data-region-id="r_497" data-sym-group="ring7_back" d="M 185.37 297.54 C 159.96 286.05 151.39 260.03 147.68 244.02 C 164.05 242.6 191.45 242.71 210.23 263.33 A 374.14 374.14 0 0 0 185.37 297.54 Z"/>
+<path data-region-id="r_498" data-sym-group="ring7_back" d="M 220.91 250.82 C 197.61 235.49 193.22 208.45 192.06 192.06 C 208.45 193.22 235.49 197.61 250.82 220.91 A 374.14 374.14 0 0 0 220.91 250.82 Z"/>
+<path data-region-id="r_499" data-sym-group="ring7_back" d="M 263.33 210.23 C 242.71 191.45 242.6 164.05 244.02 147.68 C 260.03 151.39 286.05 159.96 297.54 185.37 A 374.14 374.14 0 0 0 263.33 210.23 Z"/>
+<path data-region-id="r_500" data-sym-group="ring7_back" d="M 311.57 176.77 C 294.15 155 298.33 127.92 302.29 111.97 C 317.52 118.14 341.88 130.67 349.26 157.57 A 374.14 374.14 0 0 0 311.57 176.77 Z"/>
+<path data-region-id="r_501" data-sym-group="ring7_back" d="M 364.46 151.27 C 350.65 127.04 359.02 100.95 365.43 85.82 C 379.5 94.29 401.61 110.49 404.68 138.2 A 374.14 374.14 0 0 0 364.46 151.27 Z"/>
+<path data-region-id="r_502" data-sym-group="ring7_back" d="M 420.68 134.36 C 410.83 108.27 423.18 83.81 431.87 69.87 C 444.45 80.44 463.75 99.89 462.45 127.75 A 374.14 374.14 0 0 0 420.68 134.36 Z"/>
+<path data-region-id="r_503" data-sym-group="ring7_back" d="M 478.85 126.46 C 473.21 99.14 489.23 76.91 500 64.51 C 510.77 76.91 526.79 99.14 521.15 126.46 A 374.14 374.14 0 0 0 478.85 126.46 Z"/>
+<path data-region-id="r_504" data-sym-group="ring7_petal" d="M 502.94 125.87 C 498.03 94.49 520.08 70.55 534.82 57.51 C 547.34 72.7 565.39 99.79 555.62 130.02 A 374.14 374.14 0 0 0 502.94 125.87 Z"/>
+<path data-region-id="r_505" data-sym-group="ring7_petal" d="M 561.43 130.93 C 561.49 99.17 587.02 78.98 603.62 68.41 C 613.61 85.37 627.19 114.95 612.82 143.27 A 374.14 374.14 0 0 0 561.43 130.93 Z"/>
+<path data-region-id="r_506" data-sym-group="ring7_petal" d="M 618.41 145.09 C 623.43 113.73 651.81 97.78 669.86 89.93 C 677.07 108.24 685.86 139.58 667.23 165.31 A 374.14 374.14 0 0 0 618.41 145.09 Z"/>
+<path data-region-id="r_507" data-sym-group="ring7_petal" d="M 672.47 167.98 C 682.34 137.79 712.86 126.48 731.92 121.55 C 736.17 140.77 739.95 173.1 717.53 195.59 A 374.14 374.14 0 0 0 672.47 167.98 Z"/>
+<path data-region-id="r_508" data-sym-group="ring7_petal" d="M 722.29 199.05 C 736.76 170.77 768.67 164.38 788.26 162.49 C 789.46 182.13 788.14 214.66 762.47 233.37 A 374.14 374.14 0 0 0 722.29 199.05 Z"/>
+<path data-region-id="r_509" data-sym-group="ring7_petal" d="M 766.63 237.53 C 785.34 211.86 817.87 210.54 837.51 211.74 C 835.62 231.33 829.23 263.24 800.95 277.71 A 374.14 374.14 0 0 0 766.63 237.53 Z"/>
+<path data-region-id="r_510" data-sym-group="ring7_petal" d="M 804.41 282.47 C 826.9 260.05 859.23 263.83 878.45 268.08 C 873.52 287.14 862.21 317.66 832.02 327.53 A 374.14 374.14 0 0 0 804.41 282.47 Z"/>
+<path data-region-id="r_511" data-sym-group="ring7_petal" d="M 834.69 332.77 C 860.42 314.14 891.76 322.93 910.07 330.14 C 902.22 348.19 886.27 376.57 854.91 381.59 A 374.14 374.14 0 0 0 834.69 332.77 Z"/>
+<path data-region-id="r_512" data-sym-group="ring7_petal" d="M 856.73 387.18 C 885.05 372.81 914.63 386.39 931.59 396.38 C 921.02 412.98 900.83 438.51 869.07 438.57 A 374.14 374.14 0 0 0 856.73 387.18 Z"/>
+<path data-region-id="r_513" data-sym-group="ring7_petal" d="M 869.98 444.38 C 900.21 434.61 927.3 452.66 942.49 465.18 C 929.45 479.92 905.51 501.97 874.13 497.06 A 374.14 374.14 0 0 0 869.98 444.38 Z"/>
+<path data-region-id="r_514" data-sym-group="ring7_petal" d="M 874.13 502.94 C 905.51 498.03 929.45 520.08 942.49 534.82 C 927.3 547.34 900.21 565.39 869.98 555.62 A 374.14 374.14 0 0 0 874.13 502.94 Z"/>
+<path data-region-id="r_515" data-sym-group="ring7_petal" d="M 869.07 561.43 C 900.83 561.49 921.02 587.02 931.59 603.62 C 914.63 613.61 885.05 627.19 856.73 612.82 A 374.14 374.14 0 0 0 869.07 561.43 Z"/>
+<path data-region-id="r_516" data-sym-group="ring7_petal" d="M 854.91 618.41 C 886.27 623.43 902.22 651.81 910.07 669.86 C 891.76 677.07 860.42 685.86 834.69 667.23 A 374.14 374.14 0 0 0 854.91 618.41 Z"/>
+<path data-region-id="r_517" data-sym-group="ring7_petal" d="M 832.02 672.47 C 862.21 682.34 873.52 712.86 878.45 731.92 C 859.23 736.17 826.9 739.95 804.41 717.53 A 374.14 374.14 0 0 0 832.02 672.47 Z"/>
+<path data-region-id="r_518" data-sym-group="ring7_petal" d="M 800.95 722.29 C 829.23 736.76 835.62 768.67 837.51 788.26 C 817.87 789.46 785.34 788.14 766.63 762.47 A 374.14 374.14 0 0 0 800.95 722.29 Z"/>
+<path data-region-id="r_519" data-sym-group="ring7_petal" d="M 762.47 766.63 C 788.14 785.34 789.46 817.87 788.26 837.51 C 768.67 835.62 736.76 829.23 722.29 800.95 A 374.14 374.14 0 0 0 762.47 766.63 Z"/>
+<path data-region-id="r_520" data-sym-group="ring7_petal" d="M 717.53 804.41 C 739.95 826.9 736.17 859.23 731.92 878.45 C 712.86 873.52 682.34 862.21 672.47 832.02 A 374.14 374.14 0 0 0 717.53 804.41 Z"/>
+<path data-region-id="r_521" data-sym-group="ring7_petal" d="M 667.23 834.69 C 685.86 860.42 677.07 891.76 669.86 910.07 C 651.81 902.22 623.43 886.27 618.41 854.91 A 374.14 374.14 0 0 0 667.23 834.69 Z"/>
+<path data-region-id="r_522" data-sym-group="ring7_petal" d="M 612.82 856.73 C 627.19 885.05 613.61 914.63 603.62 931.59 C 587.02 921.02 561.49 900.83 561.43 869.07 A 374.14 374.14 0 0 0 612.82 856.73 Z"/>
+<path data-region-id="r_523" data-sym-group="ring7_petal" d="M 555.62 869.98 C 565.39 900.21 547.34 927.3 534.82 942.49 C 520.08 929.45 498.03 905.51 502.94 874.13 A 374.14 374.14 0 0 0 555.62 869.98 Z"/>
+<path data-region-id="r_524" data-sym-group="ring7_petal" d="M 497.06 874.13 C 501.97 905.51 479.92 929.45 465.18 942.49 C 452.66 927.3 434.61 900.21 444.38 869.98 A 374.14 374.14 0 0 0 497.06 874.13 Z"/>
+<path data-region-id="r_525" data-sym-group="ring7_petal" d="M 438.57 869.07 C 438.51 900.83 412.98 921.02 396.38 931.59 C 386.39 914.63 372.81 885.05 387.18 856.73 A 374.14 374.14 0 0 0 438.57 869.07 Z"/>
+<path data-region-id="r_526" data-sym-group="ring7_petal" d="M 381.59 854.91 C 376.57 886.27 348.19 902.22 330.14 910.07 C 322.93 891.76 314.14 860.42 332.77 834.69 A 374.14 374.14 0 0 0 381.59 854.91 Z"/>
+<path data-region-id="r_527" data-sym-group="ring7_petal" d="M 327.53 832.02 C 317.66 862.21 287.14 873.52 268.08 878.45 C 263.83 859.23 260.05 826.9 282.47 804.41 A 374.14 374.14 0 0 0 327.53 832.02 Z"/>
+<path data-region-id="r_528" data-sym-group="ring7_petal" d="M 277.71 800.95 C 263.24 829.23 231.33 835.62 211.74 837.51 C 210.54 817.87 211.86 785.34 237.53 766.63 A 374.14 374.14 0 0 0 277.71 800.95 Z"/>
+<path data-region-id="r_529" data-sym-group="ring7_petal" d="M 233.37 762.47 C 214.66 788.14 182.13 789.46 162.49 788.26 C 164.38 768.67 170.77 736.76 199.05 722.29 A 374.14 374.14 0 0 0 233.37 762.47 Z"/>
+<path data-region-id="r_530" data-sym-group="ring7_petal" d="M 195.59 717.53 C 173.1 739.95 140.77 736.17 121.55 731.92 C 126.48 712.86 137.79 682.34 167.98 672.47 A 374.14 374.14 0 0 0 195.59 717.53 Z"/>
+<path data-region-id="r_531" data-sym-group="ring7_petal" d="M 165.31 667.23 C 139.58 685.86 108.24 677.07 89.93 669.86 C 97.78 651.81 113.73 623.43 145.09 618.41 A 374.14 374.14 0 0 0 165.31 667.23 Z"/>
+<path data-region-id="r_532" data-sym-group="ring7_petal" d="M 143.27 612.82 C 114.95 627.19 85.37 613.61 68.41 603.62 C 78.98 587.02 99.17 561.49 130.93 561.43 A 374.14 374.14 0 0 0 143.27 612.82 Z"/>
+<path data-region-id="r_533" data-sym-group="ring7_petal" d="M 130.02 555.62 C 99.79 565.39 72.7 547.34 57.51 534.82 C 70.55 520.08 94.49 498.03 125.87 502.94 A 374.14 374.14 0 0 0 130.02 555.62 Z"/>
+<path data-region-id="r_534" data-sym-group="ring7_petal" d="M 125.87 497.06 C 94.49 501.97 70.55 479.92 57.51 465.18 C 72.7 452.66 99.79 434.61 130.02 444.38 A 374.14 374.14 0 0 0 125.87 497.06 Z"/>
+<path data-region-id="r_535" data-sym-group="ring7_petal" d="M 130.93 438.57 C 99.17 438.51 78.98 412.98 68.41 396.38 C 85.37 386.39 114.95 372.81 143.27 387.18 A 374.14 374.14 0 0 0 130.93 438.57 Z"/>
+<path data-region-id="r_536" data-sym-group="ring7_petal" d="M 145.09 381.59 C 113.73 376.57 97.78 348.19 89.93 330.14 C 108.24 322.93 139.58 314.14 165.31 332.77 A 374.14 374.14 0 0 0 145.09 381.59 Z"/>
+<path data-region-id="r_537" data-sym-group="ring7_petal" d="M 167.98 327.53 C 137.79 317.66 126.48 287.14 121.55 268.08 C 140.77 263.83 173.1 260.05 195.59 282.47 A 374.14 374.14 0 0 0 167.98 327.53 Z"/>
+<path data-region-id="r_538" data-sym-group="ring7_petal" d="M 199.05 277.71 C 170.77 263.24 164.38 231.33 162.49 211.74 C 182.13 210.54 214.66 211.86 233.37 237.53 A 374.14 374.14 0 0 0 199.05 277.71 Z"/>
+<path data-region-id="r_539" data-sym-group="ring7_petal" d="M 237.53 233.37 C 211.86 214.66 210.54 182.13 211.74 162.49 C 231.33 164.38 263.24 170.77 277.71 199.05 A 374.14 374.14 0 0 0 237.53 233.37 Z"/>
+<path data-region-id="r_540" data-sym-group="ring7_petal" d="M 282.47 195.59 C 260.05 173.1 263.83 140.77 268.08 121.55 C 287.14 126.48 317.66 137.79 327.53 167.98 A 374.14 374.14 0 0 0 282.47 195.59 Z"/>
+<path data-region-id="r_541" data-sym-group="ring7_petal" d="M 332.77 165.31 C 314.14 139.58 322.93 108.24 330.14 89.93 C 348.19 97.78 376.57 113.73 381.59 145.09 A 374.14 374.14 0 0 0 332.77 165.31 Z"/>
+<path data-region-id="r_542" data-sym-group="ring7_petal" d="M 387.18 143.27 C 372.81 114.95 386.39 85.37 396.38 68.41 C 412.98 78.98 438.51 99.17 438.57 130.93 A 374.14 374.14 0 0 0 387.18 143.27 Z"/>
+<path data-region-id="r_543" data-sym-group="ring7_petal" d="M 444.38 130.02 C 434.61 99.79 452.66 72.7 465.18 57.51 C 479.92 70.55 501.97 94.49 497.06 125.87 A 374.14 374.14 0 0 0 444.38 130.02 Z"/>
+<path data-region-id="r_544" data-sym-group="ring7_inner" d="M 517 119.26 C 515.42 99.73 526.28 85.14 533.29 76.97 C 538.94 86.13 547.39 102.25 542.77 121.29 A 381.11 381.11 0 0 0 517 119.26 Z"/>
+<path data-region-id="r_545" data-sym-group="ring7_inner" d="M 576.35 126.61 C 577.85 107.07 590.86 94.36 599.06 87.39 C 603.2 97.32 609.03 114.56 601.49 132.65 A 381.11 381.11 0 0 0 576.35 126.61 Z"/>
+<path data-region-id="r_546" data-sym-group="ring7_inner" d="M 633.82 143.15 C 638.35 124.09 653.2 113.57 662.39 107.96 C 664.92 118.42 667.98 136.36 657.71 153.05 A 381.11 381.11 0 0 0 633.82 143.15 Z"/>
+<path data-region-id="r_547" data-sym-group="ring7_inner" d="M 687.99 168.48 C 695.46 150.36 711.76 142.29 721.72 138.19 C 722.59 148.92 722.8 167.11 710.04 181.99 A 381.11 381.11 0 0 0 687.99 168.48 Z"/>
+<path data-region-id="r_548" data-sym-group="ring7_inner" d="M 737.54 201.97 C 747.75 185.24 765.11 179.82 775.59 177.33 C 774.77 188.06 772.13 206.06 757.2 218.76 A 381.11 381.11 0 0 0 737.54 201.97 Z"/>
+<path data-region-id="r_549" data-sym-group="ring7_inner" d="M 781.24 242.8 C 793.94 227.87 811.94 225.23 822.67 224.41 C 820.18 234.89 814.76 252.25 798.03 262.46 A 381.11 381.11 0 0 0 781.24 242.8 Z"/>
+<path data-region-id="r_550" data-sym-group="ring7_inner" d="M 818.01 289.96 C 832.89 277.2 851.08 277.41 861.81 278.28 C 857.71 288.24 849.64 304.54 831.52 312.01 A 381.11 381.11 0 0 0 818.01 289.96 Z"/>
+<path data-region-id="r_551" data-sym-group="ring7_inner" d="M 846.95 342.29 C 863.64 332.02 881.58 335.08 892.04 337.61 C 886.43 346.8 875.91 361.65 856.85 366.18 A 381.11 381.11 0 0 0 846.95 342.29 Z"/>
+<path data-region-id="r_552" data-sym-group="ring7_inner" d="M 867.35 398.51 C 885.44 390.97 902.68 396.8 912.61 400.94 C 905.64 409.14 892.93 422.15 873.39 423.65 A 381.11 381.11 0 0 0 867.35 398.51 Z"/>
+<path data-region-id="r_553" data-sym-group="ring7_inner" d="M 878.71 457.23 C 897.75 452.61 913.87 461.06 923.03 466.71 C 914.86 473.72 900.27 484.58 880.74 483 A 381.11 381.11 0 0 0 878.71 457.23 Z"/>
+<path data-region-id="r_554" data-sym-group="ring7_inner" d="M 880.74 517 C 900.27 515.42 914.86 526.28 923.03 533.29 C 913.87 538.94 897.75 547.39 878.71 542.77 A 381.11 381.11 0 0 0 880.74 517 Z"/>
+<path data-region-id="r_555" data-sym-group="ring7_inner" d="M 873.39 576.35 C 892.93 577.85 905.64 590.86 912.61 599.06 C 902.68 603.2 885.44 609.03 867.35 601.49 A 381.11 381.11 0 0 0 873.39 576.35 Z"/>
+<path data-region-id="r_556" data-sym-group="ring7_inner" d="M 856.85 633.82 C 875.91 638.35 886.43 653.2 892.04 662.39 C 881.58 664.92 863.64 667.98 846.95 657.71 A 381.11 381.11 0 0 0 856.85 633.82 Z"/>
+<path data-region-id="r_557" data-sym-group="ring7_inner" d="M 831.52 687.99 C 849.64 695.46 857.71 711.76 861.81 721.72 C 851.08 722.59 832.89 722.8 818.01 710.04 A 381.11 381.11 0 0 0 831.52 687.99 Z"/>
+<path data-region-id="r_558" data-sym-group="ring7_inner" d="M 798.03 737.54 C 814.76 747.75 820.18 765.11 822.67 775.59 C 811.94 774.77 793.94 772.13 781.24 757.2 A 381.11 381.11 0 0 0 798.03 737.54 Z"/>
+<path data-region-id="r_559" data-sym-group="ring7_inner" d="M 757.2 781.24 C 772.13 793.94 774.77 811.94 775.59 822.67 C 765.11 820.18 747.75 814.76 737.54 798.03 A 381.11 381.11 0 0 0 757.2 781.24 Z"/>
+<path data-region-id="r_560" data-sym-group="ring7_inner" d="M 710.04 818.01 C 722.8 832.89 722.59 851.08 721.72 861.81 C 711.76 857.71 695.46 849.64 687.99 831.52 A 381.11 381.11 0 0 0 710.04 818.01 Z"/>
+<path data-region-id="r_561" data-sym-group="ring7_inner" d="M 657.71 846.95 C 667.98 863.64 664.92 881.58 662.39 892.04 C 653.2 886.43 638.35 875.91 633.82 856.85 A 381.11 381.11 0 0 0 657.71 846.95 Z"/>
+<path data-region-id="r_562" data-sym-group="ring7_inner" d="M 601.49 867.35 C 609.03 885.44 603.2 902.68 599.06 912.61 C 590.86 905.64 577.85 892.93 576.35 873.39 A 381.11 381.11 0 0 0 601.49 867.35 Z"/>
+<path data-region-id="r_563" data-sym-group="ring7_inner" d="M 542.77 878.71 C 547.39 897.75 538.94 913.87 533.29 923.03 C 526.28 914.86 515.42 900.27 517 880.74 A 381.11 381.11 0 0 0 542.77 878.71 Z"/>
+<path data-region-id="r_564" data-sym-group="ring7_inner" d="M 483 880.74 C 484.58 900.27 473.72 914.86 466.71 923.03 C 461.06 913.87 452.61 897.75 457.23 878.71 A 381.11 381.11 0 0 0 483 880.74 Z"/>
+<path data-region-id="r_565" data-sym-group="ring7_inner" d="M 423.65 873.39 C 422.15 892.93 409.14 905.64 400.94 912.61 C 396.8 902.68 390.97 885.44 398.51 867.35 A 381.11 381.11 0 0 0 423.65 873.39 Z"/>
+<path data-region-id="r_566" data-sym-group="ring7_inner" d="M 366.18 856.85 C 361.65 875.91 346.8 886.43 337.61 892.04 C 335.08 881.58 332.02 863.64 342.29 846.95 A 381.11 381.11 0 0 0 366.18 856.85 Z"/>
+<path data-region-id="r_567" data-sym-group="ring7_inner" d="M 312.01 831.52 C 304.54 849.64 288.24 857.71 278.28 861.81 C 277.41 851.08 277.2 832.89 289.96 818.01 A 381.11 381.11 0 0 0 312.01 831.52 Z"/>
+<path data-region-id="r_568" data-sym-group="ring7_inner" d="M 262.46 798.03 C 252.25 814.76 234.89 820.18 224.41 822.67 C 225.23 811.94 227.87 793.94 242.8 781.24 A 381.11 381.11 0 0 0 262.46 798.03 Z"/>
+<path data-region-id="r_569" data-sym-group="ring7_inner" d="M 218.76 757.2 C 206.06 772.13 188.06 774.77 177.33 775.59 C 179.82 765.11 185.24 747.75 201.97 737.54 A 381.11 381.11 0 0 0 218.76 757.2 Z"/>
+<path data-region-id="r_570" data-sym-group="ring7_inner" d="M 181.99 710.04 C 167.11 722.8 148.92 722.59 138.19 721.72 C 142.29 711.76 150.36 695.46 168.48 687.99 A 381.11 381.11 0 0 0 181.99 710.04 Z"/>
+<path data-region-id="r_571" data-sym-group="ring7_inner" d="M 153.05 657.71 C 136.36 667.98 118.42 664.92 107.96 662.39 C 113.57 653.2 124.09 638.35 143.15 633.82 A 381.11 381.11 0 0 0 153.05 657.71 Z"/>
+<path data-region-id="r_572" data-sym-group="ring7_inner" d="M 132.65 601.49 C 114.56 609.03 97.32 603.2 87.39 599.06 C 94.36 590.86 107.07 577.85 126.61 576.35 A 381.11 381.11 0 0 0 132.65 601.49 Z"/>
+<path data-region-id="r_573" data-sym-group="ring7_inner" d="M 121.29 542.77 C 102.25 547.39 86.13 538.94 76.97 533.29 C 85.14 526.28 99.73 515.42 119.26 517 A 381.11 381.11 0 0 0 121.29 542.77 Z"/>
+<path data-region-id="r_574" data-sym-group="ring7_inner" d="M 119.26 483 C 99.73 484.58 85.14 473.72 76.97 466.71 C 86.13 461.06 102.25 452.61 121.29 457.23 A 381.11 381.11 0 0 0 119.26 483 Z"/>
+<path data-region-id="r_575" data-sym-group="ring7_inner" d="M 126.61 423.65 C 107.07 422.15 94.36 409.14 87.39 400.94 C 97.32 396.8 114.56 390.97 132.65 398.51 A 381.11 381.11 0 0 0 126.61 423.65 Z"/>
+<path data-region-id="r_576" data-sym-group="ring7_inner" d="M 143.15 366.18 C 124.09 361.65 113.57 346.8 107.96 337.61 C 118.42 335.08 136.36 332.02 153.05 342.29 A 381.11 381.11 0 0 0 143.15 366.18 Z"/>
+<path data-region-id="r_577" data-sym-group="ring7_inner" d="M 168.48 312.01 C 150.36 304.54 142.29 288.24 138.19 278.28 C 148.92 277.41 167.11 277.2 181.99 289.96 A 381.11 381.11 0 0 0 168.48 312.01 Z"/>
+<path data-region-id="r_578" data-sym-group="ring7_inner" d="M 201.97 262.46 C 185.24 252.25 179.82 234.89 177.33 224.41 C 188.06 225.23 206.06 227.87 218.76 242.8 A 381.11 381.11 0 0 0 201.97 262.46 Z"/>
+<path data-region-id="r_579" data-sym-group="ring7_inner" d="M 242.8 218.76 C 227.87 206.06 225.23 188.06 224.41 177.33 C 234.89 179.82 252.25 185.24 262.46 201.97 A 381.11 381.11 0 0 0 242.8 218.76 Z"/>
+<path data-region-id="r_580" data-sym-group="ring7_inner" d="M 289.96 181.99 C 277.2 167.11 277.41 148.92 278.28 138.19 C 288.24 142.29 304.54 150.36 312.01 168.48 A 381.11 381.11 0 0 0 289.96 181.99 Z"/>
+<path data-region-id="r_581" data-sym-group="ring7_inner" d="M 342.29 153.05 C 332.02 136.36 335.08 118.42 337.61 107.96 C 346.8 113.57 361.65 124.09 366.18 143.15 A 381.11 381.11 0 0 0 342.29 153.05 Z"/>
+<path data-region-id="r_582" data-sym-group="ring7_inner" d="M 398.51 132.65 C 390.97 114.56 396.8 97.32 400.94 87.39 C 409.14 94.36 422.15 107.07 423.65 126.61 A 381.11 381.11 0 0 0 398.51 132.65 Z"/>
+<path data-region-id="r_583" data-sym-group="ring7_inner" d="M 457.23 121.29 C 452.61 102.25 461.06 86.13 466.71 76.97 C 473.72 85.14 484.58 99.73 483 119.26 A 381.11 381.11 0 0 0 457.23 121.29 Z"/>
+<circle data-region-id="r_584" data-sym-group="ring7_innerDot" cx="530.83" cy="108.25" r="4.18"/>
+<circle data-region-id="r_585" data-sym-group="ring7_innerDot" cx="591.74" cy="117.89" r="4.18"/>
+<circle data-region-id="r_586" data-sym-group="ring7_innerDot" cx="650.38" cy="136.95" r="4.18"/>
+<circle data-region-id="r_587" data-sym-group="ring7_innerDot" cx="705.32" cy="164.94" r="4.18"/>
+<circle data-region-id="r_588" data-sym-group="ring7_innerDot" cx="755.21" cy="201.19" r="4.18"/>
+<circle data-region-id="r_589" data-sym-group="ring7_innerDot" cx="798.81" cy="244.79" r="4.18"/>
+<circle data-region-id="r_590" data-sym-group="ring7_innerDot" cx="835.06" cy="294.68" r="4.18"/>
+<circle data-region-id="r_591" data-sym-group="ring7_innerDot" cx="863.05" cy="349.62" r="4.18"/>
+<circle data-region-id="r_592" data-sym-group="ring7_innerDot" cx="882.11" cy="408.26" r="4.18"/>
+<circle data-region-id="r_593" data-sym-group="ring7_innerDot" cx="891.75" cy="469.17" r="4.18"/>
+<circle data-region-id="r_594" data-sym-group="ring7_innerDot" cx="891.75" cy="530.83" r="4.18"/>
+<circle data-region-id="r_595" data-sym-group="ring7_innerDot" cx="882.11" cy="591.74" r="4.18"/>
+<circle data-region-id="r_596" data-sym-group="ring7_innerDot" cx="863.05" cy="650.38" r="4.18"/>
+<circle data-region-id="r_597" data-sym-group="ring7_innerDot" cx="835.06" cy="705.32" r="4.18"/>
+<circle data-region-id="r_598" data-sym-group="ring7_innerDot" cx="798.81" cy="755.21" r="4.18"/>
+<circle data-region-id="r_599" data-sym-group="ring7_innerDot" cx="755.21" cy="798.81" r="4.18"/>
+<circle data-region-id="r_600" data-sym-group="ring7_innerDot" cx="705.32" cy="835.06" r="4.18"/>
+<circle data-region-id="r_601" data-sym-group="ring7_innerDot" cx="650.38" cy="863.05" r="4.18"/>
+<circle data-region-id="r_602" data-sym-group="ring7_innerDot" cx="591.74" cy="882.11" r="4.18"/>
+<circle data-region-id="r_603" data-sym-group="ring7_innerDot" cx="530.83" cy="891.75" r="4.18"/>
+<circle data-region-id="r_604" data-sym-group="ring7_innerDot" cx="469.17" cy="891.75" r="4.18"/>
+<circle data-region-id="r_605" data-sym-group="ring7_innerDot" cx="408.26" cy="882.11" r="4.18"/>
+<circle data-region-id="r_606" data-sym-group="ring7_innerDot" cx="349.62" cy="863.05" r="4.18"/>
+<circle data-region-id="r_607" data-sym-group="ring7_innerDot" cx="294.68" cy="835.06" r="4.18"/>
+<circle data-region-id="r_608" data-sym-group="ring7_innerDot" cx="244.79" cy="798.81" r="4.18"/>
+<circle data-region-id="r_609" data-sym-group="ring7_innerDot" cx="201.19" cy="755.21" r="4.18"/>
+<circle data-region-id="r_610" data-sym-group="ring7_innerDot" cx="164.94" cy="705.32" r="4.18"/>
+<circle data-region-id="r_611" data-sym-group="ring7_innerDot" cx="136.95" cy="650.38" r="4.18"/>
+<circle data-region-id="r_612" data-sym-group="ring7_innerDot" cx="117.89" cy="591.74" r="4.18"/>
+<circle data-region-id="r_613" data-sym-group="ring7_innerDot" cx="108.25" cy="530.83" r="4.18"/>
+<circle data-region-id="r_614" data-sym-group="ring7_innerDot" cx="108.25" cy="469.17" r="4.18"/>
+<circle data-region-id="r_615" data-sym-group="ring7_innerDot" cx="117.89" cy="408.26" r="4.18"/>
+<circle data-region-id="r_616" data-sym-group="ring7_innerDot" cx="136.95" cy="349.62" r="4.18"/>
+<circle data-region-id="r_617" data-sym-group="ring7_innerDot" cx="164.94" cy="294.68" r="4.18"/>
+<circle data-region-id="r_618" data-sym-group="ring7_innerDot" cx="201.19" cy="244.79" r="4.18"/>
+<circle data-region-id="r_619" data-sym-group="ring7_innerDot" cx="244.79" cy="201.19" r="4.18"/>
+<circle data-region-id="r_620" data-sym-group="ring7_innerDot" cx="294.68" cy="164.94" r="4.18"/>
+<circle data-region-id="r_621" data-sym-group="ring7_innerDot" cx="349.62" cy="136.95" r="4.18"/>
+<circle data-region-id="r_622" data-sym-group="ring7_innerDot" cx="408.26" cy="117.89" r="4.18"/>
+<circle data-region-id="r_623" data-sym-group="ring7_innerDot" cx="469.17" cy="108.25" r="4.18"/>
+<path data-region-id="r_624" data-sym-group="ring8_band" fill-rule="evenodd" d="M 46.61 500 a 453.39 453.39 0 1 0 906.79 0 a 453.39 453.39 0 1 0 -906.79 0 Z M 56.14 500 a 443.86 443.86 0 1 0 887.72 0 a 443.86 443.86 0 1 0 -887.72 0 Z"/>
+<path data-region-id="r_625" data-sym-group="ring9_beadBand" fill-rule="evenodd" d="M 18 500 a 482 482 0 1 0 964 0 a 482 482 0 1 0 -964 0 Z M 46.61 500 a 453.39 453.39 0 1 0 906.79 0 a 453.39 453.39 0 1 0 -906.79 0 Z"/>
+<circle data-region-id="r_626" data-sym-group="ring9_bead" cx="500" cy="32.3" r="10.87"/>
+<circle data-region-id="r_627" data-sym-group="ring9_bead" cx="644.53" cy="55.19" r="10.87"/>
+<circle data-region-id="r_628" data-sym-group="ring9_bead" cx="774.91" cy="121.63" r="10.87"/>
+<circle data-region-id="r_629" data-sym-group="ring9_bead" cx="878.37" cy="225.09" r="10.87"/>
+<circle data-region-id="r_630" data-sym-group="ring9_bead" cx="944.81" cy="355.47" r="10.87"/>
+<circle data-region-id="r_631" data-sym-group="ring9_bead" cx="967.7" cy="500" r="10.87"/>
+<circle data-region-id="r_632" data-sym-group="ring9_bead" cx="944.81" cy="644.53" r="10.87"/>
+<circle data-region-id="r_633" data-sym-group="ring9_bead" cx="878.37" cy="774.91" r="10.87"/>
+<circle data-region-id="r_634" data-sym-group="ring9_bead" cx="774.91" cy="878.37" r="10.87"/>
+<circle data-region-id="r_635" data-sym-group="ring9_bead" cx="644.53" cy="944.81" r="10.87"/>
+<circle data-region-id="r_636" data-sym-group="ring9_bead" cx="500" cy="967.7" r="10.87"/>
+<circle data-region-id="r_637" data-sym-group="ring9_bead" cx="355.47" cy="944.81" r="10.87"/>
+<circle data-region-id="r_638" data-sym-group="ring9_bead" cx="225.09" cy="878.37" r="10.87"/>
+<circle data-region-id="r_639" data-sym-group="ring9_bead" cx="121.63" cy="774.91" r="10.87"/>
+<circle data-region-id="r_640" data-sym-group="ring9_bead" cx="55.19" cy="644.53" r="10.87"/>
+<circle data-region-id="r_641" data-sym-group="ring9_bead" cx="32.3" cy="500" r="10.87"/>
+<circle data-region-id="r_642" data-sym-group="ring9_bead" cx="55.19" cy="355.47" r="10.87"/>
+<circle data-region-id="r_643" data-sym-group="ring9_bead" cx="121.63" cy="225.09" r="10.87"/>
+<circle data-region-id="r_644" data-sym-group="ring9_bead" cx="225.09" cy="121.63" r="10.87"/>
+<circle data-region-id="r_645" data-sym-group="ring9_bead" cx="355.47" cy="55.19" r="10.87"/>
+</g>
+</svg>

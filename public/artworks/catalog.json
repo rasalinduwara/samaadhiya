@@ -83,6 +83,46 @@
       "file": "artworks/moonrise.svg"
     },
     {
+      "id": "bodhi-leaf",
+      "title": "Bodhi Leaf",
+      "tier": "gentle",
+      "category": "heritage-lanka",
+      "regionCount": 37,
+      "symGroupCount": 7,
+      "folds": 6,
+      "file": "artworks/bodhi-leaf.svg"
+    },
+    {
+      "id": "crescent-tide",
+      "title": "Crescent Tide",
+      "tier": "gentle",
+      "category": "celestial",
+      "regionCount": 44,
+      "symGroupCount": 8,
+      "folds": 6,
+      "file": "artworks/crescent-tide.svg"
+    },
+    {
+      "id": "pebble-ripples",
+      "title": "Pebble Ripples",
+      "tier": "gentle",
+      "category": "minimalist",
+      "regionCount": 43,
+      "symGroupCount": 8,
+      "folds": 8,
+      "file": "artworks/pebble-ripples.svg"
+    },
+    {
+      "id": "frangipani-bloom",
+      "title": "Frangipani Bloom",
+      "tier": "gentle",
+      "category": "botanical",
+      "regionCount": 37,
+      "symGroupCount": 7,
+      "folds": 6,
+      "file": "artworks/frangipani-bloom.svg"
+    },
+    {
       "id": "morning-bloom",
       "title": "Morning Bloom",
       "tier": "balanced",
@@ -161,6 +201,46 @@
       "symGroupCount": 11,
       "folds": 10,
       "file": "artworks/vesica-calm.svg"
+    },
+    {
+      "id": "temple-torana",
+      "title": "Temple Torana",
+      "tier": "balanced",
+      "category": "heritage-lanka",
+      "regionCount": 110,
+      "symGroupCount": 12,
+      "folds": 12,
+      "file": "artworks/temple-torana.svg"
+    },
+    {
+      "id": "ember-chevron",
+      "title": "Ember Chevron",
+      "tier": "balanced",
+      "category": "sacred-geometry",
+      "regionCount": 133,
+      "symGroupCount": 16,
+      "folds": 10,
+      "file": "artworks/ember-chevron.svg"
+    },
+    {
+      "id": "eclipse-halo",
+      "title": "Eclipse Halo",
+      "tier": "balanced",
+      "category": "celestial",
+      "regionCount": 137,
+      "symGroupCount": 18,
+      "folds": 8,
+      "file": "artworks/eclipse-halo.svg"
+    },
+    {
+      "id": "monsoon-drops",
+      "title": "Monsoon Drops",
+      "tier": "balanced",
+      "category": "botanical",
+      "regionCount": 101,
+      "symGroupCount": 11,
+      "folds": 10,
+      "file": "artworks/monsoon-drops.svg"
     },
     {
       "id": "stained-glass-lotus",
@@ -243,6 +323,46 @@
       "file": "artworks/open-sky.svg"
     },
     {
+      "id": "kandy-esala",
+      "title": "Kandy Esala",
+      "tier": "intricate",
+      "category": "heritage-lanka",
+      "regionCount": 260,
+      "symGroupCount": 23,
+      "folds": 16,
+      "file": "artworks/kandy-esala.svg"
+    },
+    {
+      "id": "sacred-torus",
+      "title": "Sacred Torus",
+      "tier": "intricate",
+      "category": "sacred-geometry",
+      "regionCount": 290,
+      "symGroupCount": 27,
+      "folds": 16,
+      "file": "artworks/sacred-torus.svg"
+    },
+    {
+      "id": "lunar-chronicle",
+      "title": "Lunar Chronicle",
+      "tier": "intricate",
+      "category": "celestial",
+      "regionCount": 188,
+      "symGroupCount": 20,
+      "folds": 16,
+      "file": "artworks/lunar-chronicle.svg"
+    },
+    {
+      "id": "dewdrop-canopy",
+      "title": "Dewdrop Canopy",
+      "tier": "intricate",
+      "category": "botanical",
+      "regionCount": 295,
+      "symGroupCount": 28,
+      "folds": 12,
+      "file": "artworks/dewdrop-canopy.svg"
+    },
+    {
       "id": "anuradhapura-moonstone",
       "title": "Anuradhapura Moonstone",
       "tier": "deep-focus",
@@ -321,6 +441,46 @@
       "symGroupCount": 33,
       "folds": 24,
       "file": "artworks/midnight-orchard.svg"
+    },
+    {
+      "id": "ruwanwelisaya-halo",
+      "title": "Ruwanwelisaya Halo",
+      "tier": "deep-focus",
+      "category": "heritage-lanka",
+      "regionCount": 645,
+      "symGroupCount": 36,
+      "folds": 20,
+      "file": "artworks/ruwanwelisaya-halo.svg"
+    },
+    {
+      "id": "constellation-vault",
+      "title": "Constellation Vault",
+      "tier": "deep-focus",
+      "category": "celestial",
+      "regionCount": 496,
+      "symGroupCount": 30,
+      "folds": 24,
+      "file": "artworks/constellation-vault.svg"
+    },
+    {
+      "id": "labyrinth-bloom",
+      "title": "Labyrinth Bloom",
+      "tier": "deep-focus",
+      "category": "sacred-geometry",
+      "regionCount": 795,
+      "symGroupCount": 34,
+      "folds": 24,
+      "file": "artworks/labyrinth-bloom.svg"
+    },
+    {
+      "id": "rainforest-crown",
+      "title": "Rainforest Crown",
+      "tier": "deep-focus",
+      "category": "botanical",
+      "regionCount": 459,
+      "symGroupCount": 24,
+      "folds": 24,
+      "file": "artworks/rainforest-crown.svg"
     }
   ]
 }
