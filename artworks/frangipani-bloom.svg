@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" data-title="Frangipani Bloom" data-tier="gentle" data-category="botanical" data-folds="6" data-order="11">
+<style>[data-region-id]{fill:#F5F1E8;stroke:#2C2926;stroke-width:1.4;stroke-linejoin:round}</style>
+<g class="mandala-regions">
+<circle data-region-id="r_001" data-sym-group="center_core" cx="500" cy="500" r="36.9"/>
+<path data-region-id="r_002" data-sym-group="ring0_bg" d="M 500 391.47 A 108.53 108.53 0 0 1 593.99 445.73 L 531.96 481.55 A 36.9 36.9 0 0 0 500 463.1 Z"/>
+<path data-region-id="r_003" data-sym-group="ring0_bg" d="M 593.99 445.73 A 108.53 108.53 0 0 1 593.99 554.27 L 531.96 518.45 A 36.9 36.9 0 0 0 531.96 481.55 Z"/>
+<path data-region-id="r_004" data-sym-group="ring0_bg" d="M 593.99 554.27 A 108.53 108.53 0 0 1 500 608.53 L 500 536.9 A 36.9 36.9 0 0 0 531.96 518.45 Z"/>
+<path data-region-id="r_005" data-sym-group="ring0_bg" d="M 500 608.53 A 108.53 108.53 0 0 1 406.01 554.27 L 468.04 518.45 A 36.9 36.9 0 0 0 500 536.9 Z"/>
+<path data-region-id="r_006" data-sym-group="ring0_bg" d="M 406.01 554.27 A 108.53 108.53 0 0 1 406.01 445.73 L 468.04 481.55 A 36.9 36.9 0 0 0 468.04 518.45 Z"/>
+<path data-region-id="r_007" data-sym-group="ring0_bg" d="M 406.01 445.73 A 108.53 108.53 0 0 1 500 391.47 L 500 463.1 A 36.9 36.9 0 0 0 468.04 481.55 Z"/>
+<path data-region-id="r_008" data-sym-group="ring0_petal" d="M 484.64 466.45 C 469.46 446.07 456.95 400.37 500 391.47 C 543.05 400.37 530.54 446.07 515.36 466.45 A 36.9 36.9 0 0 0 484.64 466.45 Z"/>
+<path data-region-id="r_009" data-sym-group="ring0_petal" d="M 521.38 469.92 C 531.43 446.59 564.76 412.9 593.99 445.73 C 607.81 487.47 561.97 499.48 536.74 496.53 A 36.9 36.9 0 0 0 521.38 469.92 Z"/>
+<path data-region-id="r_010" data-sym-group="ring0_petal" d="M 536.74 503.47 C 561.97 500.52 607.81 512.53 593.99 554.27 C 564.76 587.1 531.43 553.41 521.38 530.08 A 36.9 36.9 0 0 0 536.74 503.47 Z"/>
+<path data-region-id="r_011" data-sym-group="ring0_petal" d="M 515.36 533.55 C 530.54 553.93 543.05 599.63 500 608.53 C 456.95 599.63 469.46 553.93 484.64 533.55 A 36.9 36.9 0 0 0 515.36 533.55 Z"/>
+<path data-region-id="r_012" data-sym-group="ring0_petal" d="M 478.62 530.08 C 468.57 553.41 435.24 587.1 406.01 554.27 C 392.19 512.53 438.03 500.52 463.26 503.47 A 36.9 36.9 0 0 0 478.62 530.08 Z"/>
+<path data-region-id="r_013" data-sym-group="ring0_petal" d="M 463.26 496.53 C 438.03 499.48 392.19 487.47 406.01 445.73 C 435.24 412.9 468.57 446.59 478.62 469.92 A 36.9 36.9 0 0 0 463.26 496.53 Z"/>
+<path data-region-id="r_014" data-sym-group="ring1_bg" d="M 641.63 254.69 A 283.26 283.26 0 0 1 783.26 500 L 608.53 500 A 108.53 108.53 0 0 0 554.27 406.01 Z"/>
+<path data-region-id="r_015" data-sym-group="ring1_bg" d="M 783.26 500 A 283.26 283.26 0 0 1 641.63 745.31 L 554.27 593.99 A 108.53 108.53 0 0 0 608.53 500 Z"/>
+<path data-region-id="r_016" data-sym-group="ring1_bg" d="M 641.63 745.31 A 283.26 283.26 0 0 1 358.37 745.31 L 445.73 593.99 A 108.53 108.53 0 0 0 554.27 593.99 Z"/>
+<path data-region-id="r_017" data-sym-group="ring1_bg" d="M 358.37 745.31 A 283.26 283.26 0 0 1 216.74 500 L 391.47 500 A 108.53 108.53 0 0 0 445.73 593.99 Z"/>
+<path data-region-id="r_018" data-sym-group="ring1_bg" d="M 216.74 500 A 283.26 283.26 0 0 1 358.37 254.69 L 445.73 406.01 A 108.53 108.53 0 0 0 391.47 500 Z"/>
+<path data-region-id="r_019" data-sym-group="ring1_bg" d="M 358.37 254.69 A 283.26 283.26 0 0 1 641.63 254.69 L 554.27 406.01 A 108.53 108.53 0 0 0 445.73 406.01 Z"/>
+<path data-region-id="r_020" data-sym-group="ring1_teardrop" d="M 559.51 396.93 C 495.99 377.55 521.82 284.23 641.63 254.69 C 675.95 373.22 608.05 442.25 559.51 396.93 Z"/>
+<path data-region-id="r_021" data-sym-group="ring1_teardrop" d="M 619.02 500 C 604.04 435.31 697.77 411.02 783.26 500 C 697.77 588.98 604.04 564.69 619.02 500 Z"/>
+<path data-region-id="r_022" data-sym-group="ring1_teardrop" d="M 559.51 603.07 C 608.05 557.75 675.95 626.78 641.63 745.31 C 521.82 715.77 495.99 622.45 559.51 603.07 Z"/>
+<path data-region-id="r_023" data-sym-group="ring1_teardrop" d="M 440.49 603.07 C 504.01 622.45 478.18 715.77 358.37 745.31 C 324.05 626.78 391.95 557.75 440.49 603.07 Z"/>
+<path data-region-id="r_024" data-sym-group="ring1_teardrop" d="M 380.98 500 C 395.96 564.69 302.23 588.98 216.74 500 C 302.23 411.02 395.96 435.31 380.98 500 Z"/>
+<path data-region-id="r_025" data-sym-group="ring1_teardrop" d="M 440.49 396.93 C 391.95 442.25 324.05 373.22 358.37 254.69 C 478.18 284.23 504.01 377.55 440.49 396.93 Z"/>
+<path data-region-id="r_026" data-sym-group="ring2_bg" d="M 741 82.58 A 482 482 0 0 1 982 500 L 783.26 500 A 283.26 283.26 0 0 0 641.63 254.69 Z"/>
+<path data-region-id="r_027" data-sym-group="ring2_bg" d="M 982 500 A 482 482 0 0 1 741 917.42 L 641.63 745.31 A 283.26 283.26 0 0 0 783.26 500 Z"/>
+<path data-region-id="r_028" data-sym-group="ring2_bg" d="M 741 917.42 A 482 482 0 0 1 259 917.42 L 358.37 745.31 A 283.26 283.26 0 0 0 641.63 745.31 Z"/>
+<path data-region-id="r_029" data-sym-group="ring2_bg" d="M 259 917.42 A 482 482 0 0 1 18 500 L 216.74 500 A 283.26 283.26 0 0 0 358.37 745.31 Z"/>
+<path data-region-id="r_030" data-sym-group="ring2_bg" d="M 18 500 A 482 482 0 0 1 259 82.58 L 358.37 254.69 A 283.26 283.26 0 0 0 216.74 500 Z"/>
+<path data-region-id="r_031" data-sym-group="ring2_bg" d="M 259 82.58 A 482 482 0 0 1 741 82.58 L 641.63 254.69 A 283.26 283.26 0 0 0 358.37 254.69 Z"/>
+<path data-region-id="r_032" data-sym-group="ring2_petal" d="M 526.66 217.99 C 502.96 147.19 555.65 21.22 741 82.58 C 886.81 212.42 804.06 321.04 730.9 335.91 A 283.26 283.26 0 0 0 526.66 217.99 Z"/>
+<path data-region-id="r_033" data-sym-group="ring2_petal" d="M 757.55 382.08 C 807.02 326.16 942.46 308.81 982 500 C 942.46 691.19 807.02 673.84 757.55 617.92 A 283.26 283.26 0 0 0 757.55 382.08 Z"/>
+<path data-region-id="r_034" data-sym-group="ring2_petal" d="M 730.9 664.09 C 804.06 678.96 886.81 787.58 741 917.42 C 555.65 978.78 502.96 852.81 526.66 782.01 A 283.26 283.26 0 0 0 730.9 664.09 Z"/>
+<path data-region-id="r_035" data-sym-group="ring2_petal" d="M 473.34 782.01 C 497.04 852.81 444.35 978.78 259 917.42 C 113.19 787.58 195.94 678.96 269.1 664.09 A 283.26 283.26 0 0 0 473.34 782.01 Z"/>
+<path data-region-id="r_036" data-sym-group="ring2_petal" d="M 242.45 617.92 C 192.98 673.84 57.54 691.19 18 500 C 57.54 308.81 192.98 326.16 242.45 382.08 A 283.26 283.26 0 0 0 242.45 617.92 Z"/>
+<path data-region-id="r_037" data-sym-group="ring2_petal" d="M 269.1 335.91 C 195.94 321.04 113.19 212.42 259 82.58 C 444.35 21.22 497.04 147.19 473.34 217.99 A 283.26 283.26 0 0 0 269.1 335.91 Z"/>
+</g>
+</svg>
