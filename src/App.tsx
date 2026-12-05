@@ -58,7 +58,7 @@ export function App() {
   } else if (route.name === 'color') {
     const artwork = artworks?.find((a) => a.id === route.id);
     if (artwork) {
-      view = <SvgColoringStudio key={artwork.id} artwork={artwork} />;
+      view = <SvgColoringStudio key={artwork.id} artwork={artwork} artworks={artworks ?? []} />;
     } else if (artworks || error) {
       view = (
         <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">

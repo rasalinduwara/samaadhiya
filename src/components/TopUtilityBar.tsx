@@ -1,5 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Cloud, Download, Eye, EyeOff, Moon, Sun, User, Volume2, VolumeX, Wind } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Cloud,
+  Download,
+  Eye,
+  EyeOff,
+  Info,
+  Moon,
+  Music,
+  Sun,
+  User,
+  Volume2,
+  VolumeX,
+  Wind,
+} from 'lucide-react';
 import { useStudioStore } from '../store/useStudioStore';
 import { ambientRain } from '../engine/audioEngine';
 import { navigate } from '../hooks/useHashRoute';
@@ -10,6 +26,12 @@ interface TopUtilityBarProps {
   studio?: boolean;
   title?: string;
   subtitle?: string;
+  description?: string;
+  soundscapeName?: string;
+  onPrev?: () => void;
+  onNext?: () => void;
+  prevTitle?: string;
+  nextTitle?: string;
 }
 
 export function IconButton({
@@ -98,7 +120,17 @@ function ExportMenu() {
   );
 }
 
-export function TopUtilityBar({ studio = false, title, subtitle }: TopUtilityBarProps) {
+export function TopUtilityBar({
+  studio = false,
+  title,
+  subtitle,
+  description,
+  soundscapeName,
+  onPrev,
+  onNext,
+  prevTitle,
+  nextTitle,
+}: TopUtilityBarProps) {
   const theme = useStudioStore((s) => s.theme);
   const toggleTheme = useStudioStore((s) => s.toggleTheme);
   const audioOn = useStudioStore((s) => s.audioOn);
@@ -110,12 +142,40 @@ export function TopUtilityBar({ studio = false, title, subtitle }: TopUtilityBar
   const userEmail = useStudioStore((s) => s.userEmail);
   const syncStatus = useStudioStore((s) => s.syncStatus);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const infoRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setInfoOpen(false);
+  }, [title]);
+
+  useEffect(() => {
+    if (!infoOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (infoRef.current && !infoRef.current.contains(e.target as Node)) setInfoOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setInfoOpen(false);
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [infoOpen]);
 
   const toggleAudio = () => {
     if (audioOn) ambientRain.stop();
     else void ambientRain.start();
     setAudioOn(!audioOn);
   };
+
+  const audioLabel = soundscapeName
+    ? audioOn
+      ? `Mute: ${soundscapeName}`
+      : `Play: ${soundscapeName}`
+    : audioOn
+      ? 'Mute ambient music'
+      : 'Play ambient music';
 
   return (
     <>
@@ -128,13 +188,13 @@ export function TopUtilityBar({ studio = false, title, subtitle }: TopUtilityBar
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="group flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-muted transition-colors hover:text-ink"
+            className="group flex items-center gap-2 rounded-full py-1 pl-1 pr-2 text-muted transition-colors hover:text-ink sm:pr-3"
             aria-label="Back to gallery"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full transition-colors group-hover:bg-surface-2">
               <ArrowLeft size={18} />
             </span>
-            <span className="hidden sm:block">
+            <span className="hidden lg:block">
               <Logo compact />
             </span>
           </button>
@@ -145,9 +205,43 @@ export function TopUtilityBar({ studio = false, title, subtitle }: TopUtilityBar
         )}
 
         {studio && title && (
-          <div className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 flex-col items-center md:flex">
-            <span className="font-serif text-lg leading-tight text-ink">{title}</span>
-            {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+          <div ref={infoRef} className="relative flex min-w-0 items-center gap-1 md:absolute md:left-1/2 md:-translate-x-1/2">
+            {onPrev && (
+              <IconButton label={prevTitle ? `Previous: ${prevTitle}` : 'Previous artwork'} onClick={onPrev} className="h-8 w-8">
+                <ChevronLeft size={17} />
+              </IconButton>
+            )}
+            <button
+              type="button"
+              onClick={() => description && setInfoOpen((o) => !o)}
+              disabled={!description}
+              className="flex min-w-0 flex-col items-center rounded-2xl px-2 py-1 text-center transition-colors hover:bg-surface-2/70 disabled:cursor-default disabled:hover:bg-transparent"
+              title={description ? 'View artwork story' : undefined}
+            >
+              <span className="flex max-w-[140px] items-center gap-1.5 font-serif text-base leading-tight text-ink sm:max-w-none sm:text-lg">
+                <span className="truncate">{title}</span>
+                {description && <Info size={13} className="shrink-0 text-muted" />}
+              </span>
+              {subtitle && <span className="hidden text-xs text-muted sm:block">{subtitle}</span>}
+            </button>
+            {onNext && (
+              <IconButton label={nextTitle ? `Next: ${nextTitle}` : 'Next artwork'} onClick={onNext} className="h-8 w-8">
+                <ChevronRight size={17} />
+              </IconButton>
+            )}
+
+            {infoOpen && description && (
+              <div className="glass fade-up absolute left-1/2 top-14 z-40 w-72 -translate-x-1/2 rounded-2xl p-4 text-left sm:w-80">
+                <p className="font-serif text-lg leading-snug text-ink">{title}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">{description}</p>
+                {soundscapeName && (
+                  <p className="mt-3 flex items-center gap-1.5 border-t border-line pt-2.5 text-[11px] text-accent">
+                    <Music size={12} />
+                    <span>Soundscape: {soundscapeName}</span>
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -157,7 +251,7 @@ export function TopUtilityBar({ studio = false, title, subtitle }: TopUtilityBar
               <Wind size={18} />
             </IconButton>
           )}
-          <IconButton label={audioOn ? 'Mute ambient rain' : 'Play ambient rain'} active={audioOn} onClick={toggleAudio}>
+          <IconButton label={audioLabel} active={audioOn} onClick={toggleAudio}>
             {audioOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </IconButton>
           <IconButton label={theme === 'dark' ? 'Warm paper theme' : 'Warm dark theme'} onClick={toggleTheme}>

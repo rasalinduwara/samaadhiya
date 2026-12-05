@@ -17,6 +17,9 @@ import {
 import { createDebounced, loadFills, saveFills } from '../store/persistence';
 import { pushArtwork } from '../store/cloudSync';
 import { useStudioStore } from '../store/useStudioStore';
+import { getArtworkDetail } from '../constants/artworkDetails';
+import { ambientRain } from '../engine/audioEngine';
+import { navigate } from '../hooks/useHashRoute';
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
 import { BreathingRing } from './BreathingRing';
@@ -26,7 +29,17 @@ const HISTORY_LIMIT = 50;
 const TAP_THRESHOLD = 6; // px of movement before a press counts as a pan
 const EXPORT_SIZE = 2400;
 
-export function SvgColoringStudio({ artwork }: { artwork: ArtworkMeta }) {
+export function SvgColoringStudio({ artwork, artworks }: { artwork: ArtworkMeta; artworks: ArtworkMeta[] }) {
+  const detail = getArtworkDetail(artwork.id, artwork.category);
+  const currentIdx = artworks.findIndex((a) => a.id === artwork.id);
+  const prevArtwork = currentIdx >= 0 && artworks.length > 1 ? artworks[(currentIdx - 1 + artworks.length) % artworks.length] : undefined;
+  const nextArtwork = currentIdx >= 0 && artworks.length > 1 ? artworks[(currentIdx + 1) % artworks.length] : undefined;
+
+  // Set this artwork's uniquely tuned ambient music
+  useEffect(() => {
+    ambientRain.setScene(detail.soundscape, artwork.id);
+  }, [detail.soundscape, artwork.id]);
+
   const hostRef = useRef<HTMLDivElement>(null);
   const parsedRef = useRef<ParsedArtwork | null>(null);
   const markupRef = useRef('');
@@ -218,6 +231,12 @@ export function SvgColoringStudio({ artwork }: { artwork: ArtworkMeta }) {
     applyAt(e.target, true);
   };
 
+  const jumpTo = useCallback((target?: ArtworkMeta) => {
+    if (!target) return;
+    saverRef.current.flush();
+    navigate(`/color/${target.id}`);
+  }, []);
+
   // ---- Keyboard shortcuts -----------------------------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -238,11 +257,15 @@ export function SvgColoringStudio({ artwork }: { artwork: ArtworkMeta }) {
         s.setFillScope(s.fillScope === 'symmetric' ? 'single' : 'symmetric');
       } else if (!mod && e.key === '0') {
         zoomRef.current?.resetTransform();
+      } else if (!mod && e.key === ']') {
+        jumpTo(nextArtwork);
+      } else if (!mod && e.key === '[') {
+        jumpTo(prevArtwork);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo]);
+  }, [undo, redo, jumpTo, nextArtwork, prevArtwork]);
 
   // ---- Export -----------------------------------------------------------------
   useEffect(() => {
@@ -287,7 +310,17 @@ export function SvgColoringStudio({ artwork }: { artwork: ArtworkMeta }) {
 
   return (
     <div className="fixed inset-0 overflow-hidden overscroll-none bg-bg">
-      <TopUtilityBar studio title={artwork.title} subtitle={`${TIER_INFO[artwork.tier].label} · ${progress}% colored`} />
+      <TopUtilityBar
+        studio
+        title={artwork.title}
+        subtitle={`${TIER_INFO[artwork.tier].label} · ${progress}% colored`}
+        description={detail.description}
+        soundscapeName={detail.soundscapeName}
+        onPrev={prevArtwork ? () => jumpTo(prevArtwork) : undefined}
+        onNext={nextArtwork ? () => jumpTo(nextArtwork) : undefined}
+        prevTitle={prevArtwork?.title}
+        nextTitle={nextArtwork?.title}
+      />
 
       <main
         className={`absolute inset-0 transition-[padding] duration-500 ${zen ? 'p-2' : 'pb-40 pt-16 sm:pb-24 sm:pt-[4.5rem]'}`}

@@ -118,3 +118,54 @@ export async function idbGet(key: string): Promise<Blob | undefined> {
     return undefined;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Saved Freehand Drawings (metadata in localStorage + PNG blobs in IndexedDB)
+// ---------------------------------------------------------------------------
+const DRAWINGS_KEY = 'samaadhiya_drawings';
+
+export interface SavedDrawingMeta {
+  id: string;
+  title: string;
+  updatedAt: number;
+  folds: number;
+  mirror: boolean;
+}
+
+export function loadDrawingList(): SavedDrawingMeta[] {
+  try {
+    const raw = localStorage.getItem(DRAWINGS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as SavedDrawingMeta[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveNamedDrawing(meta: SavedDrawingMeta, blob: Blob): Promise<SavedDrawingMeta[]> {
+  await idbSet(`drawing_${meta.id}`, blob);
+  const existing = loadDrawingList().filter((d) => d.id !== meta.id);
+  const next = [meta, ...existing].sort((a, b) => b.updatedAt - a.updatedAt);
+  try {
+    localStorage.setItem(DRAWINGS_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  return next;
+}
+
+export async function loadNamedDrawingBlob(id: string): Promise<Blob | undefined> {
+  return idbGet(`drawing_${id}`);
+}
+
+export async function deleteNamedDrawing(id: string): Promise<SavedDrawingMeta[]> {
+  await idbSet(`drawing_${id}`, null);
+  const next = loadDrawingList().filter((d) => d.id !== id);
+  try {
+    localStorage.setItem(DRAWINGS_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  return next;
+}

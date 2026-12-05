@@ -1,18 +1,33 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
   Brush,
+  Check,
   Compass,
   Eraser,
+  FilePlus2,
   FlipHorizontal2,
+  FolderOpen,
   Redo2,
+  Save,
   SlidersHorizontal,
   Trash2,
   Undo2,
+  X,
 } from 'lucide-react';
 import { buildTransforms, applyTransform, type Point, type Transform2D } from '../engine/symmetry';
 import { StrokeSmoother, isDot, smoothStroke, type QuadSegment } from '../engine/smoothing';
 import { canvasToBlob, downloadBlob, printImage, readThemeColors } from '../engine/svgColoring';
-import { createDebounced, idbGet, idbSet } from '../store/persistence';
+import { ambientRain } from '../engine/audioEngine';
+import {
+  createDebounced,
+  deleteNamedDrawing,
+  idbGet,
+  idbSet,
+  loadDrawingList,
+  loadNamedDrawingBlob,
+  saveNamedDrawing,
+  type SavedDrawingMeta,
+} from '../store/persistence';
 import { FOLD_OPTIONS, useStudioStore, type Folds } from '../store/useStudioStore';
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
@@ -138,6 +153,29 @@ function drawGuideLines(
   ctx.restore();
 }
 
+function DrawingPreview({ id, title }: { id: string; title: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    let objUrl: string | null = null;
+    void loadNamedDrawingBlob(id).then((blob) => {
+      if (!alive || !blob) return;
+      objUrl = URL.createObjectURL(blob);
+      setUrl(objUrl);
+    });
+    return () => {
+      alive = false;
+      if (objUrl) URL.revokeObjectURL(objUrl);
+    };
+  }, [id]);
+
+  return (
+    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-line bg-bg">
+      {url ? <img src={url} alt={title} className="h-full w-full object-contain" /> : <div className="h-full w-full bg-surface-2" />}
+    </div>
+  );
+}
+
 export function FreehandStudio() {
   const artCanvasRef = useRef<HTMLCanvasElement>(null);
   const liveCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -165,6 +203,15 @@ export function FreehandStudio() {
   const [brushMenuOpen, setBrushMenuOpen] = useState(false);
   const [foldMenuOpen, setFoldMenuOpen] = useState(false);
   const [hasContent, setHasContent] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+
+  // Named drawing save / new canvas / gallery modal state
+  const [activeDrawing, setActiveDrawing] = useState<{ id: string; title: string } | null>(null);
+  const [savedDrawings, setSavedDrawings] = useState<SavedDrawingMeta[]>(() => loadDrawingList());
+  const [dialogMode, setDialogMode] = useState<'save' | 'new-confirm' | 'library' | null>(null);
+  const [nameInput, setNameInput] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+
   const brushMenuRef = useRef<HTMLDivElement>(null);
   const foldMenuRef = useRef<HTMLDivElement>(null);
 
@@ -185,7 +232,18 @@ export function FreehandStudio() {
   const zen = useStudioStore((s) => s.zen);
   const setExportOptions = useStudioStore((s) => s.setExportOptions);
 
-  // ---- Auto-save to IndexedDB ------------------------------------------------
+  // Set Freehand ambient music soundscape
+  useEffect(() => {
+    ambientRain.setScene('flow-harp', activeDrawing?.id ?? 'freehand');
+  }, [activeDrawing?.id]);
+
+  // Brief calm toast helper
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2400);
+  }, []);
+
+  // ---- Auto-save working draft to IndexedDB ----------------------------------
   const persistCanvas = useCallback(async (empty: boolean) => {
     if (empty) {
       await idbSet(IDB_KEY, null);
@@ -258,7 +316,7 @@ export function FreehandStudio() {
     setHasContent(any);
   }, []);
 
-  // ---- Initialize canvases & restore saved drawing ---------------------------
+  // ---- Initialize canvases & restore saved draft -----------------------------
   useEffect(() => {
     const size = backingRef.current;
     for (const ref of [artCanvasRef, liveCanvasRef, guideCanvasRef]) {
@@ -323,13 +381,107 @@ export function FreehandStudio() {
     return () => window.removeEventListener('pointerdown', onDown);
   }, [brushMenuOpen, foldMenuOpen]);
 
+  // ---- Save, New Blank Canvas, Open Saved Drawing ----------------------------
+  const resetToBlank = useCallback(() => {
+    if (baseImageRef.current) {
+      baseImageRef.current.close();
+      baseImageRef.current = null;
+    }
+    pastRef.current = [];
+    futureRef.current = [];
+    clearedRef.current = true;
+    setActiveDrawing(null);
+    setIsDirty(false);
+    replayAll();
+    void persistCanvas(true);
+    bump();
+  }, [persistCanvas, replayAll]);
+
+  const performSaveDrawing = useCallback(
+    async (rawTitle: string): Promise<boolean> => {
+      const art = artCanvasRef.current;
+      if (!art) return false;
+      const title = rawTitle.trim() || `Mandala ${savedDrawings.length + 1}`;
+      const id = activeDrawing?.id ?? `draw-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        const blob = await canvasToBlob(art);
+        const s = useStudioStore.getState();
+        const meta: SavedDrawingMeta = {
+          id,
+          title,
+          updatedAt: Date.now(),
+          folds: s.folds,
+          mirror: s.mirror,
+        };
+        const updatedList = await saveNamedDrawing(meta, blob);
+        setSavedDrawings(updatedList);
+        setActiveDrawing({ id, title });
+        setIsDirty(false);
+        showToast(`Saved “${title}”`);
+        return true;
+      } catch {
+        showToast('Could not save drawing');
+        return false;
+      }
+    },
+    [activeDrawing?.id, savedDrawings.length, showToast],
+  );
+
+  const openSaveDialog = () => {
+    setNameInput(activeDrawing?.title ?? '');
+    setDialogMode('save');
+  };
+
+  const handleNewCanvasClick = () => {
+    if (!hasContent) {
+      resetToBlank();
+      return;
+    }
+    if (!isDirty && activeDrawing) {
+      resetToBlank();
+      showToast('Started a fresh canvas');
+      return;
+    }
+    setNameInput(activeDrawing?.title ?? '');
+    setDialogMode('new-confirm');
+  };
+
+  const openSavedDrawing = async (meta: SavedDrawingMeta) => {
+    const blob = await loadNamedDrawingBlob(meta.id);
+    if (!blob) return;
+    try {
+      const bmp = await createImageBitmap(blob);
+      if (baseImageRef.current) baseImageRef.current.close();
+      baseImageRef.current = bmp;
+      pastRef.current = [];
+      futureRef.current = [];
+      clearedRef.current = false;
+      setActiveDrawing({ id: meta.id, title: meta.title });
+      setIsDirty(false);
+      replayAll();
+      void persistCanvas(false);
+      setDialogMode(null);
+      bump();
+    } catch {
+      showToast('Could not open drawing');
+    }
+  };
+
+  const handleDeleteSaved = async (id: string) => {
+    const next = await deleteNamedDrawing(id);
+    setSavedDrawings(next);
+    if (activeDrawing?.id === id) setActiveDrawing(null);
+  };
+
   // ---- History actions -------------------------------------------------------
   const undo = useCallback(() => {
     const popped = pastRef.current.pop();
     if (!popped) return;
     futureRef.current.push(popped);
     replayAll();
-    debouncedSaveRef.current(!(!clearedRef.current && baseImageRef.current) && pastRef.current.length === 0);
+    const empty = !(!clearedRef.current && baseImageRef.current) && pastRef.current.length === 0;
+    setIsDirty(!empty);
+    debouncedSaveRef.current(empty);
     bump();
   }, [replayAll]);
 
@@ -338,6 +490,7 @@ export function FreehandStudio() {
     if (!next) return;
     pastRef.current.push(next);
     replayAll();
+    setIsDirty(true);
     debouncedSaveRef.current(false);
     bump();
   }, [replayAll]);
@@ -347,6 +500,7 @@ export function FreehandStudio() {
     pastRef.current = [];
     futureRef.current = [];
     clearedRef.current = true;
+    setIsDirty(false);
     replayAll();
     debouncedSaveRef.current(true);
     bump();
@@ -357,6 +511,10 @@ export function FreehandStudio() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape' && dialogMode) {
+        setDialogMode(null);
+        return;
+      }
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
@@ -364,6 +522,9 @@ export function FreehandStudio() {
       } else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
         e.preventDefault();
         redo();
+      } else if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (hasContent) openSaveDialog();
       } else if (!mod && e.key.toLowerCase() === 'e') {
         const s = useStudioStore.getState();
         s.setEraser(!s.eraser);
@@ -373,7 +534,7 @@ export function FreehandStudio() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo]);
+  }, [undo, redo, dialogMode, hasContent]);
 
   // ---- Pointer drawing with rAF batching -------------------------------------
   const flushLive = useCallback(() => {
@@ -501,11 +662,11 @@ export function FreehandStudio() {
     if (stroke) {
       pastRef.current.push(stroke);
       if (pastRef.current.length > HISTORY_LIMIT) {
-        // Bake oldest overflow stroke into baseImage if needed, or cap at HISTORY_LIMIT
         pastRef.current.shift();
       }
       futureRef.current = [];
       setHasContent(true);
+      setIsDirty(true);
       debouncedSaveRef.current(false);
       bump();
     }
@@ -516,6 +677,9 @@ export function FreehandStudio() {
 
   // ---- Export ----------------------------------------------------------------
   useEffect(() => {
+    const slug = activeDrawing
+      ? `samaadhiya-${activeDrawing.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+      : 'samaadhiya-freehand';
     const composeExport = async (background: string): Promise<Blob> => {
       const art = artCanvasRef.current;
       if (!art) throw new Error('Canvas unavailable');
@@ -536,29 +700,34 @@ export function FreehandStudio() {
         id: 'png',
         label: 'Download PNG',
         hint: 'High resolution · current theme',
-        run: async () => downloadBlob(await composeExport(readThemeColors().background), 'samaadhiya-freehand.png'),
+        run: async () => downloadBlob(await composeExport(readThemeColors().background), `${slug}.png`),
       },
       {
         id: 'print-png',
         label: 'Print-friendly PNG',
         hint: 'Your artwork on white paper',
-        run: async () => downloadBlob(await composeExport('#FFFFFF'), 'samaadhiya-freehand-print.png'),
+        run: async () => downloadBlob(await composeExport('#FFFFFF'), `${slug}-print.png`),
       },
       {
         id: 'print',
         label: 'Print…',
         hint: 'Open the print dialog',
-        run: async () => printImage(await composeExport('#FFFFFF'), 'Samaadhiya — Freehand Mandala'),
+        run: async () => printImage(await composeExport('#FFFFFF'), `Samaadhiya — ${activeDrawing?.title ?? 'Freehand Mandala'}`),
       },
     ]);
     return () => setExportOptions([]);
-  }, [setExportOptions]);
+  }, [setExportOptions, activeDrawing]);
 
   const artSize = 'calc(min(100cqw, 100cqh) * 0.96)';
 
   return (
     <div className="fixed inset-0 overflow-hidden overscroll-none bg-bg">
-      <TopUtilityBar studio title="Freehand Studio" subtitle={`${folds} folds${mirror ? ' · Mirror' : ''}`} />
+      <TopUtilityBar
+        studio
+        title={activeDrawing?.title ?? 'Freehand Studio'}
+        subtitle={`${folds} folds${mirror ? ' · Mirror' : ''}`}
+        soundscapeName="Creative Flow Harp & Wind"
+      />
 
       <main
         className={`absolute inset-0 transition-[padding] duration-500 ${zen ? 'p-2' : 'pb-40 pt-16 sm:pb-24 sm:pt-[4.5rem]'}`}
@@ -600,6 +769,15 @@ export function FreehandStudio() {
           </div>
         </div>
       </main>
+
+      {toast && (
+        <div className="pointer-events-none fixed inset-x-0 top-20 z-40 flex justify-center px-4">
+          <span className="glass fade-up flex items-center gap-2 rounded-full px-4 py-2 text-xs text-ink">
+            <Check size={14} className="text-accent" />
+            {toast}
+          </span>
+        </div>
+      )}
 
       <FloatingDock>
         <PaletteBar dimmed={eraser} />
@@ -705,11 +883,210 @@ export function FreehandStudio() {
           <IconButton label="Redo (Ctrl+Y)" onClick={redo} disabled={futureRef.current.length === 0}>
             <Redo2 size={18} />
           </IconButton>
+
+          <DockDivider />
+
+          <IconButton label="Save drawing (Ctrl+S)" onClick={openSaveDialog} disabled={!hasContent}>
+            <Save size={17} />
+          </IconButton>
+          <IconButton label="New blank canvas" onClick={handleNewCanvasClick}>
+            <FilePlus2 size={18} />
+          </IconButton>
+          {savedDrawings.length > 0 && (
+            <IconButton label={`Saved drawings (${savedDrawings.length})`} onClick={() => setDialogMode('library')}>
+              <FolderOpen size={17} />
+            </IconButton>
+          )}
           <IconButton label="Clear canvas" onClick={clearCanvas} disabled={!hasContent}>
             <Trash2 size={17} />
           </IconButton>
         </DockGroup>
       </FloatingDock>
+
+      {/* Save Drawing Modal */}
+      {dialogMode === 'save' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onPointerDown={(e) => e.target === e.currentTarget && setDialogMode(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Save drawing"
+        >
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await performSaveDrawing(nameInput)) setDialogMode(null);
+            }}
+            className="glass fade-up w-full max-w-sm rounded-3xl p-6"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-2xl text-ink">Save Drawing</h2>
+              <button
+                type="button"
+                onClick={() => setDialogMode(null)}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="mt-2 text-sm text-muted">Give your mandala a name so you can revisit it anytime.</p>
+            <input
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="e.g. Evening Lotus"
+              maxLength={48}
+              autoFocus
+              className="mt-4 w-full rounded-2xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+            />
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDialogMode(null)}
+                className="rounded-full px-4 py-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+              >
+                Save
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* New Blank Canvas Confirmation Modal (Save with name or Discard) */}
+      {dialogMode === 'new-confirm' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onPointerDown={(e) => e.target === e.currentTarget && setDialogMode(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Start a new blank canvas"
+        >
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await performSaveDrawing(nameInput)) {
+                resetToBlank();
+                setDialogMode(null);
+              }
+            }}
+            className="glass fade-up w-full max-w-md rounded-3xl p-6"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-2xl text-ink">Start a New Canvas?</h2>
+              <button
+                type="button"
+                onClick={() => setDialogMode(null)}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Would you like to save your current drawing with a name, or discard it before opening a fresh blank canvas?
+            </p>
+            <input
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="Name your drawing to save…"
+              maxLength={48}
+              autoFocus
+              className="mt-4 w-full rounded-2xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+            />
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDialogMode(null)}
+                className="rounded-full px-4 py-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  resetToBlank();
+                  setDialogMode(null);
+                  showToast('Started a fresh canvas');
+                }}
+                className="rounded-full border border-line px-4 py-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                Discard &amp; New
+              </button>
+              <button
+                type="submit"
+                className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+              >
+                Save &amp; New
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Saved Drawings Library Modal */}
+      {dialogMode === 'library' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onPointerDown={(e) => e.target === e.currentTarget && setDialogMode(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Saved drawings"
+        >
+          <div className="glass fade-up flex max-h-[75vh] w-full max-w-md flex-col rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-2xl text-ink">Saved Drawings</h2>
+              <button
+                type="button"
+                onClick={() => setDialogMode(null)}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="mt-4 space-y-2 overflow-y-auto pr-1">
+              {savedDrawings.length === 0 && <p className="py-6 text-center text-sm text-muted">No saved drawings yet.</p>}
+              {savedDrawings.map((d) => (
+                <div
+                  key={d.id}
+                  className="flex items-center gap-3 rounded-2xl bg-surface-2/60 p-2.5 transition-colors hover:bg-surface-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => void openSavedDrawing(d)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  >
+                    <DrawingPreview id={d.id} title={d.title} />
+                    <div className="min-w-0">
+                      <p className="truncate font-serif text-lg leading-tight text-ink">{d.title}</p>
+                      <p className="text-xs text-muted">
+                        {d.folds} folds · {new Date(d.updatedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteSaved(d.id)}
+                    aria-label={`Delete ${d.title}`}
+                    title="Delete drawing"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-accent"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

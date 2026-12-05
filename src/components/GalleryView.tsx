@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, Brush, Clock, Heart, Layers, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Brush, Clock, Heart, Layers, Music, Sparkles } from 'lucide-react';
 import type { ArtworkMeta, Category, Tier } from '../types';
 import { CATEGORY_INFO, CATEGORY_ORDER, TIER_INFO, TIER_ORDER } from '../types';
+import { getArtworkDetail } from '../constants/artworkDetails';
+import { ambientRain } from '../engine/audioEngine';
 import { pickDailyMandala, useCatalog } from '../hooks/useCatalog';
 import { loadAllSaved, type SavedArt } from '../store/persistence';
 import { useStudioStore } from '../store/useStudioStore';
@@ -44,6 +46,7 @@ function ProgressBadge({ value }: { value: number }) {
 
 function ArtworkCard({ art, saved, index }: { art: ArtworkMeta; saved?: SavedArt; index: number }) {
   const progress = progressOf(art, saved);
+  const detail = getArtworkDetail(art.id, art.category);
   return (
     <button
       type="button"
@@ -55,17 +58,20 @@ function ArtworkCard({ art, saved, index }: { art: ArtworkMeta; saved?: SavedArt
         <ArtworkThumb artwork={art} fills={saved?.fills} className="transition-transform duration-500 group-hover:scale-[1.03]" />
         <ProgressBadge value={progress} />
       </div>
-      <div className="flex items-end justify-between gap-2 px-5 pb-5">
+      <div className="flex flex-1 flex-col justify-between gap-2 px-5 pb-5">
         <div className="min-w-0">
           <h3 className="truncate font-serif text-xl leading-tight text-ink">{art.title}</h3>
-          <p className="mt-1 text-xs text-muted">
-            {TIER_INFO[art.tier].label} · {art.regionCount} regions
-          </p>
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">{detail.description}</p>
         </div>
-        <span className="flex shrink-0 items-center gap-1 text-xs text-faint">
-          <Clock size={12} />
-          {TIER_INFO[art.tier].time}
-        </span>
+        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-faint">
+          <span>
+            {TIER_INFO[art.tier].label} · {art.regionCount}
+          </span>
+          <span className="flex shrink-0 items-center gap-1">
+            <Clock size={11} />
+            {TIER_INFO[art.tier].time}
+          </span>
+        </div>
       </div>
     </button>
   );
@@ -81,7 +87,12 @@ export function GalleryView() {
     return loadAllSaved();
   }, [syncVersion]);
   const daily = useMemo(() => (artworks ? pickDailyMandala(artworks) : undefined), [artworks]);
+  const dailyDetail = useMemo(() => (daily ? getArtworkDetail(daily.id, daily.category) : undefined), [daily]);
   const hasSaved = Object.keys(saved).length > 0;
+
+  useEffect(() => {
+    ambientRain.setScene('gentle-rain', 'gallery');
+  }, []);
 
   const filtered = useMemo(() => {
     if (!artworks) return [];
@@ -119,8 +130,16 @@ export function GalleryView() {
                   Color slowly.
                 </h1>
                 <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-                  A quiet space to set your thoughts down for a while. No accounts, no timers — your progress saves itself.
+                  {dailyDetail
+                    ? dailyDetail.description
+                    : 'A quiet space to set your thoughts down for a while. No accounts, no timers — your progress saves itself.'}
                 </p>
+                {dailyDetail && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-faint">
+                    <Music size={12} className="text-accent" />
+                    <span>{dailyDetail.soundscapeName}</span>
+                  </p>
+                )}
                 {daily && (
                   <button
                     type="button"
