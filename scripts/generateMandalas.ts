@@ -32,7 +32,10 @@ type MotifKind =
   | 'arches'
   | 'chevrons'
   | 'crescents'
-  | 'teardrops';
+  | 'teardrops'
+  | 'sunbursts'
+  | 'trellis'
+  | 'crowns';
 
 interface ArtworkSpec {
   id: string;
@@ -80,6 +83,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'crescent-tide', title: 'Crescent Tide', tier: 'gentle', category: 'celestial', signatureMotifs: ['crescents', 'beads'] },
   { id: 'pebble-ripples', title: 'Pebble Ripples', tier: 'gentle', category: 'minimalist', signatureMotifs: ['chevrons', 'band'] },
   { id: 'frangipani-bloom', title: 'Frangipani Bloom', tier: 'gentle', category: 'botanical', signatureMotifs: ['teardrops', 'petals'] },
+  { id: 'horizon-calm', title: 'Horizon Calm', tier: 'gentle', category: 'minimalist', signatureMotifs: ['crowns', 'band'] },
+  { id: 'sunlit-petal', title: 'Sunlit Petal', tier: 'gentle', category: 'celestial', signatureMotifs: ['sunbursts', 'beads'] },
+  { id: 'cinnamon-blossom', title: 'Cinnamon Blossom', tier: 'gentle', category: 'heritage-lanka', signatureMotifs: ['crowns', 'teardrops'] },
+  { id: 'moss-garden', title: 'Moss Garden', tier: 'gentle', category: 'botanical', signatureMotifs: ['trellis', 'scallops'] },
   // Balanced
   { id: 'morning-bloom', title: 'Morning Bloom', tier: 'balanced', category: 'botanical' },
   { id: 'sandakada-pahana', title: 'Sandakada Pahana', tier: 'balanced', category: 'heritage-lanka' },
@@ -93,6 +100,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'ember-chevron', title: 'Ember Chevron', tier: 'balanced', category: 'sacred-geometry', signatureMotifs: ['chevrons', 'diamonds'] },
   { id: 'eclipse-halo', title: 'Eclipse Halo', tier: 'balanced', category: 'celestial', signatureMotifs: ['crescents', 'spikes'] },
   { id: 'monsoon-drops', title: 'Monsoon Drops', tier: 'balanced', category: 'botanical', signatureMotifs: ['teardrops', 'scallops'] },
+  { id: 'stone-zen', title: 'Stone Zen', tier: 'balanced', category: 'minimalist', signatureMotifs: ['trellis', 'band'] },
+  { id: 'mihintale-steps', title: 'Mihintale Steps', tier: 'balanced', category: 'heritage-lanka', signatureMotifs: ['crowns', 'arches'] },
+  { id: 'prism-weave', title: 'Prism Weave', tier: 'balanced', category: 'sacred-geometry', signatureMotifs: ['trellis', 'diamonds'] },
+  { id: 'helios-wheel', title: 'Helios Wheel', tier: 'balanced', category: 'celestial', signatureMotifs: ['sunbursts', 'crescents'] },
   // Intricate
   { id: 'stained-glass-lotus', title: 'Stained Glass Lotus', tier: 'intricate', category: 'botanical' },
   { id: 'sigiriya-lotus', title: 'Sigiriya Lotus', tier: 'intricate', category: 'heritage-lanka' },
@@ -106,6 +117,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'sacred-torus', title: 'Sacred Torus', tier: 'intricate', category: 'sacred-geometry', signatureMotifs: ['chevrons', 'lenses', 'diamonds'] },
   { id: 'lunar-chronicle', title: 'Lunar Chronicle', tier: 'intricate', category: 'celestial', signatureMotifs: ['crescents', 'arches', 'beads'] },
   { id: 'dewdrop-canopy', title: 'Dewdrop Canopy', tier: 'intricate', category: 'botanical', signatureMotifs: ['teardrops', 'scallops', 'petals'] },
+  { id: 'galle-lace', title: 'Galle Lace', tier: 'intricate', category: 'heritage-lanka', signatureMotifs: ['trellis', 'crowns', 'beads'] },
+  { id: 'harmonic-lattice', title: 'Harmonic Lattice', tier: 'intricate', category: 'sacred-geometry', signatureMotifs: ['trellis', 'chevrons', 'lenses'] },
+  { id: 'equinox-corona', title: 'Equinox Corona', tier: 'intricate', category: 'celestial', signatureMotifs: ['sunbursts', 'crescents', 'arches'] },
+  { id: 'quiet-pavilion', title: 'Quiet Pavilion', tier: 'intricate', category: 'minimalist', signatureMotifs: ['arches', 'trellis', 'band'] },
   // Deep Focus
   { id: 'anuradhapura-moonstone', title: 'Anuradhapura Moonstone', tier: 'deep-focus', category: 'heritage-lanka' },
   { id: 'thousand-petals', title: 'Thousand Petals', tier: 'deep-focus', category: 'botanical' },
@@ -119,6 +134,10 @@ export const ARTWORKS: ArtworkSpec[] = [
   { id: 'constellation-vault', title: 'Constellation Vault', tier: 'deep-focus', category: 'celestial', signatureMotifs: ['crescents', 'spikes', 'beads', 'arches'] },
   { id: 'labyrinth-bloom', title: 'Labyrinth Bloom', tier: 'deep-focus', category: 'sacred-geometry', signatureMotifs: ['chevrons', 'diamonds', 'lenses', 'arches'] },
   { id: 'rainforest-crown', title: 'Rainforest Crown', tier: 'deep-focus', category: 'botanical', signatureMotifs: ['teardrops', 'scallops', 'petals', 'arches'] },
+  { id: 'kelaniya-lotus', title: 'Kelaniya Lotus', tier: 'deep-focus', category: 'heritage-lanka', signatureMotifs: ['crowns', 'arches', 'teardrops', 'beads'] },
+  { id: 'supernova-rose', title: 'Supernova Rose', tier: 'deep-focus', category: 'celestial', signatureMotifs: ['sunbursts', 'crescents', 'spikes', 'beads'] },
+  { id: 'crystal-cathedral', title: 'Crystal Cathedral', tier: 'deep-focus', category: 'sacred-geometry', signatureMotifs: ['trellis', 'chevrons', 'diamonds', 'arches'] },
+  { id: 'bamboo-sanctuary', title: 'Bamboo Sanctuary', tier: 'deep-focus', category: 'botanical', signatureMotifs: ['trellis', 'teardrops', 'crowns', 'scallops'] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -510,6 +529,81 @@ function buildTeardrops(ctx: RingCtx): void {
   }
 }
 
+/** Flared solar sunburst ray. */
+function sunRay(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  return (
+    `M ${P(r0, a - w * 0.7)} ` +
+    `Q ${P(r0 + dr * 0.45, a - w * 0.22)} ${P(r1, a)} ` +
+    `Q ${P(r0 + dr * 0.45, a + w * 0.22)} ${P(r0, a + w * 0.7)} ` +
+    `A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a - w * 0.7)} Z`
+  );
+}
+
+function buildSunbursts(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, true);
+  const w = (step / 2) * 0.92;
+  for (let k = 0; k < folds; k++) addPath(ctx, sunRay(r0, r1, ang(ctx, k), w), 'sunRay');
+  for (let k = 0; k < folds; k++) addPath(ctx, sunRay(r0, r0 + dr * 0.68, ang(ctx, k, 0.5), w * 0.62), 'minorRay');
+  if (rng() < ctx.detail * 0.85) {
+    const rm = r0 + dr * 0.82;
+    const rr = Math.min(dr * 0.075, rm * Math.sin(step / 2) * 0.22);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k, 0.5), rr, 'sunBead');
+  }
+}
+
+/** Woven geometric trellis of interlocking kite facets. */
+function buildTrellis(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  const rMid = r0 + dr * 0.5;
+  backgroundSectors(ctx, r1, true);
+  // Lower and upper offset diamond weave
+  const w = (step / 2) * 0.5;
+  for (let k = 0; k < folds; k++) {
+    addPath(ctx, diamond(r0, rMid, ang(ctx, k), w), 'trellisLow');
+    addPath(ctx, diamond(rMid, r1, ang(ctx, k, 0.5), w), 'trellisHigh');
+  }
+  if (rng() < ctx.detail * 0.8) {
+    const rr = Math.min(dr * 0.085, rMid * Math.sin(step / 2) * 0.24);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rMid, ang(ctx, k), rr, 'trellisNode');
+  }
+}
+
+/** Three-lobed lotus crown / temple trefoil finial. */
+function trefoilCrown(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  return (
+    `M ${P(r0, a - w)} ` +
+    `Q ${P(r0 + dr * 0.58, a - w * 1.05)} ${P(r0 + dr * 0.64, a - w * 0.42)} ` +
+    `Q ${P(r1, a - w * 0.22)} ${P(r1, a)} ` +
+    `Q ${P(r1, a + w * 0.22)} ${P(r0 + dr * 0.64, a + w * 0.42)} ` +
+    `Q ${P(r0 + dr * 0.58, a + w * 1.05)} ${P(r0, a + w)} ` +
+    `A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a - w)} Z`
+  );
+}
+
+function buildCrowns(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * 0.9;
+  for (let k = 0; k < folds; k++) addPath(ctx, trefoilCrown(r0, r1, ang(ctx, k), w), 'crown');
+  if (rng() < Math.max(0.4, ctx.detail)) {
+    for (let k = 0; k < folds; k++) addPath(ctx, trefoilCrown(r0, r0 + dr * 0.56, ang(ctx, k), w * 0.54), 'innerCrown');
+  }
+  if (rng() < ctx.detail * 0.8) {
+    const rm = r0 + dr * 0.74;
+    const rr = Math.min(dr * 0.08, rm * Math.sin(step / 2) * 0.24);
+    if (rr > 2.5) for (let k = 0; k < folds; k++) addCircle(ctx, rm, ang(ctx, k), rr, 'crownGem');
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Center medallions
 // ---------------------------------------------------------------------------
@@ -578,6 +672,9 @@ const RING_WEIGHT: Record<MotifKind, number> = {
   chevrons: 0.95,
   crescents: 1.1,
   teardrops: 1.2,
+  sunbursts: 1.15,
+  trellis: 1.1,
+  crowns: 1.2,
 };
 
 function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: number } {
@@ -663,6 +760,15 @@ function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: numbe
         break;
       case 'teardrops':
         buildTeardrops(ctx);
+        break;
+      case 'sunbursts':
+        buildSunbursts(ctx);
+        break;
+      case 'trellis':
+        buildTrellis(ctx);
+        break;
+      case 'crowns':
+        buildCrowns(ctx);
         break;
     }
     r += dr;

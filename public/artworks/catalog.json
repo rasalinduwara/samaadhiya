@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-06",
   "artworks": [
     {
       "id": "lotus-dawn",
@@ -123,6 +123,46 @@
       "file": "artworks/frangipani-bloom.svg"
     },
     {
+      "id": "horizon-calm",
+      "title": "Horizon Calm",
+      "tier": "gentle",
+      "category": "minimalist",
+      "regionCount": 35,
+      "symGroupCount": 7,
+      "folds": 8,
+      "file": "artworks/horizon-calm.svg"
+    },
+    {
+      "id": "sunlit-petal",
+      "title": "Sunlit Petal",
+      "tier": "gentle",
+      "category": "celestial",
+      "regionCount": 39,
+      "symGroupCount": 8,
+      "folds": 6,
+      "file": "artworks/sunlit-petal.svg"
+    },
+    {
+      "id": "cinnamon-blossom",
+      "title": "Cinnamon Blossom",
+      "tier": "gentle",
+      "category": "heritage-lanka",
+      "regionCount": 49,
+      "symGroupCount": 7,
+      "folds": 8,
+      "file": "artworks/cinnamon-blossom.svg"
+    },
+    {
+      "id": "moss-garden",
+      "title": "Moss Garden",
+      "tier": "gentle",
+      "category": "botanical",
+      "regionCount": 49,
+      "symGroupCount": 9,
+      "folds": 6,
+      "file": "artworks/moss-garden.svg"
+    },
+    {
       "id": "morning-bloom",
       "title": "Morning Bloom",
       "tier": "balanced",
@@ -241,6 +281,46 @@
       "symGroupCount": 11,
       "folds": 10,
       "file": "artworks/monsoon-drops.svg"
+    },
+    {
+      "id": "stone-zen",
+      "title": "Stone Zen",
+      "tier": "balanced",
+      "category": "minimalist",
+      "regionCount": 86,
+      "symGroupCount": 11,
+      "folds": 12,
+      "file": "artworks/stone-zen.svg"
+    },
+    {
+      "id": "mihintale-steps",
+      "title": "Mihintale Steps",
+      "tier": "balanced",
+      "category": "heritage-lanka",
+      "regionCount": 103,
+      "symGroupCount": 13,
+      "folds": 10,
+      "file": "artworks/mihintale-steps.svg"
+    },
+    {
+      "id": "prism-weave",
+      "title": "Prism Weave",
+      "tier": "balanced",
+      "category": "sacred-geometry",
+      "regionCount": 122,
+      "symGroupCount": 14,
+      "folds": 12,
+      "file": "artworks/prism-weave.svg"
+    },
+    {
+      "id": "helios-wheel",
+      "title": "Helios Wheel",
+      "tier": "balanced",
+      "category": "celestial",
+      "regionCount": 133,
+      "symGroupCount": 14,
+      "folds": 12,
+      "file": "artworks/helios-wheel.svg"
     },
     {
       "id": "stained-glass-lotus",
@@ -363,6 +443,46 @@
       "file": "artworks/dewdrop-canopy.svg"
     },
     {
+      "id": "galle-lace",
+      "title": "Galle Lace",
+      "tier": "intricate",
+      "category": "heritage-lanka",
+      "regionCount": 290,
+      "symGroupCount": 26,
+      "folds": 16,
+      "file": "artworks/galle-lace.svg"
+    },
+    {
+      "id": "harmonic-lattice",
+      "title": "Harmonic Lattice",
+      "tier": "intricate",
+      "category": "sacred-geometry",
+      "regionCount": 241,
+      "symGroupCount": 19,
+      "folds": 16,
+      "file": "artworks/harmonic-lattice.svg"
+    },
+    {
+      "id": "equinox-corona",
+      "title": "Equinox Corona",
+      "tier": "intricate",
+      "category": "celestial",
+      "regionCount": 300,
+      "symGroupCount": 27,
+      "folds": 16,
+      "file": "artworks/equinox-corona.svg"
+    },
+    {
+      "id": "quiet-pavilion",
+      "title": "Quiet Pavilion",
+      "tier": "intricate",
+      "category": "minimalist",
+      "regionCount": 225,
+      "symGroupCount": 22,
+      "folds": 12,
+      "file": "artworks/quiet-pavilion.svg"
+    },
+    {
       "id": "anuradhapura-moonstone",
       "title": "Anuradhapura Moonstone",
       "tier": "deep-focus",
@@ -481,6 +601,46 @@
       "symGroupCount": 24,
       "folds": 24,
       "file": "artworks/rainforest-crown.svg"
+    },
+    {
+      "id": "kelaniya-lotus",
+      "title": "Kelaniya Lotus",
+      "tier": "deep-focus",
+      "category": "heritage-lanka",
+      "regionCount": 747,
+      "symGroupCount": 37,
+      "folds": 24,
+      "file": "artworks/kelaniya-lotus.svg"
+    },
+    {
+      "id": "supernova-rose",
+      "title": "Supernova Rose",
+      "tier": "deep-focus",
+      "category": "celestial",
+      "regionCount": 564,
+      "symGroupCount": 38,
+      "folds": 20,
+      "file": "artworks/supernova-rose.svg"
+    },
+    {
+      "id": "crystal-cathedral",
+      "title": "Crystal Cathedral",
+      "tier": "deep-focus",
+      "category": "sacred-geometry",
+      "regionCount": 698,
+      "symGroupCount": 37,
+      "folds": 24,
+      "file": "artworks/crystal-cathedral.svg"
+    },
+    {
+      "id": "bamboo-sanctuary",
+      "title": "Bamboo Sanctuary",
+      "tier": "deep-focus",
+      "category": "botanical",
+      "regionCount": 467,
+      "symGroupCount": 38,
+      "folds": 16,
+      "file": "artworks/bamboo-sanctuary.svg"
     }
   ]
 }

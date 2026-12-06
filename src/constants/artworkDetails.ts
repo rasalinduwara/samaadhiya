@@ -30,6 +30,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'crescent-tide': 'Gentle lunar crescents orbiting a still center like calm evening tides.',
   'pebble-ripples': 'Rhythmic chevrons and quiet bands expanding outward like ripples from a stone.',
   'frangipani-bloom': 'Soft temple-flower teardrops arranged in wide, unhurried botanical symmetry.',
+  'horizon-calm': 'Clean horizon bands crowned with soft waves for an unhurried, five-minute exhale.',
+  'sunlit-petal': 'Warm morning rays opening outward from a gentle solar core.',
+  'cinnamon-blossom': 'Delicate spice-island blooms shaped with broad, welcoming petals.',
+  'moss-garden': 'Soft garden stonework and rounded moss arcs for quiet grounding.',
 
   // Balanced
   'morning-bloom': 'Layered garden petals opening in balanced rhythm, ideal for a ten-minute reset.',
@@ -44,6 +48,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'ember-chevron': 'Interlocking chevrons and diamonds pulsing gently outward in warm geometric harmony.',
   'eclipse-halo': 'Lunar crescent crowns and soft solar rays balanced around a quiet center.',
   'monsoon-drops': 'Delicate teardrop leaves catching the first cool drops of a tropical rain.',
+  'stone-zen': 'Raked sand geometry and quiet terraced bands inspired by stillness gardens.',
+  'mihintale-steps': 'Tiered temple crowns and graceful arches echoing the tranquil ascent of Mihintale.',
+  'prism-weave': 'Interlaced geometric facets that catch color like hand-cut stained glass.',
+  'helios-wheel': 'Radiant solar flares balanced by cool lunar crescents along a golden wheel.',
 
   // Intricate
   'stained-glass-lotus': 'Luminous cathedral-like botanical chambers waiting for rich, jewel-toned fills.',
@@ -58,6 +66,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'sacred-torus': 'Layered geometric chevrons, lenses, and diamonds echoing a living torus field.',
   'lunar-chronicle': 'Phases of the moon ringed by fine stardust beads and celestial ogee arches.',
   'dewdrop-canopy': 'Cascading teardrop petals and scalloped fronds arranged in lush botanical symmetry.',
+  'galle-lace': 'Inspired by intricate Beeralu bobbin lace of coastal Galle, woven in fine radial filigree.',
+  'harmonic-lattice': 'A luminous geometric web of woven diamonds and resonant arcs.',
+  'equinox-corona': 'A radiant solar corona ringed by eclipse arcs and finely beaded starlight.',
+  'quiet-pavilion': 'Crisp architectural symmetry and airy negative space for calm, steady focus.',
 
   // Deep Focus
   'anuradhapura-moonstone': 'An heirloom-scale moonstone mandala with intricate concentric carvings meant for zooming in.',
@@ -72,6 +84,10 @@ const DESCRIPTIONS: Record<string, string> = {
   'constellation-vault': 'Hundreds of crescent chambers, star spikes, and cosmic beads crafted for deep immersion.',
   'labyrinth-bloom': 'Dense chevron corridors and faceted diamonds inviting slow, meditative zooming.',
   'rainforest-crown': 'An intricate canopy of teardrops, scalloped ferns, and arched blossoms for long quiet sessions.',
+  'kelaniya-lotus': 'A ceremonial tapestry of temple crowns, lotus tiers, and sacred pearl garlands.',
+  'supernova-rose': 'Hundreds of radiant solar rays and lunar orbs unfolding into deep cosmic stillness.',
+  'crystal-cathedral': 'A dense stained-glass vault of woven lattices and pointed chambers made for zooming in.',
+  'bamboo-sanctuary': 'Woven garden trellises layered with drooping leaves and blossoms for prolonged relaxation.',
 };
 
 export function getArtworkDetail(id: string, category: Category): ArtworkDetail {
