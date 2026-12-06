@@ -37,6 +37,11 @@ export const PALETTES: readonly Palette[] = [
 
 export const DEFAULT_PALETTE_ID = PALETTES[0]!.id;
 
-export function getPalette(id: string, customPalettes: readonly Palette[] = []): Palette {
+export function getPalette(
+  id: string,
+  customPalettes: readonly Palette[] = [],
+  regionPalette?: Palette | null,
+): Palette {
+  if (regionPalette && regionPalette.id === id) return regionPalette;
   return customPalettes.find((p) => p.id === id) ?? PALETTES.find((p) => p.id === id) ?? PALETTES[0]!;
 }

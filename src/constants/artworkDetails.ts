@@ -17,6 +17,19 @@ export const CATEGORY_SOUNDSCAPE: Record<Category, { id: SoundscapeId; name: str
 };
 
 const DESCRIPTIONS: Record<string, string> = {
+  // World Collections
+  'still-pond-nelum': 'Broad Sri Lankan water-lotus petals resting peacefully across an eight-fold still pond.',
+  'sakura-crest': 'Ten notched cherry-blossom petals arranged in a gentle, meditative Japanese mon crest.',
+  'asanoha-star-lattice': 'Traditional Japanese hemp-leaf geometry woven into twelve-fold interlocking star facets.',
+  'courtyard-tile': 'Calm eight-fold Moroccan courtyard star tilework with generous shapes for an unhurried pause.',
+  'marrakech-zellige-star': 'An intricate sixteen-fold zellige mosaic of interlocking stars, kites, and carved arches.',
+  'morning-rangoli': 'Welcoming dawn doorstep rangoli petals and droplets designed for a peaceful morning reset.',
+  'sacred-kolam-weave': 'Rhythmic twelve-fold South Indian kolam loops and woven geometric chambers.',
+  'talavera-bloom': 'Soft eight-fold Puebla ceramic petals echoing hand-painted Mexican Talavera pottery.',
+  'puebla-ceramic-rosette': 'Ornate twelve-fold Talavera rosette with crowned blossoms, arches, and fine beaded rims.',
+  'cycladic-sun': 'Sun-washed eight-fold Aegean rays framed by a classic Cycladic meander border.',
+  'aegean-meander-ring': 'Sixteen-fold Greek-key meander corridors and radiating solar facets inspired by the Aegean.',
+
   // Gentle
   'lotus-dawn': 'Soft opening petals inspired by first light resting over a still pond.',
   'quiet-circle': 'Open concentric bands designed to slow your breath in just a few gentle strokes.',

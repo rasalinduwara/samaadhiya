@@ -27,6 +27,7 @@ export function DockGroup({ children, className = '' }: { children: React.ReactN
 /** Palette swatches, palette switcher (curated + user-created), and custom color picker. */
 export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
   const paletteId = useStudioStore((s) => s.paletteId);
+  const regionPalette = useStudioStore((s) => s.regionPalette);
   const customPalettes = useStudioStore((s) => s.customPalettes);
   const color = useStudioStore((s) => s.color);
   const customColor = useStudioStore((s) => s.customColor);
@@ -35,7 +36,7 @@ export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
   const saveCustomPalette = useStudioStore((s) => s.saveCustomPalette);
   const deleteCustomPalette = useStudioStore((s) => s.deleteCustomPalette);
 
-  const palette = getPalette(paletteId, customPalettes);
+  const palette = getPalette(paletteId, customPalettes, regionPalette);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<{ mode: 'new' } | { mode: 'edit'; palette: Palette } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -137,6 +138,29 @@ export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
               <Plus size={15} />
               Create custom palette
             </button>
+
+            {regionPalette && (
+              <>
+                <p className="px-3 pb-1 pt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-faint">Collection palette</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPalette(regionPalette.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-2 ${
+                    regionPalette.id === paletteId ? 'bg-surface-2' : ''
+                  }`}
+                >
+                  <span className="text-sm text-ink">{regionPalette.name}</span>
+                  <span className="flex gap-1">
+                    {regionPalette.colors.map((c, idx) => (
+                      <span key={`${c}-${idx}`} className="h-4 w-4 rounded-full" style={{ background: c }} />
+                    ))}
+                  </span>
+                </button>
+              </>
+            )}
 
             {customPalettes.length > 0 && (
               <>

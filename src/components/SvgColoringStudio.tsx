@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import { CircleDot, Eraser, Flower2, Maximize, PaintBucket, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
-import type { ArtworkMeta, FillState } from '../types';
+import type { ArtworkMeta, FillState, WorldCollection } from '../types';
 import { TIER_INFO } from '../types';
 import {
   PRINT_COLORS,
@@ -29,7 +29,15 @@ const HISTORY_LIMIT = 50;
 const TAP_THRESHOLD = 6; // px of movement before a press counts as a pan
 const EXPORT_SIZE = 2400;
 
-export function SvgColoringStudio({ artwork, artworks }: { artwork: ArtworkMeta; artworks: ArtworkMeta[] }) {
+export function SvgColoringStudio({
+  artwork,
+  artworks,
+  collection,
+}: {
+  artwork: ArtworkMeta;
+  artworks: ArtworkMeta[];
+  collection?: WorldCollection;
+}) {
   const detail = getArtworkDetail(artwork.id, artwork.category);
   const currentIdx = artworks.findIndex((a) => a.id === artwork.id);
   const prevArtwork = currentIdx >= 0 && artworks.length > 1 ? artworks[(currentIdx - 1 + artworks.length) % artworks.length] : undefined;
@@ -39,6 +47,23 @@ export function SvgColoringStudio({ artwork, artworks }: { artwork: ArtworkMeta;
   useEffect(() => {
     ambientRain.setScene(detail.soundscape, artwork.id);
   }, [detail.soundscape, artwork.id]);
+
+  // Pre-load the country collection's curated default palette automatically
+  useEffect(() => {
+    const setRegionPalette = useStudioStore.getState().setRegionPalette;
+    if (collection && collection.defaultPalette.length > 0) {
+      setRegionPalette({
+        id: `collection-${collection.id}`,
+        name: collection.title,
+        colors: collection.defaultPalette,
+      });
+    } else {
+      setRegionPalette(null);
+    }
+    return () => {
+      useStudioStore.getState().setRegionPalette(null);
+    };
+  }, [collection]);
 
   const hostRef = useRef<HTMLDivElement>(null);
   const parsedRef = useRef<ParsedArtwork | null>(null);

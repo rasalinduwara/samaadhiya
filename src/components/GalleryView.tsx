@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Brush, Clock, Heart, Layers, Music, Sparkles } from 'lucide-react';
-import type { ArtworkMeta, Category, Tier } from '../types';
-import { CATEGORY_INFO, CATEGORY_ORDER, TIER_INFO, TIER_ORDER } from '../types';
+import { ArrowRight, Brush, Clock, Globe, Heart, Music, Sparkles } from 'lucide-react';
+import type { ArtworkMeta, Tier, WorldCollection } from '../types';
+import { TIER_INFO, TIER_ORDER } from '../types';
 import { getArtworkDetail } from '../constants/artworkDetails';
 import { ambientRain } from '../engine/audioEngine';
 import { pickDailyMandala, useCatalog } from '../hooks/useCatalog';
@@ -13,7 +13,7 @@ import { ArtworkThumb } from './ArtworkThumb';
 import { LogoMark } from './Logo';
 
 type TierFilter = 'all' | Tier;
-type CollectionFilter = 'all' | 'mine' | Category;
+type WorldFilter = 'all' | 'mine' | string;
 
 function progressOf(art: ArtworkMeta, saved?: SavedArt): number {
   if (!saved) return 0;
@@ -44,7 +44,17 @@ function ProgressBadge({ value }: { value: number }) {
   );
 }
 
-function ArtworkCard({ art, saved, index }: { art: ArtworkMeta; saved?: SavedArt; index: number }) {
+function ArtworkCard({
+  art,
+  collection,
+  saved,
+  index,
+}: {
+  art: ArtworkMeta;
+  collection?: WorldCollection;
+  saved?: SavedArt;
+  index: number;
+}) {
   const progress = progressOf(art, saved);
   const detail = getArtworkDetail(art.id, art.category);
   return (
@@ -56,6 +66,12 @@ function ArtworkCard({ art, saved, index }: { art: ArtworkMeta; saved?: SavedArt
     >
       <div className="relative aspect-square p-5">
         <ArtworkThumb artwork={art} fills={saved?.fills} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+        {collection && (
+          <span className="glass absolute left-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] text-ink">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: collection.accentColor }} />
+            {collection.country}
+          </span>
+        )}
         <ProgressBadge value={progress} />
       </div>
       <div className="flex flex-1 flex-col justify-between gap-2 px-5 pb-5">
@@ -65,7 +81,7 @@ function ArtworkCard({ art, saved, index }: { art: ArtworkMeta; saved?: SavedArt
         </div>
         <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-faint">
           <span>
-            {TIER_INFO[art.tier].label} · {art.regionCount}
+            {art.complexityTier} · {art.regionCount}
           </span>
           <span className="flex shrink-0 items-center gap-1">
             <Clock size={11} />
@@ -78,14 +94,18 @@ function ArtworkCard({ art, saved, index }: { art: ArtworkMeta; saved?: SavedArt
 }
 
 export function GalleryView() {
-  const { artworks, error } = useCatalog();
+  const { artworks, collections, error } = useCatalog();
   const [tier, setTier] = useState<TierFilter>('all');
-  const [collection, setCollection] = useState<CollectionFilter>('all');
+  const [worldFilter, setWorldFilter] = useState<WorldFilter>('all');
   const syncVersion = useStudioStore((s) => s.syncVersion);
   const saved = useMemo(() => {
     void syncVersion;
     return loadAllSaved();
   }, [syncVersion]);
+
+  const collectionMap = useMemo(() => new Map(collections.map((c) => [c.id, c])), [collections]);
+  const activeCollection = worldFilter !== 'all' && worldFilter !== 'mine' ? collectionMap.get(worldFilter) : undefined;
+
   const daily = useMemo(() => (artworks ? pickDailyMandala(artworks) : undefined), [artworks]);
   const dailyDetail = useMemo(() => (daily ? getArtworkDetail(daily.id, daily.category) : undefined), [daily]);
   const hasSaved = Object.keys(saved).length > 0;
@@ -96,12 +116,16 @@ export function GalleryView() {
 
   const filtered = useMemo(() => {
     if (!artworks) return [];
-    let list = artworks.filter((a) => (tier === 'all' || a.tier === tier) && (collection === 'all' || collection === 'mine' || a.category === collection));
-    if (collection === 'mine') {
+    let list = artworks.filter((a) => {
+      const matchesTier = tier === 'all' || a.tier === tier;
+      const matchesWorld = worldFilter === 'all' || worldFilter === 'mine' || a.collectionId === worldFilter;
+      return matchesTier && matchesWorld;
+    });
+    if (worldFilter === 'mine') {
       list = list.filter((a) => saved[a.id]).sort((a, b) => (saved[b.id]?.updatedAt ?? 0) - (saved[a.id]?.updatedAt ?? 0));
     }
     return list;
-  }, [artworks, tier, collection, saved]);
+  }, [artworks, tier, worldFilter, saved]);
 
   const resume = useMemo(() => {
     if (!artworks) return undefined;
@@ -116,7 +140,7 @@ export function GalleryView() {
       <TopUtilityBar />
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        {/* Hero */}
+        {/* Hero — Today's Mandala + Freehand Blank Canvas (always accessible regardless of filters) */}
         <section className="grid gap-4 pt-6 sm:pt-10 lg:grid-cols-[1.35fr_1fr] lg:gap-5">
           <div className="relative overflow-hidden rounded-[2rem] bg-surface p-6 sm:p-8">
             <div className="relative z-10 flex h-full flex-col gap-6 sm:flex-row sm:items-center">
@@ -214,16 +238,71 @@ export function GalleryView() {
           </div>
         </section>
 
-        {/* Filters */}
+        {/* World Collections & Complexity Tier Filters */}
         <section className="mt-12" aria-label="Mandala library">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-serif text-3xl text-ink">Choose by how you feel</h2>
+            <h2 className="font-serif text-3xl text-ink">World Collections</h2>
             {artworks && <p className="text-sm text-muted">{filtered.length} mandalas</p>}
           </div>
 
-          <div className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="group" aria-label="Complexity">
+          {/* World Collections horizontal pill tabs */}
+          <div
+            className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+            role="tablist"
+            aria-label="World Collections"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={worldFilter === 'all'}
+              onClick={() => setWorldFilter('all')}
+              className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm transition-colors duration-200 ${
+                worldFilter === 'all' ? 'bg-ink text-bg' : 'bg-surface text-muted hover:bg-surface-2 hover:text-ink'
+              }`}
+            >
+              <Globe size={14} /> All
+            </button>
+            {collections.map((col) => {
+              const active = worldFilter === col.id;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setWorldFilter(col.id)}
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors duration-200 ${
+                    active ? 'bg-ink text-bg' : 'bg-surface text-muted hover:bg-surface-2 hover:text-ink'
+                  }`}
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: col.accentColor }}
+                    aria-hidden="true"
+                  />
+                  {col.country}
+                </button>
+              );
+            })}
+            {hasSaved && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={worldFilter === 'mine'}
+                onClick={() => setWorldFilter('mine')}
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm transition-colors duration-200 ${
+                  worldFilter === 'mine' ? 'bg-ink text-bg' : 'bg-surface text-muted hover:bg-surface-2 hover:text-ink'
+                }`}
+              >
+                <Heart size={13} /> My Works
+              </button>
+            )}
+          </div>
+
+          {/* Complexity Tier pills */}
+          <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="group" aria-label="Complexity">
             <Pill active={tier === 'all'} onClick={() => setTier('all')}>
-              All
+              All Tiers
             </Pill>
             {TIER_ORDER.map((t) => (
               <Pill key={t} active={tier === t} onClick={() => setTier(t)}>
@@ -233,41 +312,39 @@ export function GalleryView() {
             ))}
           </div>
 
-          <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="group" aria-label="Collections">
-            <button
-              type="button"
-              onClick={() => setCollection('all')}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
-                collection === 'all' ? 'border-accent text-accent' : 'border-line text-muted hover:text-ink'
-              }`}
-            >
-              <Layers size={13} /> All collections
-            </button>
-            {hasSaved && (
-              <button
-                type="button"
-                onClick={() => setCollection('mine')}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
-                  collection === 'mine' ? 'border-accent text-accent' : 'border-line text-muted hover:text-ink'
-                }`}
-              >
-                <Heart size={13} /> My Works
-              </button>
-            )}
-            {CATEGORY_ORDER.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setCollection(c)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
-                  collection === c ? 'border-accent text-accent' : 'border-line text-muted hover:text-ink'
-                }`}
-              >
-                {CATEGORY_INFO[c]}
-                {c === 'heritage-lanka' && <span className="ml-1 text-accent">✦</span>}
-              </button>
-            ))}
-          </div>
+          {/* Subtle calm collection header when a country collection is selected */}
+          {activeCollection && (
+            <div className="fade-up mt-6 flex flex-col justify-between gap-4 rounded-3xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:px-7">
+              <div className="max-w-xl">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: activeCollection.accentColor }}
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-serif text-2xl leading-tight text-ink">{activeCollection.title}</h3>
+                  <span className="text-xs uppercase tracking-[0.2em] text-faint">{activeCollection.country}</span>
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{activeCollection.culturalNote}</p>
+              </div>
+              <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
+                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-faint">Curated Palette</span>
+                <div className="flex items-center gap-1.5" aria-label={`${activeCollection.title} color palette preview`}>
+                  {activeCollection.defaultPalette.map((hex) => (
+                    <span
+                      key={hex}
+                      title={hex}
+                      className="h-6 w-6 rounded-full"
+                      style={{
+                        backgroundColor: hex,
+                        boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.14)',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           {error && <p className="mt-10 text-center text-muted">The mandalas could not be loaded. Please refresh the page.</p>}
 
@@ -276,7 +353,13 @@ export function GalleryView() {
               !error &&
               Array.from({ length: 8 }, (_, i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-3xl bg-surface" />)}
             {filtered.map((art, i) => (
-              <ArtworkCard key={art.id} art={art} saved={saved[art.id]} index={i} />
+              <ArtworkCard
+                key={art.id}
+                art={art}
+                collection={collectionMap.get(art.collectionId)}
+                saved={saved[art.id]}
+                index={i}
+              />
             ))}
           </div>
 

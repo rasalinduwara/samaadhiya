@@ -35,13 +35,19 @@ type MotifKind =
   | 'teardrops'
   | 'sunbursts'
   | 'trellis'
-  | 'crowns';
+  | 'crowns'
+  | 'sakura'
+  | 'zellige'
+  | 'meander';
 
 interface ArtworkSpec {
   id: string;
   title: string;
   tier: Tier;
   category: Category;
+  collectionId?: string;
+  fixedFolds?: number;
+  minRegions?: number;
   signatureMotifs?: MotifKind[];
 }
 
@@ -70,26 +76,146 @@ export const TIER_RANGES: Record<Tier, [number, number]> = {
 // Catalog of artworks (curated titles; geometry is procedurally generated)
 // ---------------------------------------------------------------------------
 export const ARTWORKS: ArtworkSpec[] = [
+  // ---- World Collections (6 starter countries · 1 Gentle + 1 Intricate/Deep Focus each) ----
+  {
+    id: 'still-pond-nelum',
+    title: 'Still Pond Nelum',
+    tier: 'gentle',
+    category: 'heritage-lanka',
+    collectionId: 'sri-lanka',
+    fixedFolds: 8,
+    minRegions: 25,
+    signatureMotifs: ['petals', 'scallops'],
+  },
+  {
+    id: 'sandakada-pahana',
+    title: 'Sandakada Pahana',
+    tier: 'deep-focus',
+    category: 'heritage-lanka',
+    collectionId: 'sri-lanka',
+    fixedFolds: 16,
+    signatureMotifs: ['petals', 'arches', 'beads', 'scallops', 'crowns'],
+  },
+  {
+    id: 'sakura-crest',
+    title: 'Sakura Crest',
+    tier: 'gentle',
+    category: 'botanical',
+    collectionId: 'japan',
+    fixedFolds: 10,
+    minRegions: 25,
+    signatureMotifs: ['sakura', 'beads'],
+  },
+  {
+    id: 'asanoha-star-lattice',
+    title: 'Asanoha Star Lattice',
+    tier: 'intricate',
+    category: 'sacred-geometry',
+    collectionId: 'japan',
+    fixedFolds: 12,
+    minRegions: 180,
+    signatureMotifs: ['trellis', 'diamonds', 'chevrons', 'lenses'],
+  },
+  {
+    id: 'courtyard-tile',
+    title: 'Courtyard Tile',
+    tier: 'gentle',
+    category: 'sacred-geometry',
+    collectionId: 'morocco',
+    fixedFolds: 8,
+    minRegions: 25,
+    signatureMotifs: ['zellige', 'arches'],
+  },
+  {
+    id: 'marrakech-zellige-star',
+    title: 'Marrakech Zellige Star',
+    tier: 'deep-focus',
+    category: 'sacred-geometry',
+    collectionId: 'morocco',
+    fixedFolds: 16,
+    signatureMotifs: ['zellige', 'trellis', 'arches', 'diamonds', 'beads'],
+  },
+  {
+    id: 'morning-rangoli',
+    title: 'Morning Rangoli',
+    tier: 'gentle',
+    category: 'botanical',
+    collectionId: 'india',
+    fixedFolds: 8,
+    minRegions: 25,
+    signatureMotifs: ['teardrops', 'petals'],
+  },
+  {
+    id: 'sacred-kolam-weave',
+    title: 'Sacred Kolam Weave',
+    tier: 'intricate',
+    category: 'sacred-geometry',
+    collectionId: 'india',
+    fixedFolds: 12,
+    minRegions: 180,
+    signatureMotifs: ['trellis', 'teardrops', 'crowns', 'beads'],
+  },
+  {
+    id: 'talavera-bloom',
+    title: 'Talavera Bloom',
+    tier: 'gentle',
+    category: 'botanical',
+    collectionId: 'mexico',
+    fixedFolds: 8,
+    minRegions: 25,
+    signatureMotifs: ['crowns', 'scallops'],
+  },
+  {
+    id: 'puebla-ceramic-rosette',
+    title: 'Puebla Ceramic Rosette',
+    tier: 'intricate',
+    category: 'botanical',
+    collectionId: 'mexico',
+    fixedFolds: 12,
+    minRegions: 180,
+    signatureMotifs: ['crowns', 'petals', 'arches', 'beads'],
+  },
+  {
+    id: 'cycladic-sun',
+    title: 'Cycladic Sun',
+    tier: 'gentle',
+    category: 'celestial',
+    collectionId: 'greece',
+    fixedFolds: 8,
+    minRegions: 25,
+    signatureMotifs: ['sunbursts', 'meander'],
+  },
+  {
+    id: 'aegean-meander-ring',
+    title: 'Aegean Meander Ring',
+    tier: 'intricate',
+    category: 'sacred-geometry',
+    collectionId: 'greece',
+    fixedFolds: 16,
+    minRegions: 180,
+    signatureMotifs: ['meander', 'sunbursts', 'chevrons', 'sectors'],
+  },
+
+  // ---- Classic Studio Library ----
   // Gentle
   { id: 'lotus-dawn', title: 'Lotus Dawn', tier: 'gentle', category: 'botanical' },
   { id: 'quiet-circle', title: 'Quiet Circle', tier: 'gentle', category: 'minimalist' },
   { id: 'first-star', title: 'First Star', tier: 'gentle', category: 'celestial' },
   { id: 'seed-of-calm', title: 'Seed of Calm', tier: 'gentle', category: 'sacred-geometry' },
-  { id: 'nelum-bloom', title: 'Nelum Bloom', tier: 'gentle', category: 'heritage-lanka' },
+  { id: 'nelum-bloom', title: 'Nelum Bloom', tier: 'gentle', category: 'heritage-lanka', collectionId: 'sri-lanka' },
   { id: 'single-breath', title: 'Single Breath', tier: 'gentle', category: 'minimalist' },
   { id: 'jasmine-whisper', title: 'Jasmine Whisper', tier: 'gentle', category: 'botanical' },
   { id: 'moonrise', title: 'Moonrise', tier: 'gentle', category: 'celestial' },
-  { id: 'bodhi-leaf', title: 'Bodhi Leaf', tier: 'gentle', category: 'heritage-lanka', signatureMotifs: ['teardrops', 'arches'] },
+  { id: 'bodhi-leaf', title: 'Bodhi Leaf', tier: 'gentle', category: 'heritage-lanka', collectionId: 'sri-lanka', signatureMotifs: ['teardrops', 'arches'] },
   { id: 'crescent-tide', title: 'Crescent Tide', tier: 'gentle', category: 'celestial', signatureMotifs: ['crescents', 'beads'] },
   { id: 'pebble-ripples', title: 'Pebble Ripples', tier: 'gentle', category: 'minimalist', signatureMotifs: ['chevrons', 'band'] },
   { id: 'frangipani-bloom', title: 'Frangipani Bloom', tier: 'gentle', category: 'botanical', signatureMotifs: ['teardrops', 'petals'] },
   { id: 'horizon-calm', title: 'Horizon Calm', tier: 'gentle', category: 'minimalist', signatureMotifs: ['crowns', 'band'] },
   { id: 'sunlit-petal', title: 'Sunlit Petal', tier: 'gentle', category: 'celestial', signatureMotifs: ['sunbursts', 'beads'] },
-  { id: 'cinnamon-blossom', title: 'Cinnamon Blossom', tier: 'gentle', category: 'heritage-lanka', signatureMotifs: ['crowns', 'teardrops'] },
+  { id: 'cinnamon-blossom', title: 'Cinnamon Blossom', tier: 'gentle', category: 'heritage-lanka', collectionId: 'sri-lanka', signatureMotifs: ['crowns', 'teardrops'] },
   { id: 'moss-garden', title: 'Moss Garden', tier: 'gentle', category: 'botanical', signatureMotifs: ['trellis', 'scallops'] },
   // Balanced
   { id: 'morning-bloom', title: 'Morning Bloom', tier: 'balanced', category: 'botanical' },
-  { id: 'sandakada-pahana', title: 'Sandakada Pahana', tier: 'balanced', category: 'heritage-lanka' },
   { id: 'golden-ratio', title: 'Golden Ratio', tier: 'balanced', category: 'sacred-geometry' },
   { id: 'solstice', title: 'Solstice', tier: 'balanced', category: 'celestial' },
   { id: 'still-water', title: 'Still Water', tier: 'balanced', category: 'minimalist' },
@@ -604,6 +730,79 @@ function buildCrowns(ctx: RingCtx): void {
   }
 }
 
+/** Japanese Sakura cherry-blossom petal with a gentle central notch. */
+function sakuraPetal(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  const rNotch = r1 - dr * 0.14;
+  return (
+    `M ${P(r0, a - w * 0.65)} ` +
+    `C ${P(r0 + dr * 0.42, a - w * 1.15)} ${P(r1, a - w * 0.88)} ${P(r1, a - w * 0.22)} ` +
+    `L ${P(rNotch, a)} ` +
+    `L ${P(r1, a + w * 0.22)} ` +
+    `C ${P(r1, a + w * 0.88)} ${P(r0 + dr * 0.42, a + w * 1.15)} ${P(r0, a + w * 0.65)} ` +
+    `A ${fx(r0)} ${fx(r0)} 0 0 0 ${P(r0, a - w * 0.65)} Z`
+  );
+}
+
+function buildSakura(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, false);
+  const w = (step / 2) * 0.88;
+  for (let k = 0; k < folds; k++) addPath(ctx, sakuraPetal(r0, r1, ang(ctx, k), w), 'sakura');
+  if (rng() < Math.max(0.35, ctx.detail)) {
+    for (let k = 0; k < folds; k++) addPath(ctx, sakuraPetal(r0, r0 + dr * 0.54, ang(ctx, k), w * 0.48), 'innerSakura');
+  }
+}
+
+/** Moroccan Zellige interlocking star-kite polygon. */
+function zelligeStar(r0: number, r1: number, a: number, w: number): string {
+  const dr = r1 - r0;
+  const rWaist = r0 + dr * 0.44;
+  const rShoulder = r0 + dr * 0.72;
+  return (
+    `M ${P(r0, a)} L ${P(rWaist, a - w * 0.88)} L ${P(rShoulder, a - w * 0.36)} ` +
+    `L ${P(r1, a)} L ${P(rShoulder, a + w * 0.36)} L ${P(rWaist, a + w * 0.88)} Z`
+  );
+}
+
+function buildZellige(ctx: RingCtx): void {
+  const { rng, r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  const step = (2 * Math.PI) / folds;
+  backgroundSectors(ctx, r1, true);
+  const w = (step / 2) * 0.94;
+  for (let k = 0; k < folds; k++) addPath(ctx, zelligeStar(r0, r1, ang(ctx, k), w), 'zelligeStar');
+  for (let k = 0; k < folds; k++) addPath(ctx, diamond(r0 + dr * 0.48, r1, ang(ctx, k, 0.5), w * 0.42), 'zelligeKite');
+  if (rng() < ctx.detail * 0.85) {
+    for (let k = 0; k < folds; k++) addPath(ctx, diamond(r0 + dr * 0.2, r0 + dr * 0.72, ang(ctx, k), w * 0.32), 'zelligeCore');
+  }
+}
+
+/** Classical Aegean stepped meander / Greek-key radial tile. */
+function meanderTile(r0: number, r1: number, a0: number, a1: number): string {
+  const da = a1 - a0;
+  const dr = r1 - r0;
+  const rMid1 = r0 + dr * 0.35;
+  const rMid2 = r0 + dr * 0.68;
+  return (
+    `M ${P(r0, a0 + da * 0.12)} L ${P(rMid2, a0 + da * 0.12)} ` +
+    `L ${P(rMid2, a0 + da * 0.76)} L ${P(rMid1, a0 + da * 0.76)} ` +
+    `L ${P(rMid1, a0 + da * 0.42)} L ${P(r1, a0 + da * 0.42)} ` +
+    `L ${P(r1, a0 + da * 0.88)} L ${P(r0, a0 + da * 0.88)} Z`
+  );
+}
+
+function buildMeander(ctx: RingCtx): void {
+  const { r0, r1, folds } = ctx;
+  const dr = r1 - r0;
+  backgroundSectors(ctx, r1, false);
+  for (let k = 0; k < folds; k++) {
+    addPath(ctx, meanderTile(r0 + dr * 0.1, r1 - dr * 0.1, ang(ctx, k), ang(ctx, k + 1)), 'meanderKey');
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Center medallions
 // ---------------------------------------------------------------------------
@@ -675,11 +874,14 @@ const RING_WEIGHT: Record<MotifKind, number> = {
   sunbursts: 1.15,
   trellis: 1.1,
   crowns: 1.2,
+  sakura: 1.25,
+  zellige: 1.25,
+  meander: 0.9,
 };
 
 function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: number } {
   const cfg = TIER_CONFIG[spec.tier];
-  const baseFolds = pick(rng, cfg.folds);
+  const baseFolds = spec.fixedFolds ?? pick(rng, cfg.folds);
   const ringCount = intRange(rng, cfg.rings[0], cfg.rings[1]);
   const kinds: MotifKind[] = [];
   const sig = spec.signatureMotifs ?? [];
@@ -770,6 +972,15 @@ function compose(spec: ArtworkSpec, rng: Rng): { regions: Region[]; folds: numbe
       case 'crowns':
         buildCrowns(ctx);
         break;
+      case 'sakura':
+        buildSakura(ctx);
+        break;
+      case 'zellige':
+        buildZellige(ctx);
+        break;
+      case 'meander':
+        buildMeander(ctx);
+        break;
     }
     r += dr;
   });
@@ -780,17 +991,19 @@ function escapeAttr(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
+function circlePathAt(cx: number, cy: number, r: number): string {
+  return `M ${fx(cx - r)} ${fx(cy)} a ${fx(r)} ${fx(r)} 0 1 0 ${fx(2 * r)} 0 a ${fx(r)} ${fx(r)} 0 1 0 ${fx(-2 * r)} 0 Z`;
+}
+
 function toSvg(spec: ArtworkSpec, regions: Region[], folds: number, order: number): string {
   const lines = regions.map((reg, i) => {
-    const id = `r_${String(i + 1).padStart(3, '0')}`;
-    const common = `data-region-id="${id}" data-sym-group="${reg.group}"`;
-    if (reg.kind === 'circle') {
-      return `<circle ${common} cx="${fx(reg.cx!)}" cy="${fx(reg.cy!)}" r="${fx(reg.r!)}"/>`;
-    }
-    return `<path ${common}${reg.evenOdd ? ' fill-rule="evenodd"' : ''} d="${reg.d}"/>`;
+    const id = `region-${String(i + 1).padStart(3, '0')}`;
+    const common = `id="${id}" data-region-id="${id}" data-sym-group="${reg.group}"`;
+    const d = reg.kind === 'circle' ? circlePathAt(reg.cx!, reg.cy!, reg.r!) : reg.d!;
+    return `<path ${common}${reg.evenOdd ? ' fill-rule="evenodd"' : ''} d="${d}"/>`;
   });
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" data-title="${escapeAttr(spec.title)}" data-tier="${spec.tier}" data-category="${spec.category}" data-folds="${folds}" data-order="${order}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" data-title="${escapeAttr(spec.title)}" data-tier="${spec.tier}" data-category="${spec.category}" data-collection="${spec.collectionId ?? 'sri-lanka'}" data-folds="${folds}" data-order="${order}">`,
     `<style>[data-region-id]{fill:#F5F1E8;stroke:#2C2926;stroke-width:1.4;stroke-linejoin:round}</style>`,
     `<g class="mandala-regions">`,
     ...lines,
@@ -801,9 +1014,10 @@ function toSvg(spec: ArtworkSpec, regions: Region[], folds: number, order: numbe
 }
 
 export function generateArtwork(spec: ArtworkSpec): { svg: string; regionCount: number; folds: number } {
-  const [min, max] = TIER_RANGES[spec.tier];
+  const [tierMin, max] = TIER_RANGES[spec.tier];
+  const min = Math.max(tierMin, spec.minRegions ?? tierMin);
   const baseSeed = hashString(spec.id);
-  for (let attempt = 0; attempt < 600; attempt++) {
+  for (let attempt = 0; attempt < 800; attempt++) {
     const rng = mulberry32(baseSeed + attempt * 7919);
     const { regions, folds } = compose(spec, rng);
     if (regions.length >= min && regions.length <= max) {

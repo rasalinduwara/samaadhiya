@@ -12,7 +12,7 @@ import { LogoMark } from './components/Logo';
 
 export function App() {
   const route = useHashRoute();
-  const { artworks, error } = useCatalog();
+  const { artworks, collections, error } = useCatalog();
   const theme = useStudioStore((s) => s.theme);
   const zen = useStudioStore((s) => s.zen);
   const setZen = useStudioStore((s) => s.setZen);
@@ -58,7 +58,8 @@ export function App() {
   } else if (route.name === 'color') {
     const artwork = artworks?.find((a) => a.id === route.id);
     if (artwork) {
-      view = <SvgColoringStudio key={artwork.id} artwork={artwork} artworks={artworks ?? []} />;
+      const collection = collections.find((c) => c.id === artwork.collectionId);
+      view = <SvgColoringStudio key={artwork.id} artwork={artwork} artworks={artworks ?? []} collection={collection} />;
     } else if (artworks || error) {
       view = (
         <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">

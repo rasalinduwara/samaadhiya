@@ -2,17 +2,20 @@
  * Normalizes every SVG in public/artworks and writes catalog.json.
  *
  * - Strips hardcoded fill colors / inline styles from regions (fill-rule is kept).
- * - Ensures every region has a unique, deterministic `data-region-id`.
- * - Validates that every <path> region is closed (ends with Z).
+ * - Ensures every fillable region is a strictly closed <path> ending with Z.
+ * - Ensures every region has a unique sequential id="region-001" and data-region-id="region-001".
  * - Validates region counts against the declared complexity tier.
+ * - Writes public/artworks/catalog.json with top-level World Collections metadata.
  *
  * Run with: npx tsx scripts/normalizeSvgs.ts
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WORLD_COLLECTIONS } from './worldCollections.ts';
 
 type Tier = 'gentle' | 'balanced' | 'intricate' | 'deep-focus';
+type ComplexityTierLabel = 'Gentle' | 'Balanced' | 'Intricate' | 'Deep Focus';
 
 const TIER_RANGES: Record<Tier, [number, number]> = {
   gentle: [20, 50],
@@ -20,15 +23,25 @@ const TIER_RANGES: Record<Tier, [number, number]> = {
   intricate: [160, 350],
   'deep-focus': [400, 100000],
 };
+const TIER_LABELS: Record<Tier, ComplexityTierLabel> = {
+  gentle: 'Gentle',
+  balanced: 'Balanced',
+  intricate: 'Intricate',
+  'deep-focus': 'Deep Focus',
+};
 const TIER_ORDER: Tier[] = ['gentle', 'balanced', 'intricate', 'deep-focus'];
 const TIERS = new Set<string>(TIER_ORDER);
 
 interface CatalogEntry {
   id: string;
   title: string;
+  collectionId: string;
+  complexityTier: ComplexityTierLabel;
+  symmetryAxes: number;
+  regionCount: number;
+  svgPath: string;
   tier: Tier;
   category: string;
-  regionCount: number;
   symGroupCount: number;
   folds: number;
   file: string;
@@ -68,23 +81,23 @@ function main(): void {
     const seen = new Set<string>();
     const groups = new Set<string>();
     let counter = 0;
+
     const normalized = original.replace(/<(path|circle|ellipse|polygon|rect)\b([^>]*?)\/>/g, (whole, tag: string, body: string) => {
       if (!/data-region-id=|data-fillable=/.test(body) && tag !== 'path') return whole;
       counter++;
-      let b = body.replace(/\sfill="[^"]*"/g, '').replace(/\sstyle="[^"]*"/g, '');
-      let regionId = attr(b, 'data-region-id');
-      if (!regionId || seen.has(regionId)) {
-        regionId = `r_${String(counter).padStart(3, '0')}`;
-        while (seen.has(regionId)) regionId = `${regionId}_x`;
-        b = b.replace(/\sdata-region-id="[^"]*"/, '');
-        b = ` data-region-id="${regionId}"${b}`;
+      if (tag !== 'path') {
+        errors.push(`${file}: fillable element #${counter} is <${tag}> instead of closed <path>`);
       }
-      seen.add(regionId);
+      let b = body.replace(/\sfill="[^"]*"/g, '').replace(/\sstyle="[^"]*"/g, '');
+      const expectedId = `region-${String(counter).padStart(3, '0')}`;
+      b = b.replace(/\sid="[^"]*"/g, '').replace(/\sdata-region-id="[^"]*"/g, '');
+      b = ` id="${expectedId}" data-region-id="${expectedId}"${b}`;
+      seen.add(expectedId);
       const group = attr(b, 'data-sym-group');
       if (group) groups.add(group);
       if (tag === 'path') {
         const d = attr(b, 'd') ?? '';
-        if (!/z\s*$/i.test(d.trim())) errors.push(`${file}: region ${regionId} is not a closed path`);
+        if (!/z\s*$/i.test(d.trim())) errors.push(`${file}: region ${expectedId} is not a closed path`);
       }
       return `<${tag}${b}/>`;
     });
@@ -96,14 +109,21 @@ function main(): void {
       errors.push(`${file}: ${seen.size} regions is outside the ${tier} range (${min}-${max})`);
     }
 
+    const folds = Number(attr(rootTag, 'data-folds') ?? 8);
+    const collectionId = attr(rootTag, 'data-collection') ?? 'sri-lanka';
+
     entries.push({
       id,
       title: unescapeAttr(attr(rootTag, 'data-title') ?? titleFromId(id)),
+      collectionId,
+      complexityTier: TIER_LABELS[tier],
+      symmetryAxes: folds,
+      regionCount: seen.size,
+      svgPath: `/artworks/${file}`,
       tier,
       category: attr(rootTag, 'data-category') ?? 'minimalist',
-      regionCount: seen.size,
       symGroupCount: groups.size,
-      folds: Number(attr(rootTag, 'data-folds') ?? 0),
+      folds,
       file: `artworks/${file}`,
       order: Number(attr(rootTag, 'data-order') ?? 999),
     });
@@ -114,14 +134,15 @@ function main(): void {
     process.exit(1);
   }
 
-  entries.sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.order - b.order);
+  entries.sort((a, b) => a.order - b.order || TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
   const catalog = {
-    version: 1,
+    version: 2,
     generatedAt: new Date().toISOString().slice(0, 10),
+    collections: WORLD_COLLECTIONS,
     artworks: entries.map(({ order: _order, ...rest }) => rest),
   };
   writeFileSync(join(dir, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
-  console.log(`Normalized ${entries.length} artworks → public/artworks/catalog.json`);
+  console.log(`Normalized ${entries.length} artworks across ${WORLD_COLLECTIONS.length} World Collections → public/artworks/catalog.json`);
 }
 
 main();

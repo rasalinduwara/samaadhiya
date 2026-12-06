@@ -13,6 +13,7 @@ export type Folds = (typeof FOLD_OPTIONS)[number];
 interface StudioState {
   theme: Theme;
   paletteId: string;
+  regionPalette: Palette | null;
   customPalettes: Palette[];
   color: string;
   customColor: string;
@@ -39,6 +40,7 @@ interface StudioState {
 
   toggleTheme: () => void;
   setPalette: (id: string) => void;
+  setRegionPalette: (palette: Palette | null) => void;
   saveCustomPalette: (input: { id?: string; name: string; colors: string[] }) => Palette;
   deleteCustomPalette: (id: string) => void;
   setCustomPalettes: (palettes: Palette[]) => void;
@@ -66,6 +68,7 @@ export const useStudioStore = create<StudioState>()(
     (set, get) => ({
       theme: 'dark',
       paletteId: DEFAULT_PALETTE_ID,
+      regionPalette: null,
       customPalettes: [],
       color: getPalette(DEFAULT_PALETTE_ID).colors[0]!,
       customColor: '#B48A6A',
@@ -91,8 +94,27 @@ export const useStudioStore = create<StudioState>()(
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setPalette: (id) => {
-        const pal = getPalette(id, get().customPalettes);
+        const pal = getPalette(id, get().customPalettes, get().regionPalette);
         set({ paletteId: pal.id, color: pal.colors[0]!, tool: 'fill', eraser: false });
+      },
+      setRegionPalette: (palette) => {
+        if (!palette) {
+          set((s) => {
+            if (!s.regionPalette) return s;
+            const wasActive = s.paletteId === s.regionPalette.id;
+            if (!wasActive) return { regionPalette: null };
+            const fallback = getPalette(DEFAULT_PALETTE_ID);
+            return { regionPalette: null, paletteId: fallback.id, color: fallback.colors[0]! };
+          });
+          return;
+        }
+        set({
+          regionPalette: palette,
+          paletteId: palette.id,
+          color: palette.colors[0]!,
+          tool: 'fill',
+          eraser: false,
+        });
       },
       saveCustomPalette: ({ id, name, colors }) => {
         const cleanName = name.trim() || 'My Palette';

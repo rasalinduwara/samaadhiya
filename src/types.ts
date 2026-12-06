@@ -1,12 +1,27 @@
 export type Tier = 'gentle' | 'balanced' | 'intricate' | 'deep-focus';
+export type ComplexityTierLabel = 'Gentle' | 'Balanced' | 'Intricate' | 'Deep Focus';
 export type Category = 'botanical' | 'sacred-geometry' | 'celestial' | 'heritage-lanka' | 'minimalist';
+
+export interface WorldCollection {
+  id: string;
+  country: string;
+  title: string;
+  culturalNote: string;
+  accentColor: string;
+  defaultPalette: readonly string[];
+}
 
 export interface ArtworkMeta {
   id: string;
   title: string;
+  collectionId: string;
+  complexityTier: ComplexityTierLabel;
+  symmetryAxes: number;
+  regionCount: number;
+  svgPath: string;
+  // Internal / compatibility metadata
   tier: Tier;
   category: Category;
-  regionCount: number;
   symGroupCount: number;
   folds: number;
   file: string;
@@ -15,13 +30,14 @@ export interface ArtworkMeta {
 export interface Catalog {
   version: number;
   generatedAt: string;
+  collections: WorldCollection[];
   artworks: ArtworkMeta[];
 }
 
 /** A user's coloring progress: region id → hex color. */
 export type FillState = Record<string, string>;
 
-export const TIER_INFO: Record<Tier, { label: string; time: string; blurb: string }> = {
+export const TIER_INFO: Record<Tier, { label: ComplexityTierLabel; time: string; blurb: string }> = {
   gentle: { label: 'Gentle', time: '3–5 min', blurb: 'Bold shapes, low effort' },
   balanced: { label: 'Balanced', time: '10–15 min', blurb: 'Classic layered rings' },
   intricate: { label: 'Intricate', time: '20–40 min', blurb: 'Fine, stained-glass detail' },
