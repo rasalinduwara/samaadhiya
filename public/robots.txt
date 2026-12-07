@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://samaadhiya.com/sitemap.xml

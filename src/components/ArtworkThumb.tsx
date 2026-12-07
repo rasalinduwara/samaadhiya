@@ -1,13 +1,25 @@
 import { useEffect, useState } from 'react';
-import type { ArtworkMeta, FillState } from '../types';
+import type { ArtworkMeta, FillState, WorldCollection } from '../types';
 import { buildStaticSvg, fetchArtworkSvg, assetUrl, svgToObjectUrl, readThemeColors } from '../engine/svgColoring';
+import { getArtworkAccessibleLabel } from '../constants/seo';
 import { useStudioStore } from '../store/useStudioStore';
 
 /** Gallery thumbnail. Plain line art uses the static file; in-progress works render their saved colors. */
-export function ArtworkThumb({ artwork, fills, className = '' }: { artwork: ArtworkMeta; fills?: FillState; className?: string }) {
+export function ArtworkThumb({
+  artwork,
+  collection,
+  fills,
+  className = '',
+}: {
+  artwork: ArtworkMeta;
+  collection?: WorldCollection;
+  fills?: FillState;
+  className?: string;
+}) {
   const theme = useStudioStore((s) => s.theme);
   const [coloredUrl, setColoredUrl] = useState<string | null>(null);
   const hasFills = !!fills && Object.keys(fills).length > 0;
+  const label = getArtworkAccessibleLabel(artwork, collection);
 
   useEffect(() => {
     if (!hasFills) {
@@ -33,7 +45,9 @@ export function ArtworkThumb({ artwork, fills, className = '' }: { artwork: Artw
   return (
     <img
       src={coloredUrl ?? assetUrl(artwork.file)}
-      alt={`${artwork.title} mandala`}
+      alt={label}
+      title={label}
+      aria-label={label}
       loading="lazy"
       decoding="async"
       draggable={false}

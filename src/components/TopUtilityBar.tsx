@@ -16,9 +16,9 @@ import {
   VolumeX,
   Wind,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useStudioStore } from '../store/useStudioStore';
 import { ambientRain } from '../engine/audioEngine';
-import { navigate } from '../hooks/useHashRoute';
 import { Logo } from './Logo';
 import { AccountModal } from './AccountModal';
 
@@ -185,9 +185,8 @@ export function TopUtilityBar({
         }`}
       >
         {studio ? (
-          <button
-            type="button"
-            onClick={() => navigate('/')}
+          <Link
+            to="/"
             className="group flex items-center gap-2 rounded-full py-1 pl-1 pr-2 text-muted transition-colors hover:text-ink sm:pr-3"
             aria-label="Back to gallery"
           >
@@ -197,11 +196,11 @@ export function TopUtilityBar({
             <span className="hidden lg:block">
               <Logo compact />
             </span>
-          </button>
+          </Link>
         ) : (
-          <a href="#/" aria-label="Samaadhiya home">
+          <Link to="/" aria-label="Samaadhiya home">
             <Logo />
-          </a>
+          </Link>
         )}
 
         {studio && title && (
@@ -218,10 +217,10 @@ export function TopUtilityBar({
               className="flex min-w-0 flex-col items-center rounded-2xl px-2 py-1 text-center transition-colors hover:bg-surface-2/70 disabled:cursor-default disabled:hover:bg-transparent"
               title={description ? 'View artwork story' : undefined}
             >
-              <span className="flex max-w-[140px] items-center gap-1.5 font-serif text-base leading-tight text-ink sm:max-w-none sm:text-lg">
+              <h1 className="flex max-w-[140px] items-center gap-1.5 font-serif text-base font-normal leading-tight text-ink sm:max-w-none sm:text-lg">
                 <span className="truncate">{title}</span>
                 {description && <Info size={13} className="shrink-0 text-muted" />}
-              </span>
+              </h1>
               {subtitle && <span className="hidden text-xs text-muted sm:block">{subtitle}</span>}
             </button>
             {onNext && (

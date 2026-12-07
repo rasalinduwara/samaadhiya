@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   Brush,
   Check,
@@ -32,6 +32,8 @@ import { FOLD_OPTIONS, useStudioStore, type Folds } from '../store/useStudioStor
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
 import { BreathingRing } from './BreathingRing';
+import { SeoHead } from './SeoHead';
+import { buildStudioJsonLd } from '../constants/seo';
 
 const LOGICAL = 1000;
 const CENTER: Point = { x: LOGICAL / 2, y: LOGICAL / 2 };
@@ -719,9 +721,16 @@ export function FreehandStudio() {
   }, [setExportOptions, activeDrawing]);
 
   const artSize = 'calc(min(100cqw, 100cqh) * 0.96)';
+  const studioJsonLd = useMemo(() => buildStudioJsonLd(), []);
 
   return (
     <div className="fixed inset-0 overflow-hidden overscroll-none bg-bg">
+      <SeoHead
+        title="Free Online Radial Symmetry Studio — Samaadhiya"
+        description="Draw your own symmetrical mandalas freely in a calm, ad-free browser canvas with 6 to 24 radial axes, kaleidoscope mirroring, smooth brushwork, and high-res PNG export."
+        pathname="/studio"
+        jsonLd={studioJsonLd}
+      />
       <TopUtilityBar
         studio
         title={activeDrawing?.title ?? 'Freehand Studio'}

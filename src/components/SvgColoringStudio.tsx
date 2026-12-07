@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import { CircleDot, Eraser, Flower2, Maximize, PaintBucket, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { ArtworkMeta, FillState, WorldCollection } from '../types';
@@ -18,12 +19,13 @@ import { createDebounced, loadFills, saveFills } from '../store/persistence';
 import { pushArtwork } from '../store/cloudSync';
 import { useStudioStore } from '../store/useStudioStore';
 import { getArtworkDetail } from '../constants/artworkDetails';
+import { buildArtworkJsonLd, getArtworkAccessibleLabel } from '../constants/seo';
 import { ambientRain } from '../engine/audioEngine';
-import { navigate } from '../hooks/useHashRoute';
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
 import { BreathingRing } from './BreathingRing';
 import { LogoMark } from './Logo';
+import { SeoHead } from './SeoHead';
 
 const HISTORY_LIMIT = 50;
 const TAP_THRESHOLD = 6; // px of movement before a press counts as a pan
@@ -38,7 +40,17 @@ export function SvgColoringStudio({
   artworks: ArtworkMeta[];
   collection?: WorldCollection;
 }) {
+  const navigate = useNavigate();
   const detail = getArtworkDetail(artwork.id, artwork.category);
+  const accessibleLabel = getArtworkAccessibleLabel(artwork, collection);
+  const seoDescription = useMemo(() => {
+    const origin = collection ? ` from the ${collection.title} (${collection.country}) collection` : '';
+    return `Color ${artwork.title}${origin} — a ${artwork.complexityTier.toLowerCase()} ${artwork.symmetryAxes}-fold mandala with ${artwork.regionCount} fillable regions. ${detail.description}`;
+  }, [artwork, collection, detail.description]);
+  const artworkJsonLd = useMemo(
+    () => buildArtworkJsonLd(artwork, seoDescription, collection),
+    [artwork, seoDescription, collection],
+  );
   const currentIdx = artworks.findIndex((a) => a.id === artwork.id);
   const prevArtwork = currentIdx >= 0 && artworks.length > 1 ? artworks[(currentIdx - 1 + artworks.length) % artworks.length] : undefined;
   const nextArtwork = currentIdx >= 0 && artworks.length > 1 ? artworks[(currentIdx + 1) % artworks.length] : undefined;
@@ -96,6 +108,16 @@ export function SvgColoringStudio({
         if (!alive || !hostRef.current) return;
         markupRef.current = markup;
         const parsed = parseArtworkSvg(markup);
+        parsed.svg.setAttribute('role', 'img');
+        parsed.svg.setAttribute('aria-label', accessibleLabel);
+        const existingTitle = parsed.svg.querySelector('title');
+        if (existingTitle) {
+          existingTitle.textContent = accessibleLabel;
+        } else {
+          const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          titleEl.textContent = accessibleLabel;
+          parsed.svg.prepend(titleEl);
+        }
         hostRef.current.replaceChildren(parsed.svg);
         parsedRef.current = parsed;
         appliedRef.current = {};
@@ -105,7 +127,7 @@ export function SvgColoringStudio({
     return () => {
       alive = false;
     };
-  }, [artwork.file]);
+  }, [artwork.file, accessibleLabel]);
 
   // ---- Apply fills to the live DOM (diffed, no React re-render of paths) -----
   useLayoutEffect(() => {
@@ -256,11 +278,14 @@ export function SvgColoringStudio({
     applyAt(e.target, true);
   };
 
-  const jumpTo = useCallback((target?: ArtworkMeta) => {
-    if (!target) return;
-    saverRef.current.flush();
-    navigate(`/color/${target.id}`);
-  }, []);
+  const jumpTo = useCallback(
+    (target?: ArtworkMeta) => {
+      if (!target) return;
+      saverRef.current.flush();
+      navigate(`/art/${target.id}`);
+    },
+    [navigate],
+  );
 
   // ---- Keyboard shortcuts -----------------------------------------------------
   useEffect(() => {
@@ -335,6 +360,12 @@ export function SvgColoringStudio({
 
   return (
     <div className="fixed inset-0 overflow-hidden overscroll-none bg-bg">
+      <SeoHead
+        title={`${artwork.title} — ${collection ? `${collection.country} ` : ''}Mandala Coloring | Samaadhiya`}
+        description={seoDescription}
+        pathname={`/art/${artwork.id}`}
+        jsonLd={artworkJsonLd}
+      />
       <TopUtilityBar
         studio
         title={artwork.title}

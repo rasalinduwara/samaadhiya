@@ -1,21 +1,85 @@
 import { useEffect } from 'react';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Eye } from 'lucide-react';
 import { useStudioStore } from './store/useStudioStore';
 import { initCloudAuth } from './store/cloudSync';
-import { useHashRoute, navigate } from './hooks/useHashRoute';
 import { useCatalog } from './hooks/useCatalog';
 import { ambientRain } from './engine/audioEngine';
 import { GalleryView } from './components/GalleryView';
 import { SvgColoringStudio } from './components/SvgColoringStudio';
 import { FreehandStudio } from './components/FreehandStudio';
+import { PrivacyPage, TermsPage } from './components/LegalPage';
 import { LogoMark } from './components/Logo';
+import { SeoHead } from './components/SeoHead';
+
+function CollectionRoute() {
+  const { countryId } = useParams<{ countryId: string }>();
+  return <GalleryView countryId={countryId} />;
+}
+
+function ArtworkRoute() {
+  const { artworkId } = useParams<{ artworkId: string }>();
+  const { artworks, collections, error } = useCatalog();
+
+  const artwork = artworks?.find((a) => a.id === artworkId);
+  if (artwork) {
+    const collection = collections.find((c) => c.id === artwork.collectionId);
+    return <SvgColoringStudio key={artwork.id} artwork={artwork} artworks={artworks ?? []} collection={collection} />;
+  }
+
+  if (artworks || error) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+        <SeoHead
+          title="Mandala Not Found — Samaadhiya"
+          description="This mandala could not be found. Return to the Samaadhiya gallery to explore mindful mandalas."
+          pathname={`/art/${artworkId ?? ''}`}
+        />
+        <LogoMark size={56} className="opacity-60" />
+        <h1 className="font-serif text-2xl text-ink">Mandala not found</h1>
+        <Link
+          to="/"
+          className="rounded-full bg-surface px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface-2"
+        >
+          Return to gallery
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-dvh items-center justify-center">
+      <LogoMark size={64} className="slow-spin opacity-60" />
+    </div>
+  );
+}
 
 export function App() {
-  const route = useHashRoute();
-  const { artworks, collections, error } = useCatalog();
+  const location = useLocation();
+  const navigate = useNavigate();
   const theme = useStudioStore((s) => s.theme);
   const zen = useStudioStore((s) => s.zen);
   const setZen = useStudioStore((s) => s.setZen);
+
+  const isStudioRoute = location.pathname === '/studio' || location.pathname.startsWith('/art/');
+
+  // Redirect legacy hash links (#/draw, #/color/:id) smoothly to clean URLs
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || hash === '#/' || hash === '#') return;
+    const cleaned = hash.replace(/^#\/?/, '');
+    const [seg, id] = cleaned.split('/');
+    if (seg === 'draw') {
+      navigate('/studio', { replace: true });
+    } else if (seg === 'color' && id) {
+      navigate(`/art/${encodeURIComponent(decodeURIComponent(id))}`, { replace: true });
+    }
+  }, [navigate]);
+
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   // Sync theme class & browser theme-color meta tag
   useEffect(() => {
@@ -24,10 +88,10 @@ export function App() {
     if (meta) meta.content = theme === 'light' ? '#F5F1E8' : '#1A1918';
   }, [theme]);
 
-  // Reset Zen mode when returning to gallery
+  // Reset Zen mode when leaving studio routes
   useEffect(() => {
-    if (route.name === 'gallery' && zen) setZen(false);
-  }, [route.name, zen, setZen]);
+    if (!isStudioRoute && zen) setZen(false);
+  }, [isStudioRoute, zen, setZen]);
 
   // Global keyboard shortcuts: H for Zen Mode (in studios), Esc to exit Zen Mode
   useEffect(() => {
@@ -35,7 +99,7 @@ export function App() {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key.toLowerCase() === 'h' && route.name !== 'gallery') {
+      if (e.key.toLowerCase() === 'h' && isStudioRoute) {
         e.preventDefault();
         useStudioStore.getState().toggleZen();
       } else if (e.key === 'Escape' && useStudioStore.getState().zen) {
@@ -44,7 +108,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [route.name]);
+  }, [isStudioRoute]);
 
   // Initialize optional Supabase auth & cloud sync listener
   useEffect(() => initCloudAuth(), []);
@@ -52,43 +116,19 @@ export function App() {
   // Stop procedural audio cleanly on unmount
   useEffect(() => () => ambientRain.stop(), []);
 
-  let view: React.ReactNode;
-  if (route.name === 'draw') {
-    view = <FreehandStudio />;
-  } else if (route.name === 'color') {
-    const artwork = artworks?.find((a) => a.id === route.id);
-    if (artwork) {
-      const collection = collections.find((c) => c.id === artwork.collectionId);
-      view = <SvgColoringStudio key={artwork.id} artwork={artwork} artworks={artworks ?? []} collection={collection} />;
-    } else if (artworks || error) {
-      view = (
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
-          <LogoMark size={56} className="opacity-60" />
-          <p className="font-serif text-2xl text-ink">Mandala not found</p>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="rounded-full bg-surface px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface-2"
-          >
-            Return to gallery
-          </button>
-        </div>
-      );
-    } else {
-      view = (
-        <div className="flex min-h-dvh items-center justify-center">
-          <LogoMark size={64} className="slow-spin opacity-60" />
-        </div>
-      );
-    }
-  } else {
-    view = <GalleryView />;
-  }
-
   return (
     <div className={zen ? 'zen' : ''}>
-      {view}
-      {zen && route.name !== 'gallery' && (
+      <Routes>
+        <Route path="/" element={<GalleryView />} />
+        <Route path="/studio" element={<FreehandStudio />} />
+        <Route path="/collections/:countryId" element={<CollectionRoute />} />
+        <Route path="/art/:artworkId" element={<ArtworkRoute />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+
+      {zen && isStudioRoute && (
         <button
           type="button"
           onClick={() => setZen(false)}
