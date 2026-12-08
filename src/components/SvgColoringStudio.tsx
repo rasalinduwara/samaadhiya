@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
-import { CircleDot, Eraser, Flower2, Maximize, PaintBucket, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
+import { CircleDot, Eraser, Flower2, Maximize, PaintBucket, Pipette, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { ArtworkMeta, FillState, WorldCollection } from '../types';
 import { TIER_INFO } from '../types';
 import {
@@ -12,6 +12,7 @@ import {
   parseArtworkSvg,
   printImage,
   readThemeColors,
+  shareOrCopyImage,
   svgToPng,
   type ParsedArtwork,
 } from '../engine/svgColoring';
@@ -41,7 +42,7 @@ export function SvgColoringStudio({
   collection?: WorldCollection;
 }) {
   const navigate = useNavigate();
-  const detail = getArtworkDetail(artwork.id, artwork.category);
+  const detail = getArtworkDetail(artwork.id, artwork.category, artwork.collectionId);
   const accessibleLabel = getArtworkAccessibleLabel(artwork, collection);
   const seoDescription = useMemo(() => {
     const origin = collection ? ` from the ${collection.title} (${collection.country}) collection` : '';
@@ -90,6 +91,12 @@ export function SvgColoringStudio({
   const [, bump] = useReducer((x: number) => x + 1, 0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [showHint, setShowHint] = useState(() => !localStorage.getItem('samaadhiya_hint_seen'));
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2000);
+  }, []);
 
   const tool = useStudioStore((s) => s.tool);
   const setTool = useStudioStore((s) => s.setTool);
@@ -210,13 +217,37 @@ export function SvgColoringStudio({
     if (Object.keys(fillsRef.current).length) commit({});
   }, [commit]);
 
-  // ---- Fill logic -------------------------------------------------------------
+  // ---- Eyedropper & Fill logic ------------------------------------------------
+  const sampleAt = useCallback(
+    (target: EventTarget | null): boolean => {
+      const el = target instanceof Element ? target.closest('[data-region-id]') : null;
+      if (!el) return false;
+      const id = el.getAttribute('data-region-id')!;
+      const sampled = fillsRef.current[id];
+      if (!sampled) {
+        showToast('Uncolored region — tap a colored shape to sample');
+        return false;
+      }
+      useStudioStore.getState().setColor(sampled, true);
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(8);
+      }
+      showToast(`Picked ${sampled.toUpperCase()}`);
+      return true;
+    },
+    [showToast],
+  );
+
   const applyAt = useCallback(
     (target: EventTarget | null, erase: boolean) => {
       const parsed = parsedRef.current;
       const el = target instanceof Element ? target.closest('[data-region-id]') : null;
       if (!parsed || !el) return;
-      const { color, fillScope: scope } = useStudioStore.getState();
+      const { color, fillScope: scope, tool: currentTool } = useStudioStore.getState();
+      if (!erase && currentTool === 'eyedropper') {
+        sampleAt(target);
+        return;
+      }
       const id = el.getAttribute('data-region-id')!;
       let ids = [id];
       if (scope === 'symmetric') {
@@ -236,41 +267,85 @@ export function SvgColoringStudio({
           changed = true;
         }
       }
-      if (changed) commit(next);
+      if (changed) {
+        commit(next);
+        // Subtle 160ms fade-in pulse on newly filled regions
+        if (!erase) {
+          for (const rid of ids) {
+            const node = parsed.regions.get(rid);
+            if (!node) continue;
+            node.classList.remove('region-pop');
+            void node.getBoundingClientRect();
+            node.classList.add('region-pop');
+          }
+        }
+        // Gentle marimba/kalimba note (only when ambient audio is turned on) + subtle mobile haptic
+        ambientRain.playTapNote(id, erase);
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          navigator.vibrate(6);
+        }
+      }
       if (showHint) {
         setShowHint(false);
         localStorage.setItem('samaadhiya_hint_seen', '1');
       }
     },
-    [commit, showHint],
+    [commit, sampleAt, showHint],
   );
 
-  // Tap-vs-drag detection so panning never paints.
-  const downRef = useRef<{ x: number; y: number; id: number } | null>(null);
+  // Tap-vs-drag detection + 420ms long-press eyedropper.
+  const downRef = useRef<{ x: number; y: number; id: number; target: EventTarget | null; longPressed: boolean } | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
   const pointersRef = useRef(new Set<number>());
   const multiRef = useRef(false);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
 
   const onPointerDown = (e: React.PointerEvent) => {
     pointersRef.current.add(e.pointerId);
     if (pointersRef.current.size > 1) {
       multiRef.current = true;
       downRef.current = null;
+      clearLongPress();
       return;
     }
     multiRef.current = false;
-    downRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    downRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId, target: e.target, longPressed: false };
+    clearLongPress();
+    if (e.pointerType !== 'mouse' || e.button === 0) {
+      const target = e.target;
+      longPressTimerRef.current = window.setTimeout(() => {
+        if (!downRef.current || multiRef.current) return;
+        downRef.current.longPressed = true;
+        sampleAt(target);
+      }, 420);
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = downRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP_THRESHOLD) {
+      clearLongPress();
+    }
   };
   const onPointerUp = (e: React.PointerEvent) => {
     pointersRef.current.delete(e.pointerId);
+    clearLongPress();
     const d = downRef.current;
     downRef.current = null;
-    if (!d || d.id !== e.pointerId || multiRef.current) return;
+    if (!d || d.id !== e.pointerId || multiRef.current || d.longPressed) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP_THRESHOLD) return;
     applyAt(e.target, useStudioStore.getState().tool === 'erase');
   };
   const onPointerCancel = (e: React.PointerEvent) => {
     pointersRef.current.delete(e.pointerId);
+    clearLongPress();
     downRef.current = null;
   };
   const onContextMenu = (e: React.MouseEvent) => {
@@ -302,6 +377,9 @@ export function SvgColoringStudio({
       } else if (!mod && e.key.toLowerCase() === 'e') {
         const s = useStudioStore.getState();
         s.setTool(s.tool === 'erase' ? 'fill' : 'erase');
+      } else if (!mod && e.key.toLowerCase() === 'i') {
+        const s = useStudioStore.getState();
+        s.setTool(s.tool === 'eyedropper' ? 'fill' : 'eyedropper');
       } else if (!mod && e.key.toLowerCase() === 's') {
         const s = useStudioStore.getState();
         s.setFillScope(s.fillScope === 'symmetric' ? 'single' : 'symmetric');
@@ -320,12 +398,24 @@ export function SvgColoringStudio({
   // ---- Export -----------------------------------------------------------------
   useEffect(() => {
     const slug = `samaadhiya-${artwork.id}`;
-    const render = async (colors = readThemeColors(), blank = false) => {
+    const render = async (colors = readThemeColors(), blank = false, watermark = false) => {
       const markup = markupRef.current || (await fetchArtworkSvg(artwork.file));
       const svg = buildStaticSvg(markup, fillsRef.current, colors, { blank, size: EXPORT_SIZE, padding: 40 });
-      return svgToPng(svg, EXPORT_SIZE);
+      const lightBg = colors.background.toUpperCase() === '#FFFFFF' || colors.background.toUpperCase() === '#F5F1E8';
+      return svgToPng(svg, EXPORT_SIZE, { watermark, lightBg });
     };
     setExportOptions([
+      {
+        id: 'share',
+        label: 'Share / Copy image',
+        hint: 'With subtle samaadhiya.com mark',
+        run: async () => {
+          const blob = await render(readThemeColors(), false, true);
+          const res = await shareOrCopyImage(blob, `${slug}.png`, artwork.title);
+          if (res === 'copied') showToast('Image copied to clipboard');
+          else if (res === 'downloaded') showToast('Saved PNG image');
+        },
+      },
       {
         id: 'png',
         label: 'Download PNG',
@@ -388,6 +478,7 @@ export function SvgColoringStudio({
           <div
             className="absolute inset-0"
             onPointerDownCapture={onPointerDown}
+            onPointerMoveCapture={onPointerMove}
             onPointerUpCapture={onPointerUp}
             onPointerCancelCapture={onPointerCancel}
             onContextMenu={onContextMenu}
@@ -409,7 +500,7 @@ export function SvgColoringStudio({
               >
                 <div
                   ref={hostRef}
-                  className={`mandala-host ${tool === 'erase' ? 'is-erasing' : ''} transition-opacity duration-500 ${
+                  className={`mandala-host ${tool === 'erase' ? 'is-erasing' : tool === 'eyedropper' ? 'is-picking' : ''} transition-opacity duration-500 ${
                     status === 'ready' ? 'opacity-100' : 'opacity-0'
                   }`}
                   style={{ width: artSize, height: artSize }}
@@ -431,10 +522,16 @@ export function SvgColoringStudio({
         </div>
       </main>
 
-      {showHint && status === 'ready' && (
+      {toast && (
+        <div className="chrome pointer-events-none fixed inset-x-0 top-20 z-40 flex justify-center px-4">
+          <p className="glass fade-up rounded-full px-4 py-2 text-xs text-ink sm:text-sm">{toast}</p>
+        </div>
+      )}
+
+      {showHint && !toast && status === 'ready' && (
         <div className="chrome pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4">
           <p className="glass fade-up rounded-full px-4 py-2 text-center text-xs text-muted sm:text-sm">
-            Tap a shape to fill it · Pinch or scroll to zoom · Right-click to erase
+            Tap to fill · Long-press or press I to pick color · Pinch or scroll to zoom
           </p>
         </div>
       )}
@@ -458,6 +555,9 @@ export function SvgColoringStudio({
         <DockGroup>
           <IconButton label="Fill" active={tool === 'fill'} onClick={() => setTool('fill')}>
             <PaintBucket size={18} />
+          </IconButton>
+          <IconButton label="Eyedropper — sample color (I · or long-press)" active={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>
+            <Pipette size={18} />
           </IconButton>
           <IconButton label="Erase fill (E · or right-click)" active={tool === 'erase'} onClick={() => setTool('erase')}>
             <Eraser size={18} />

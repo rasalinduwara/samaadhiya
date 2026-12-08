@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -20,7 +20,8 @@ import { Link } from 'react-router-dom';
 import { useStudioStore } from '../store/useStudioStore';
 import { ambientRain } from '../engine/audioEngine';
 import { Logo } from './Logo';
-import { AccountModal } from './AccountModal';
+
+const AccountModal = lazy(() => import('./AccountModal').then((m) => ({ default: m.AccountModal })));
 
 interface TopUtilityBarProps {
   studio?: boolean;
@@ -279,7 +280,11 @@ export function TopUtilityBar({
           </IconButton>
         </div>
       </header>
-      {accountOpen && <AccountModal onClose={() => setAccountOpen(false)} />}
+      {accountOpen && (
+        <Suspense fallback={null}>
+          <AccountModal onClose={() => setAccountOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

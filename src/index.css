@@ -97,8 +97,26 @@ button {
   stroke-linejoin: round;
   cursor: pointer;
   transition:
-    fill 220ms ease,
+    fill 180ms ease-out,
+    opacity 160ms ease-out,
     stroke 400ms ease;
+}
+
+.mandala-host.is-picking [data-region-id] {
+  cursor: crosshair;
+}
+
+@keyframes region-pop {
+  0% {
+    opacity: 0.52;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.mandala-svg [data-region-id].region-pop {
+  animation: region-pop 160ms ease-out;
 }
 
 .mandala-host.is-erasing .mandala-svg [data-region-id] {

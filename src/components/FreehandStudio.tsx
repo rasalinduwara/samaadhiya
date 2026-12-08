@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { buildTransforms, applyTransform, type Point, type Transform2D } from '../engine/symmetry';
 import { StrokeSmoother, isDot, smoothStroke, type QuadSegment } from '../engine/smoothing';
-import { canvasToBlob, downloadBlob, printImage, readThemeColors } from '../engine/svgColoring';
+import { canvasToBlob, downloadBlob, drawCornerSignature, printImage, readThemeColors, shareOrCopyImage } from '../engine/svgColoring';
 import { ambientRain } from '../engine/audioEngine';
 import {
   createDebounced,
@@ -28,7 +28,7 @@ import {
   saveNamedDrawing,
   type SavedDrawingMeta,
 } from '../store/persistence';
-import { FOLD_OPTIONS, useStudioStore, type Folds } from '../store/useStudioStore';
+import { FOLD_OPTIONS, useStudioStore, type BrushStyle, type Folds } from '../store/useStudioStore';
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
 import { BreathingRing } from './BreathingRing';
@@ -48,6 +48,7 @@ interface StrokeRecord {
   folds: Folds;
   mirror: boolean;
   eraser: boolean;
+  style?: BrushStyle;
 }
 
 function drawSegments(
@@ -57,42 +58,63 @@ function drawSegments(
   size: number,
   color: string,
   eraser: boolean,
+  style: BrushStyle = 'smooth',
 ): void {
   if (!segments.length) return;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = size;
   if (eraser) {
     ctx.globalCompositeOperation = 'destination-out';
     ctx.strokeStyle = '#000';
     ctx.fillStyle = '#000';
+    ctx.lineWidth = size;
   } else {
     ctx.globalCompositeOperation = 'source-over';
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
+    ctx.lineWidth = size;
   }
 
-  for (const t of transforms) {
-    ctx.beginPath();
-    let hasPath = false;
-    for (const seg of segments) {
-      if (isDot(seg)) {
-        const p = applyTransform(t, seg.from, CENTER);
-        ctx.moveTo(p.x + size / 2, p.y);
-        ctx.arc(p.x, p.y, size / 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-      } else {
-        const a = applyTransform(t, seg.from, CENTER);
-        const c = applyTransform(t, seg.ctrl, CENTER);
-        const b = applyTransform(t, seg.to, CENTER);
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(c.x, c.y, b.x, b.y);
-        hasPath = true;
-      }
+  const passes: { widthMult: number; alpha: number; blur: number }[] =
+    !eraser && style === 'watercolor'
+      ? [
+          { widthMult: 1.85, alpha: 0.22, blur: size * 0.9 },
+          { widthMult: 1.25, alpha: 0.36, blur: size * 0.35 },
+          { widthMult: 0.85, alpha: 0.55, blur: 0 },
+        ]
+      : [{ widthMult: 1, alpha: 1, blur: 0 }];
+
+  for (const pass of passes) {
+    ctx.save();
+    ctx.lineWidth = size * pass.widthMult;
+    ctx.globalAlpha = pass.alpha;
+    if (pass.blur > 0) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = pass.blur;
     }
-    if (hasPath) ctx.stroke();
+    for (const t of transforms) {
+      ctx.beginPath();
+      let hasPath = false;
+      for (const seg of segments) {
+        if (isDot(seg)) {
+          const p = applyTransform(t, seg.from, CENTER);
+          ctx.moveTo(p.x + (size * pass.widthMult) / 2, p.y);
+          ctx.arc(p.x, p.y, (size * pass.widthMult) / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+        } else {
+          const a = applyTransform(t, seg.from, CENTER);
+          const c = applyTransform(t, seg.ctrl, CENTER);
+          const b = applyTransform(t, seg.to, CENTER);
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(c.x, c.y, b.x, b.y);
+          hasPath = true;
+        }
+      }
+      if (hasPath) ctx.stroke();
+    }
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -226,6 +248,8 @@ export function FreehandStudio() {
   const setBrushSize = useStudioStore((s) => s.setBrushSize);
   const brushOpacity = useStudioStore((s) => s.brushOpacity);
   const setBrushOpacity = useStudioStore((s) => s.setBrushOpacity);
+  const brushStyle = useStudioStore((s) => s.brushStyle);
+  const setBrushStyle = useStudioStore((s) => s.setBrushStyle);
   const guides = useStudioStore((s) => s.guides);
   const toggleGuides = useStudioStore((s) => s.toggleGuides);
   const eraser = useStudioStore((s) => s.eraser);
@@ -296,12 +320,12 @@ export function FreehandStudio() {
       const transforms = buildTransforms(stroke.folds, stroke.mirror);
       if (stroke.eraser) {
         artCtx.setTransform(scale, 0, 0, scale, 0, 0);
-        drawSegments(artCtx, segs, transforms, stroke.size, stroke.color, true);
+        drawSegments(artCtx, segs, transforms, stroke.size, stroke.color, true, 'smooth');
       } else {
         liveCtx.setTransform(1, 0, 0, 1, 0, 0);
         liveCtx.clearRect(0, 0, size, size);
         liveCtx.setTransform(scale, 0, 0, scale, 0, 0);
-        drawSegments(liveCtx, segs, transforms, stroke.size, stroke.color, false);
+        drawSegments(liveCtx, segs, transforms, stroke.size, stroke.color, false, stroke.style ?? 'smooth');
 
         artCtx.save();
         artCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -553,7 +577,7 @@ export function FreehandStudio() {
 
     const scale = backingRef.current / LOGICAL;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    drawSegments(ctx, segs, activeTransformsRef.current, stroke.size, stroke.color, stroke.eraser);
+    drawSegments(ctx, segs, activeTransformsRef.current, stroke.size, stroke.color, stroke.eraser, stroke.style ?? 'smooth');
   }, []);
 
   const scheduleFlush = useCallback(() => {
@@ -587,6 +611,7 @@ export function FreehandStudio() {
       folds: s.folds,
       mirror: s.mirror,
       eraser: s.eraser,
+      style: s.brushStyle,
     };
     activeStrokeRef.current = stroke;
     activeTransformsRef.current = buildTransforms(stroke.folds, stroke.mirror);
@@ -682,7 +707,7 @@ export function FreehandStudio() {
     const slug = activeDrawing
       ? `samaadhiya-${activeDrawing.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
       : 'samaadhiya-freehand';
-    const composeExport = async (background: string): Promise<Blob> => {
+    const composeExport = async (background: string, watermark = false): Promise<Blob> => {
       const art = artCanvasRef.current;
       if (!art) throw new Error('Canvas unavailable');
       const size = art.width;
@@ -694,10 +719,25 @@ export function FreehandStudio() {
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, size, size);
       ctx.drawImage(art, 0, 0);
+      if (watermark) {
+        const lightBg = background.toUpperCase() === '#FFFFFF' || background.toUpperCase() === '#F5F1E8';
+        drawCornerSignature(ctx, size, lightBg);
+      }
       return canvasToBlob(out);
     };
 
     setExportOptions([
+      {
+        id: 'share',
+        label: 'Share / Copy image',
+        hint: 'With subtle samaadhiya.com mark',
+        run: async () => {
+          const blob = await composeExport(readThemeColors().background, true);
+          const res = await shareOrCopyImage(blob, `${slug}.png`, activeDrawing?.title ?? 'Freehand Mandala');
+          if (res === 'copied') showToast('Image copied to clipboard');
+          else if (res === 'downloaded') showToast('Saved PNG image');
+        },
+      },
       {
         id: 'png',
         label: 'Download PNG',
@@ -807,6 +847,25 @@ export function FreehandStudio() {
             </IconButton>
             {brushMenuOpen && (
               <div className="glass fade-up absolute bottom-14 left-1/2 z-40 w-56 -translate-x-1/2 space-y-4 rounded-2xl p-4">
+                <div>
+                  <span className="text-xs text-muted">Brush feel</span>
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
+                    {(['smooth', 'watercolor'] as const).map((style) => (
+                      <button
+                        key={style}
+                        type="button"
+                        onClick={() => setBrushStyle(style)}
+                        className={`rounded-full px-3 py-1.5 text-xs capitalize transition-colors ${
+                          brushStyle === style
+                            ? 'bg-accent text-[#1A1918] font-medium'
+                            : 'bg-surface-2 text-muted hover:text-ink'
+                        }`}
+                      >
+                        {style}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <label className="block">
                   <span className="flex justify-between text-xs text-muted">
                     <span>Size</span>

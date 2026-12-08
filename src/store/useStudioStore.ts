@@ -4,8 +4,9 @@ import { DEFAULT_PALETTE_ID, getPalette, type Palette } from '../constants/palet
 import type { ExportOption } from '../types';
 
 export type Theme = 'dark' | 'light';
-export type FillTool = 'fill' | 'erase';
+export type FillTool = 'fill' | 'erase' | 'eyedropper';
 export type FillScope = 'single' | 'symmetric';
+export type BrushStyle = 'smooth' | 'watercolor';
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 export const FOLD_OPTIONS = [6, 8, 12, 16, 24] as const;
 export type Folds = (typeof FOLD_OPTIONS)[number];
@@ -27,6 +28,7 @@ interface StudioState {
   mirror: boolean;
   brushSize: number;
   brushOpacity: number;
+  brushStyle: BrushStyle;
   guides: boolean;
   eraser: boolean;
 
@@ -55,6 +57,7 @@ interface StudioState {
   toggleMirror: () => void;
   setBrushSize: (size: number) => void;
   setBrushOpacity: (opacity: number) => void;
+  setBrushStyle: (style: BrushStyle) => void;
   toggleGuides: () => void;
   setEraser: (eraser: boolean) => void;
   setExportOptions: (opts: ExportOption[]) => void;
@@ -82,6 +85,7 @@ export const useStudioStore = create<StudioState>()(
       mirror: true,
       brushSize: 5,
       brushOpacity: 0.9,
+      brushStyle: 'smooth',
       guides: true,
       eraser: false,
 
@@ -162,6 +166,7 @@ export const useStudioStore = create<StudioState>()(
       toggleMirror: () => set((s) => ({ mirror: !s.mirror })),
       setBrushSize: (brushSize) => set({ brushSize }),
       setBrushOpacity: (brushOpacity) => set({ brushOpacity }),
+      setBrushStyle: (brushStyle) => set({ brushStyle }),
       toggleGuides: () => set((s) => ({ guides: !s.guides })),
       setEraser: (eraser) => set({ eraser }),
       setExportOptions: (exportOptions) => set({ exportOptions }),
@@ -184,6 +189,7 @@ export const useStudioStore = create<StudioState>()(
         mirror: s.mirror,
         brushSize: s.brushSize,
         brushOpacity: s.brushOpacity,
+        brushStyle: s.brushStyle,
         guides: s.guides,
       }),
     },

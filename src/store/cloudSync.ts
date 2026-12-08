@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { getSupabase, hasPendingOrStoredAuth, isCloudConfigured } from '../lib/supabase';
 import type { Palette } from '../constants/palettes';
 import type { FillState } from '../types';
 import { loadAllSaved, saveFills } from './persistence';
@@ -17,12 +17,49 @@ interface CloudPaletteRow {
   updated_at: string;
 }
 
+let authUnsubscribe: (() => void) | null = null;
+let authListenerReady = false;
+let lastSyncedUserId: string | null = null;
+
 function redirectUrl(): string {
   return `${window.location.origin}${window.location.pathname}`;
 }
 
+async function ensureAuthListener(): Promise<void> {
+  if (authListenerReady || !isCloudConfigured) return;
+  const supabase = await getSupabase();
+  if (!supabase || authListenerReady) return;
+  authListenerReady = true;
+
+  const handleSession = (userId: string | null, email: string | null) => {
+    const store = useStudioStore.getState();
+    store.setAuthUser(userId, email);
+    if (userId && userId !== lastSyncedUserId) {
+      lastSyncedUserId = userId;
+      void syncAll();
+    } else if (!userId) {
+      lastSyncedUserId = null;
+      store.setSyncStatus('idle');
+    }
+  };
+
+  const { data } = await supabase.auth.getSession();
+  handleSession(data.session?.user?.id ?? null, data.session?.user?.email ?? null);
+
+  const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    handleSession(session?.user?.id ?? null, session?.user?.email ?? null);
+  });
+  authUnsubscribe = () => {
+    sub.subscription.unsubscribe();
+    authListenerReady = false;
+    authUnsubscribe = null;
+  };
+}
+
 export async function signInWithGoogle(): Promise<string | null> {
+  const supabase = await getSupabase();
   if (!supabase) return 'Cloud sync is not configured yet.';
+  await ensureAuthListener();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: redirectUrl() },
@@ -31,9 +68,11 @@ export async function signInWithGoogle(): Promise<string | null> {
 }
 
 export async function signInWithMagicLink(email: string): Promise<string | null> {
+  const supabase = await getSupabase();
   if (!supabase) return 'Cloud sync is not configured yet.';
   const clean = email.trim();
   if (!clean) return 'Please enter your email address.';
+  await ensureAuthListener();
   const { error } = await supabase.auth.signInWithOtp({
     email: clean,
     options: { emailRedirectTo: redirectUrl() },
@@ -42,6 +81,7 @@ export async function signInWithMagicLink(email: string): Promise<string | null>
 }
 
 export async function signOutCloud(): Promise<void> {
+  const supabase = await getSupabase();
   if (!supabase) return;
   await supabase.auth.signOut();
   const s = useStudioStore.getState();
@@ -51,7 +91,9 @@ export async function signOutCloud(): Promise<void> {
 
 export async function pushArtwork(artworkId: string, fills: FillState, updatedAt: number): Promise<void> {
   const { userId, setSyncStatus } = useStudioStore.getState();
-  if (!supabase || !userId) return;
+  if (!isCloudConfigured || !userId) return;
+  const supabase = await getSupabase();
+  if (!supabase) return;
   setSyncStatus('syncing');
   try {
     if (Object.keys(fills).length === 0) {
@@ -77,7 +119,9 @@ export async function pushArtwork(artworkId: string, fills: FillState, updatedAt
 
 export async function pushPalette(palette: Palette): Promise<void> {
   const { userId, setSyncStatus } = useStudioStore.getState();
-  if (!supabase || !userId) return;
+  if (!isCloudConfigured || !userId) return;
+  const supabase = await getSupabase();
+  if (!supabase) return;
   setSyncStatus('syncing');
   try {
     const { error } = await supabase.from('user_palettes').upsert(
@@ -99,7 +143,9 @@ export async function pushPalette(palette: Palette): Promise<void> {
 
 export async function removeCloudPalette(paletteId: string): Promise<void> {
   const { userId, setSyncStatus } = useStudioStore.getState();
-  if (!supabase || !userId) return;
+  if (!isCloudConfigured || !userId) return;
+  const supabase = await getSupabase();
+  if (!supabase) return;
   setSyncStatus('syncing');
   try {
     const { error } = await supabase.from('user_palettes').delete().eq('user_id', userId).eq('palette_id', paletteId);
@@ -113,7 +159,9 @@ export async function removeCloudPalette(paletteId: string): Promise<void> {
 /** Two-way smart merge by updatedAt timestamp for artworks and custom palettes. */
 export async function syncAll(): Promise<void> {
   const store = useStudioStore.getState();
-  if (!supabase || !store.userId) return;
+  if (!isCloudConfigured || !store.userId) return;
+  const supabase = await getSupabase();
+  if (!supabase) return;
   const userId = store.userId;
   store.setSyncStatus('syncing');
 
@@ -134,7 +182,6 @@ export async function syncAll(): Promise<void> {
     const toPushArts: { user_id: string; artwork_id: string; fills: FillState; updated_at: string }[] = [];
     let localChanged = false;
 
-    // Pull newer cloud artworks into localStorage
     for (const [id, cloud] of cloudMap) {
       const local = localArts[id];
       if (!local || cloud.updatedAt > local.updatedAt) {
@@ -142,7 +189,6 @@ export async function syncAll(): Promise<void> {
         localChanged = true;
       }
     }
-    // Push newer local artworks to Supabase
     for (const [id, local] of Object.entries(localArts)) {
       const cloud = cloudMap.get(id);
       if (!cloud || local.updatedAt > cloud.updatedAt) {
@@ -213,30 +259,16 @@ export async function syncAll(): Promise<void> {
   }
 }
 
-/** Subscribes to Supabase auth changes. Returns an unsubscribe callback. */
+/**
+ * Initializes Supabase auth only when an existing session or OAuth callback is detected,
+ * keeping the initial bundle light for local-first visitors.
+ */
 export function initCloudAuth(): () => void {
-  if (!supabase) return () => undefined;
-  let lastUserId: string | null = null;
-
-  const handleSession = (userId: string | null, email: string | null) => {
-    const store = useStudioStore.getState();
-    store.setAuthUser(userId, email);
-    if (userId && userId !== lastUserId) {
-      lastUserId = userId;
-      void syncAll();
-    } else if (!userId) {
-      lastUserId = null;
-      store.setSyncStatus('idle');
-    }
+  if (!isCloudConfigured) return () => undefined;
+  if (hasPendingOrStoredAuth()) {
+    void ensureAuthListener();
+  }
+  return () => {
+    authUnsubscribe?.();
   };
-
-  void supabase.auth.getSession().then(({ data }) => {
-    handleSession(data.session?.user?.id ?? null, data.session?.user?.email ?? null);
-  });
-
-  const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-    handleSession(session?.user?.id ?? null, session?.user?.email ?? null);
-  });
-
-  return () => sub.subscription.unsubscribe();
 }

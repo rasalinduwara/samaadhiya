@@ -1,0 +1,26 @@
+{
+  "name": "Samaadhiya — Mindful Mandala Arts",
+  "short_name": "Samaadhiya",
+  "description": "A calm, ad-free digital breathing room to color mindful mandalas or draw freely with radial symmetry.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1A1918",
+  "theme_color": "#1A1918",
+  "orientation": "any",
+  "categories": ["lifestyle", "entertainment", "graphics"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/samaadhiya-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

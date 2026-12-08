@@ -112,8 +112,23 @@ export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
+/** Draws an understated samaadhiya.com signature in the bottom-right corner of an exported canvas. */
+export function drawCornerSignature(ctx: CanvasRenderingContext2D, size: number, lightBg: boolean): void {
+  ctx.save();
+  ctx.font = `500 ${Math.round(size * 0.014)}px Georgia, "Times New Roman", serif`;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.fillStyle = lightBg ? 'rgba(44, 41, 38, 0.36)' : 'rgba(230, 225, 214, 0.36)';
+  ctx.fillText('samaadhiya.com', size - Math.round(size * 0.028), size - Math.round(size * 0.022));
+  ctx.restore();
+}
+
 /** Rasterizes an SVG string onto an offscreen canvas and returns a PNG blob. */
-export async function svgToPng(svgString: string, size: number): Promise<Blob> {
+export async function svgToPng(
+  svgString: string,
+  size: number,
+  opts: { watermark?: boolean; lightBg?: boolean } = {},
+): Promise<Blob> {
   const url = svgToObjectUrl(svgString);
   try {
     const img = await loadImage(url);
@@ -123,10 +138,44 @@ export async function svgToPng(svgString: string, size: number): Promise<Blob> {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas unsupported');
     ctx.drawImage(img, 0, 0, size, size);
+    if (opts.watermark) {
+      drawCornerSignature(ctx, size, Boolean(opts.lightBg));
+    }
     return await canvasToBlob(canvas);
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** Shares via Web Share API (mobile), copies to clipboard (desktop), or downloads as fallback. */
+export async function shareOrCopyImage(
+  blob: Blob,
+  filename: string,
+  title: string,
+): Promise<'shared' | 'copied' | 'downloaded'> {
+  const file = new File([blob], filename, { type: 'image/png' });
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      const canShareFiles =
+        typeof navigator.canShare === 'function' ? navigator.canShare({ files: [file] }) : false;
+      if (canShareFiles) {
+        await navigator.share({ title, text: `${title} — colored on samaadhiya.com`, files: [file] });
+        return 'shared';
+      }
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'shared';
+    }
+  }
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return 'copied';
+    } catch {
+      /* fall through to download */
+    }
+  }
+  downloadBlob(blob, filename);
+  return 'downloaded';
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

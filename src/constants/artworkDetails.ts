@@ -1,6 +1,25 @@
 import type { Category } from '../types';
 
-export type SoundscapeId = 'temple-bowls' | 'forest-chimes' | 'sacred-drone' | 'celestial-pad' | 'gentle-rain' | 'flow-harp';
+export type SoundscapeId =
+  | 'temple-bowls'
+  | 'forest-chimes'
+  | 'sacred-drone'
+  | 'celestial-pad'
+  | 'gentle-rain'
+  | 'flow-harp'
+  | 'koto-chimes'
+  | 'oud-fifths'
+  | 'tanpura-drone'
+  | 'marimba-breeze'
+  | 'aegean-lyre';
+
+export const COLLECTION_SOUNDSCAPE: Record<string, { id: SoundscapeId; name: string }> = {
+  japan: { id: 'koto-chimes', name: 'Koto Pentatonic & Bamboo' },
+  morocco: { id: 'oud-fifths', name: 'Warm Oud & Courtyard Fifths' },
+  india: { id: 'tanpura-drone', name: 'Sacred Tanpura & Sitar Harmonics' },
+  mexico: { id: 'marimba-breeze', name: 'Warm Marimba & Evening Breeze' },
+  greece: { id: 'aegean-lyre', name: 'Aegean Lyre & Sea Air' },
+};
 
 export interface ArtworkDetail {
   description: string;
@@ -29,6 +48,42 @@ const DESCRIPTIONS: Record<string, string> = {
   'puebla-ceramic-rosette': 'Ornate twelve-fold Talavera rosette with crowned blossoms, arches, and fine beaded rims.',
   'cycladic-sun': 'Sun-washed eight-fold Aegean rays framed by a classic Cycladic meander border.',
   'aegean-meander-ring': 'Sixteen-fold Greek-key meander corridors and radiating solar facets inspired by the Aegean.',
+
+  // Expanded World Collections
+  'seigaiha-wave': 'Overlapping Japanese ocean wave arcs radiating outward in calm eight-fold stillness.',
+  'kiku-chrysanthemum': 'Twelve-fold imperial chrysanthemum petals layered in serene autumn harmony.',
+  'kyoto-lantern': 'Soft paper-lantern arches and rounded garden scallops for an unhurried evening pause.',
+  'kumiko-lattice': 'Precision Japanese wooden kumiko joinery woven into twelve-fold geometric chambers.',
+  'shoji-blossom-vault': 'Intricate shoji lattice panels framing sixteen-fold cherry blossoms for deep focus.',
+  'imperial-mon-wheel': 'Heirloom Japanese family-crest geometry with cascading sakura petals and pearl rings.',
+
+  'riad-fountain': 'Tranquil courtyard fountain arches and gentle ripples inspired by Moroccan riads.',
+  'fez-star-medallion': 'Balanced eight-fold Fez ceramic starwork with clean diamond pockets and beaded rims.',
+  'atlas-archway': 'Twelve-fold horseshoe arches and mountain chevrons arranged in steady radial rhythm.',
+  'casablanca-mosaic': 'Hand-cut zellige star tessellations interwoven with pointed courtyard arches.',
+  'chefchaouen-bloom': 'Cool mountain-town floral starwork framed by sixteen-fold ceramic tiles and beads.',
+  'alhambra-star-vault': 'A monumental sixteen-fold star mosaic inspired by classical Moorish ceiling vaults.',
+
+  'diya-lamp-ring': 'Warm clay-lamp teardrops and gentle lotus petals celebrating quiet evening light.',
+  'jaipur-jharokha': 'Ornate ten-fold Rajasthani balcony arches and crowned stone tracery.',
+  'paisley-courtyard': 'Flowing teardrop motifs and scalloped courtyard borders crafted for calm focus.',
+  'temple-yantra-bloom': 'Twelve-fold sacred yantra triangles blooming outward through harmonic lotus petals.',
+  'varanasi-lotus-wheel': 'Ceremonial sixteen-fold river lotus tiers framed by temple arches and pearl garlands.',
+  'madurai-kolam-sanctum': 'Dense South Indian kolam weaves and woven geometric sanctuaries for deep immersion.',
+
+  'cempasuchil-petal': 'Generous marigold petals unfolding in warm, welcoming eight-fold symmetry.',
+  'oaxaca-sun-tile': 'Radiant ten-fold Oaxacan ceramic sunbeams ringed by hand-painted crowns.',
+  'papel-picado-ring': 'Delicate cut-paper chevrons, diamonds, and scalloped festoons arranged in a circle.',
+  'guadalajara-glaze': 'Twelve-fold glazed botanical petals and teardrop flourishes inspired by Jalisco pottery.',
+  'aztec-solar-stone': 'Sixteen-fold carved solar rays, stepped chevrons, and ceremonial geometric rings.',
+  'puebla-cathedral-tile': 'Heirloom Talavera dome tilework of crowned blossoms, arches, and fine trellis filigree.',
+
+  'olive-wreath': 'Peaceful eight-fold Mediterranean olive leaves and soft coastal scallops.',
+  'santorini-dome': 'Clean island arches and classical meander borders inspired by Cycladic chapels.',
+  'delphi-sun-disc': 'Twelve-fold Apolline sunbeams radiating calmly from a steady solar center.',
+  'minoan-rosette': 'Ancient Cretan palace rosettes interlaced with Aegean meanders and scalloped petals.',
+  'parthenon-frieze-wheel': 'Sixteen-fold classical temple meanders, carved arches, and crowned stone friezes.',
+  'aegean-compass-vault': 'An expansive sixteen-fold maritime sun compass ringed by Greek-key geometry.',
 
   // Gentle
   'lotus-dawn': 'Soft opening petals inspired by first light resting over a still pond.',
@@ -103,8 +158,8 @@ const DESCRIPTIONS: Record<string, string> = {
   'bamboo-sanctuary': 'Woven garden trellises layered with drooping leaves and blossoms for prolonged relaxation.',
 };
 
-export function getArtworkDetail(id: string, category: Category): ArtworkDetail {
-  const sc = CATEGORY_SOUNDSCAPE[category];
+export function getArtworkDetail(id: string, category: Category, collectionId?: string): ArtworkDetail {
+  const sc = (collectionId ? COLLECTION_SOUNDSCAPE[collectionId] : undefined) ?? CATEGORY_SOUNDSCAPE[category];
   return {
     description: DESCRIPTIONS[id] ?? 'A balanced radial mandala crafted for slow, mindful coloring.',
     soundscape: sc.id,

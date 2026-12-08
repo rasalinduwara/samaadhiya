@@ -6,8 +6,12 @@ import type { SoundscapeId } from '../constants/artworkDetails';
  * artwork shifts the root pitch deterministically so every piece feels unique.
  */
 
-// Gentle pentatonic intervals in semitones
+// Gentle pentatonic & regional scales in semitones
 const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16];
+const HIRAJOSHI = [0, 2, 3, 7, 8, 12, 14, 15]; // Japan (Koto)
+const HIJAZ_SOFT = [0, 1, 5, 7, 8, 12, 13, 17]; // Morocco (Oud fifths)
+const RAGA_KALYAN = [0, 2, 4, 6, 7, 9, 11, 12]; // India (Tanpura / Sitar)
+const AEGEAN_MODE = [0, 2, 4, 5, 7, 9, 12, 14]; // Greece (Lyre)
 // Soothing root frequencies (C3..A3 range)
 const ROOTS = [130.81, 146.83, 164.81, 174.61, 196.0, 220.0, 155.56];
 
@@ -318,6 +322,89 @@ class AmbientMusicEngine {
           overtoneVol: 0.02,
         });
       });
+    } else if (scene === 'koto-chimes') {
+      // Japan: Hirajoshi koto plucks + soft bamboo air
+      this.addNoiseBed(ctx, gain, stopNodes, this.brownBuf!, 'bandpass', 720, 0.8, 0.14);
+      this.addDrone(ctx, gain, stopNodes, root, 0.045, 'sine', 0.05);
+      scheduleLoop(1600, 3800, () => {
+        step = (step + 1 + Math.floor(Math.random() * 2)) % HIRAJOSHI.length;
+        const hz = semi(root * 2, HIRAJOSHI[step]!);
+        this.triggerNote(ctx, gain, hz, {
+          attack: 0.008,
+          decay: 2.8,
+          peak: 0.095,
+          type: 'triangle',
+          overtoneRatio: 2.0,
+          overtoneVol: 0.025,
+        });
+      });
+    } else if (scene === 'oud-fifths') {
+      // Morocco: warm oud fifths & resonant courtyard drone
+      this.addDrone(ctx, gain, stopNodes, root, 0.06, 'sine', 0.05);
+      this.addDrone(ctx, gain, stopNodes, semi(root, 7), 0.04, 'sine', 0.07);
+      this.addNoiseBed(ctx, gain, stopNodes, this.brownBuf!, 'lowpass', 480, 0.7, 0.12);
+      scheduleLoop(2000, 4400, () => {
+        const idx = Math.floor(Math.random() * HIJAZ_SOFT.length);
+        const hz = semi(root * 2, HIJAZ_SOFT[idx]!);
+        this.triggerNote(ctx, gain, hz, {
+          attack: 0.014,
+          decay: 3.1,
+          peak: 0.085,
+          type: 'triangle',
+          overtoneRatio: 1.5,
+          overtoneVol: 0.022,
+        });
+      });
+    } else if (scene === 'tanpura-drone') {
+      // India: classic Sa-Pa-Sa tanpura shimmer + gentle sitar overtones
+      this.addDrone(ctx, gain, stopNodes, root, 0.075, 'sine', 0.06);
+      this.addDrone(ctx, gain, stopNodes, semi(root, 7), 0.05, 'triangle', 0.08);
+      this.addDrone(ctx, gain, stopNodes, root * 2, 0.032, 'sine', 0.11);
+      scheduleLoop(2400, 5200, () => {
+        const idx = Math.floor(Math.random() * RAGA_KALYAN.length);
+        const hz = semi(root * 2, RAGA_KALYAN[idx]!);
+        this.triggerNote(ctx, gain, hz, {
+          attack: 0.25,
+          decay: 4.5,
+          peak: 0.065,
+          type: 'sine',
+          overtoneRatio: 2.01,
+          overtoneVol: 0.025,
+        });
+      });
+    } else if (scene === 'marimba-breeze') {
+      // Mexico: warm woody marimba pulses over soft courtyard breeze
+      this.addNoiseBed(ctx, gain, stopNodes, this.brownBuf!, 'lowpass', 580, 0.6, 0.16);
+      this.addDrone(ctx, gain, stopNodes, root, 0.05, 'sine', 0.05);
+      scheduleLoop(1500, 3400, () => {
+        step = (step + 1) % PENTATONIC.length;
+        const hz = semi(root * 2, PENTATONIC[step]!);
+        this.triggerNote(ctx, gain, hz, {
+          attack: 0.008,
+          decay: 1.9,
+          peak: 0.095,
+          type: 'sine',
+          overtoneRatio: 4.0,
+          overtoneVol: 0.015,
+        });
+      });
+    } else if (scene === 'aegean-lyre') {
+      // Greece: open Mediterranean lyre plucks + gentle coastal air
+      this.addNoiseBed(ctx, gain, stopNodes, this.brownBuf!, 'bandpass', 520, 0.5, 0.2);
+      this.addNoiseBed(ctx, gain, stopNodes, this.whiteBuf!, 'bandpass', 1800, 0.8, 0.016);
+      this.addDrone(ctx, gain, stopNodes, root, 0.045, 'sine', 0.05);
+      scheduleLoop(1700, 3900, () => {
+        const idx = Math.floor(Math.random() * AEGEAN_MODE.length);
+        const hz = semi(root * 2, AEGEAN_MODE[idx]!);
+        this.triggerNote(ctx, gain, hz, {
+          attack: 0.012,
+          decay: 3.0,
+          peak: 0.09,
+          type: 'triangle',
+          overtoneRatio: 2.0,
+          overtoneVol: 0.02,
+        });
+      });
     } else {
       // Minimalist / default: soft procedural rain + warm hum
       this.addNoiseBed(ctx, gain, stopNodes, this.brownBuf!, 'lowpass', 820, 0.6, 0.34);
@@ -343,6 +430,35 @@ class AmbientMusicEngine {
     }
 
     return { gain, stopNodes, timers };
+  }
+
+  /** Plays an ultra-soft kalimba/marimba tap note tuned to the active soundscape (only when audio is on). */
+  playTapNote(regionId: string, erase = false): void {
+    if (!this.playing || !this.ctx || !this.master) return;
+    const ctx = this.ctx;
+    const seed = hashSeed(this.seedKey);
+    const root = ROOTS[seed % ROOTS.length]!;
+    const scale =
+      this.scene === 'koto-chimes'
+        ? HIRAJOSHI
+        : this.scene === 'oud-fifths'
+          ? HIJAZ_SOFT
+          : this.scene === 'tanpura-drone'
+            ? RAGA_KALYAN
+            : this.scene === 'aegean-lyre'
+              ? AEGEAN_MODE
+              : PENTATONIC;
+    const idx = hashSeed(regionId) % scale.length;
+    const octave = erase ? 1 : 2;
+    const hz = semi(root * octave, scale[idx]!);
+    this.triggerNote(ctx, this.master, hz, {
+      attack: 0.006,
+      decay: erase ? 0.35 : 0.75,
+      peak: erase ? 0.04 : 0.075,
+      type: erase ? 'sine' : 'triangle',
+      overtoneRatio: 2.0,
+      overtoneVol: 0.012,
+    });
   }
 
   /** Sets the active artwork's soundscape; crossfades smoothly if already playing. */

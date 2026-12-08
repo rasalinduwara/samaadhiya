@@ -58,7 +58,7 @@ function ArtworkCard({
   index: number;
 }) {
   const progress = progressOf(art, saved);
-  const detail = getArtworkDetail(art.id, art.category);
+  const detail = getArtworkDetail(art.id, art.category, art.collectionId);
   const label = getArtworkAccessibleLabel(art, collection);
   return (
     <Link
@@ -123,7 +123,10 @@ export function GalleryView({ countryId }: { countryId?: string } = {}) {
 
   const daily = useMemo(() => (artworks ? pickDailyMandala(artworks) : undefined), [artworks]);
   const dailyCollection = daily ? collectionMap.get(daily.collectionId) : undefined;
-  const dailyDetail = useMemo(() => (daily ? getArtworkDetail(daily.id, daily.category) : undefined), [daily]);
+  const dailyDetail = useMemo(
+    () => (daily ? getArtworkDetail(daily.id, daily.category, daily.collectionId) : undefined),
+    [daily],
+  );
   const hasSaved = Object.keys(saved).length > 0;
 
   useEffect(() => {

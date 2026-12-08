@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Eye } from 'lucide-react';
 import { useStudioStore } from './store/useStudioStore';
@@ -6,11 +6,25 @@ import { initCloudAuth } from './store/cloudSync';
 import { useCatalog } from './hooks/useCatalog';
 import { ambientRain } from './engine/audioEngine';
 import { GalleryView } from './components/GalleryView';
-import { SvgColoringStudio } from './components/SvgColoringStudio';
-import { FreehandStudio } from './components/FreehandStudio';
-import { PrivacyPage, TermsPage } from './components/LegalPage';
 import { LogoMark } from './components/Logo';
 import { SeoHead } from './components/SeoHead';
+
+const SvgColoringStudio = lazy(() =>
+  import('./components/SvgColoringStudio').then((m) => ({ default: m.SvgColoringStudio })),
+);
+const FreehandStudio = lazy(() =>
+  import('./components/FreehandStudio').then((m) => ({ default: m.FreehandStudio })),
+);
+const TermsPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.PrivacyPage })));
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-bg">
+      <LogoMark size={64} className="slow-spin opacity-60" />
+    </div>
+  );
+}
 
 function CollectionRoute() {
   const { countryId } = useParams<{ countryId: string }>();
@@ -47,11 +61,7 @@ function ArtworkRoute() {
     );
   }
 
-  return (
-    <div className="flex min-h-dvh items-center justify-center">
-      <LogoMark size={64} className="slow-spin opacity-60" />
-    </div>
-  );
+  return <RouteFallback />;
 }
 
 export function App() {
@@ -110,7 +120,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [isStudioRoute]);
 
-  // Initialize optional Supabase auth & cloud sync listener
+  // Initialize optional Supabase auth & cloud sync listener (lazy-loaded only if needed)
   useEffect(() => initCloudAuth(), []);
 
   // Stop procedural audio cleanly on unmount
@@ -118,15 +128,17 @@ export function App() {
 
   return (
     <div className={zen ? 'zen' : ''}>
-      <Routes>
-        <Route path="/" element={<GalleryView />} />
-        <Route path="/studio" element={<FreehandStudio />} />
-        <Route path="/collections/:countryId" element={<CollectionRoute />} />
-        <Route path="/art/:artworkId" element={<ArtworkRoute />} />
-        <Route path="/terms" element={<TermsPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<GalleryView />} />
+          <Route path="/studio" element={<FreehandStudio />} />
+          <Route path="/collections/:countryId" element={<CollectionRoute />} />
+          <Route path="/art/:artworkId" element={<ArtworkRoute />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
 
       {zen && isStudioRoute && (
         <button
