@@ -79,7 +79,7 @@ const collectionMap = new Map(collections.map((c) => [c.id, c]));
 
 let count = 0;
 
-// 1. /studio
+// 1. /studio & /create
 writeRoute(
   '/studio',
   renderHtml(template, {
@@ -100,7 +100,27 @@ writeRoute(
     },
   }),
 );
-count++;
+writeRoute(
+  '/create',
+  renderHtml(template, {
+    title: 'Custom Mandala Generator — Create & Color Online | Samaadhiya',
+    description:
+      'Generate your own one-of-a-kind fillable mandala with 6 to 24 radial axes, custom detail levels, and botanical or geometric motifs — free and ad-free.',
+    pathname: '/create',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'Samaadhiya Custom Mandala Generator',
+      url: `${SITE_URL}/create`,
+      applicationCategory: 'DesignApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      image: DEFAULT_OG_IMAGE,
+    },
+  }),
+);
+count += 2;
 
 // 2. /terms and /privacy
 writeRoute(

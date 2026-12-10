@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brush, Clock, Globe, Heart, Music, Sparkles } from 'lucide-react';
+import { ArrowRight, Brush, Clock, Compass, Feather, Globe, Heart, Moon, Music, Sparkles, Wand2 } from 'lucide-react';
 import type { ArtworkMeta, Tier, WorldCollection } from '../types';
 import { TIER_INFO, TIER_ORDER } from '../types';
 import { getArtworkDetail } from '../constants/artworkDetails';
@@ -156,6 +156,22 @@ export function GalleryView({ countryId }: { countryId?: string } = {}) {
       .map(([id]) => id);
     return ids.map((id) => artworks.find((a) => a.id === id)).find((a) => a && progressOf(a, saved[a.id]) < 100);
   }, [artworks, saved]);
+
+  // 1-Tap Mood Entry picks — deterministic per calendar day so each mood feels fresh yet steady
+  const moodPicks = useMemo(() => {
+    if (!artworks || artworks.length === 0) return null;
+    const daySeed = Math.floor(Date.now() / 86_400_000);
+    const pickFrom = (pool: ArtworkMeta[], offset: number) =>
+      pool.length ? pool[(daySeed + offset) % pool.length] : artworks[0];
+    const gentle = artworks.filter((a) => a.tier === 'gentle');
+    const deep = artworks.filter((a) => a.tier === 'deep-focus');
+    const evening = artworks.filter((a) => a.category === 'celestial' || a.tier === 'balanced');
+    return {
+      unwind: pickFrom(gentle, 1)!,
+      deepFocus: pickFrom(deep, 3)!,
+      evening: pickFrom(evening, 5)!,
+    };
+  }, [artworks]);
 
   const collectionJsonLd = useMemo(
     () => (activeCollection ? buildCollectionJsonLd(activeCollection, collectionArtworks) : undefined),
@@ -366,6 +382,52 @@ export function GalleryView({ countryId }: { countryId?: string } = {}) {
                   </ul>
                 </div>
               )}
+            </div>
+          </section>
+        )}
+
+        {/* 1-Tap Mood Entry (home only — zero-decision entry for stressed visitors) */}
+        {!isCollectionPage && moodPicks && (
+          <section className="mt-8" aria-label="Quick start by mood">
+            <div className="no-scrollbar -mx-4 flex items-center gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+              <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.22em] text-faint">
+                Begin by mood
+              </span>
+              <Link
+                to={`/art/${moodPicks.unwind.id}`}
+                className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs text-ink transition-colors hover:bg-surface-2"
+              >
+                <Feather size={13} className="text-accent" />
+                <span>5-Min Unwind</span>
+              </Link>
+              <Link
+                to={`/art/${moodPicks.deepFocus.id}`}
+                className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs text-ink transition-colors hover:bg-surface-2"
+              >
+                <Compass size={13} className="text-accent" />
+                <span>Deep Focus</span>
+              </Link>
+              <Link
+                to={`/art/${moodPicks.evening.id}`}
+                className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs text-ink transition-colors hover:bg-surface-2"
+              >
+                <Moon size={13} className="text-accent" />
+                <span>Evening Wind-Down</span>
+              </Link>
+              <Link
+                to="/studio"
+                className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs text-ink transition-colors hover:bg-surface-2"
+              >
+                <Brush size={13} className="text-accent" />
+                <span>Creative Flow</span>
+              </Link>
+              <Link
+                to="/create"
+                className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs text-ink transition-colors hover:bg-surface-2"
+              >
+                <Wand2 size={13} className="text-accent" />
+                <span>Generate Your Own</span>
+              </Link>
             </div>
           </section>
         )}

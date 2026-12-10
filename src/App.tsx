@@ -15,6 +15,9 @@ const SvgColoringStudio = lazy(() =>
 const FreehandStudio = lazy(() =>
   import('./components/FreehandStudio').then((m) => ({ default: m.FreehandStudio })),
 );
+const MandalaCreatorStudio = lazy(() =>
+  import('./components/MandalaCreatorStudio').then((m) => ({ default: m.MandalaCreatorStudio })),
+);
 const TermsPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 
@@ -71,7 +74,10 @@ export function App() {
   const zen = useStudioStore((s) => s.zen);
   const setZen = useStudioStore((s) => s.setZen);
 
-  const isStudioRoute = location.pathname === '/studio' || location.pathname.startsWith('/art/');
+  const isStudioRoute =
+    location.pathname === '/studio' ||
+    location.pathname === '/create' ||
+    location.pathname.startsWith('/art/');
 
   // Redirect legacy hash links (#/draw, #/color/:id) smoothly to clean URLs
   useEffect(() => {
@@ -132,6 +138,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<GalleryView />} />
           <Route path="/studio" element={<FreehandStudio />} />
+          <Route path="/create" element={<MandalaCreatorStudio />} />
           <Route path="/collections/:countryId" element={<CollectionRoute />} />
           <Route path="/art/:artworkId" element={<ArtworkRoute />} />
           <Route path="/terms" element={<TermsPage />} />

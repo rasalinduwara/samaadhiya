@@ -16,7 +16,15 @@ import {
 } from 'lucide-react';
 import { buildTransforms, applyTransform, type Point, type Transform2D } from '../engine/symmetry';
 import { StrokeSmoother, isDot, smoothStroke, type QuadSegment } from '../engine/smoothing';
-import { canvasToBlob, downloadBlob, drawCornerSignature, printImage, readThemeColors, shareOrCopyImage } from '../engine/svgColoring';
+import {
+  canvasToBlob,
+  canvasToWallpaperBlob,
+  downloadBlob,
+  drawCornerSignature,
+  printImage,
+  readThemeColors,
+  shareOrCopyImage,
+} from '../engine/svgColoring';
 import { ambientRain } from '../engine/audioEngine';
 import {
   createDebounced,
@@ -743,6 +751,32 @@ export function FreehandStudio() {
         label: 'Download PNG',
         hint: 'High resolution · current theme',
         run: async () => downloadBlob(await composeExport(readThemeColors().background), `${slug}.png`),
+      },
+      {
+        id: 'wallpaper-phone',
+        label: 'Phone wallpaper (9:16)',
+        hint: '1170 × 2532 · lock-screen ready',
+        run: async () => {
+          const art = artCanvasRef.current;
+          if (!art) return;
+          downloadBlob(
+            await canvasToWallpaperBlob(art, 'phone', readThemeColors().background),
+            `${slug}-phone-wallpaper.png`,
+          );
+        },
+      },
+      {
+        id: 'wallpaper-desktop',
+        label: 'Desktop wallpaper (16:9)',
+        hint: '2560 × 1440 · widescreen',
+        run: async () => {
+          const art = artCanvasRef.current;
+          if (!art) return;
+          downloadBlob(
+            await canvasToWallpaperBlob(art, 'desktop', readThemeColors().background),
+            `${slug}-desktop-wallpaper.png`,
+          );
+        },
       },
       {
         id: 'print-png',

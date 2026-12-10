@@ -14,6 +14,7 @@ import {
   readThemeColors,
   shareOrCopyImage,
   svgToPng,
+  svgToWallpaperPng,
   type ParsedArtwork,
 } from '../engine/svgColoring';
 import { createDebounced, loadFills, saveFills } from '../store/persistence';
@@ -421,6 +422,28 @@ export function SvgColoringStudio({
         label: 'Download PNG',
         hint: '2400 × 2400 · current theme',
         run: async () => downloadBlob(await render(), `${slug}.png`),
+      },
+      {
+        id: 'wallpaper-phone',
+        label: 'Phone wallpaper (9:16)',
+        hint: '1170 × 2532 · lock-screen ready',
+        run: async () => {
+          const colors = readThemeColors();
+          const markup = markupRef.current || (await fetchArtworkSvg(artwork.file));
+          const svg = buildStaticSvg(markup, fillsRef.current, { ...colors, background: 'transparent' }, { size: 1200, padding: 20 });
+          downloadBlob(await svgToWallpaperPng(svg, 'phone', colors.background), `${slug}-phone-wallpaper.png`);
+        },
+      },
+      {
+        id: 'wallpaper-desktop',
+        label: 'Desktop wallpaper (16:9)',
+        hint: '2560 × 1440 · widescreen',
+        run: async () => {
+          const colors = readThemeColors();
+          const markup = markupRef.current || (await fetchArtworkSvg(artwork.file));
+          const svg = buildStaticSvg(markup, fillsRef.current, { ...colors, background: 'transparent' }, { size: 1400, padding: 20 });
+          downloadBlob(await svgToWallpaperPng(svg, 'desktop', colors.background), `${slug}-desktop-wallpaper.png`);
+        },
       },
       {
         id: 'print-color',

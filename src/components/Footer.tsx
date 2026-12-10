@@ -20,6 +20,12 @@ export function Footer() {
         <span aria-hidden="true" className="opacity-40">
           ·
         </span>
+        <Link to="/create" className="transition-colors hover:text-ink">
+          Generate Mandala
+        </Link>
+        <span aria-hidden="true" className="opacity-40">
+          ·
+        </span>
         <Link to="/privacy" className="transition-colors hover:text-ink">
           Privacy
         </Link>

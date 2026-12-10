@@ -39,6 +39,7 @@ const artworks = Array.isArray(catalog.artworks) ? catalog.artworks : [];
 const entries = [
   { loc: `${SITE_URL}/`, changefreq: 'weekly', priority: '1.0' },
   { loc: `${SITE_URL}/studio`, changefreq: 'monthly', priority: '0.9' },
+  { loc: `${SITE_URL}/create`, changefreq: 'monthly', priority: '0.9' },
   ...collections.map((col) => ({
     loc: `${SITE_URL}/collections/${encodeURIComponent(col.id)}`,
     changefreq: 'weekly',

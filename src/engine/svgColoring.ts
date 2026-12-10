@@ -113,14 +113,84 @@ export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /** Draws an understated samaadhiya.com signature in the bottom-right corner of an exported canvas. */
-export function drawCornerSignature(ctx: CanvasRenderingContext2D, size: number, lightBg: boolean): void {
+export function drawCornerSignature(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  lightBg: boolean,
+  height: number = width,
+): void {
+  const ref = Math.min(width, height);
   ctx.save();
-  ctx.font = `500 ${Math.round(size * 0.014)}px Georgia, "Times New Roman", serif`;
+  ctx.font = `500 ${Math.round(ref * 0.015)}px Georgia, "Times New Roman", serif`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'bottom';
-  ctx.fillStyle = lightBg ? 'rgba(44, 41, 38, 0.36)' : 'rgba(230, 225, 214, 0.36)';
-  ctx.fillText('samaadhiya.com', size - Math.round(size * 0.028), size - Math.round(size * 0.022));
+  ctx.fillStyle = lightBg ? 'rgba(44, 41, 38, 0.34)' : 'rgba(230, 225, 214, 0.34)';
+  ctx.fillText('samaadhiya.com', width - Math.round(ref * 0.032), height - Math.round(ref * 0.026));
   ctx.restore();
+}
+
+export type WallpaperPreset = 'phone' | 'desktop';
+
+const WALLPAPER_DIMS: Record<WallpaperPreset, { width: number; height: number; artScale: number; yOffsetRatio: number }> = {
+  // 9:16 mobile lock screen — mandala sits gently below the top clock area
+  phone: { width: 1170, height: 2532, artScale: 0.84, yOffsetRatio: 0.56 },
+  // 16:9 desktop widescreen — balanced centered sanctuary
+  desktop: { width: 2560, height: 1440, artScale: 0.78, yOffsetRatio: 0.5 },
+};
+
+function isLightHex(hex: string): boolean {
+  const clean = hex.trim().toUpperCase();
+  return clean === '#FFFFFF' || clean === '#F5F1E8' || clean === '#FAF6EE';
+}
+
+/** Rasterizes an SVG string onto a Phone (9:16) or Desktop (16:9) wallpaper PNG blob. */
+export async function svgToWallpaperPng(
+  svgString: string,
+  preset: WallpaperPreset,
+  background: string,
+): Promise<Blob> {
+  const { width, height, artScale, yOffsetRatio } = WALLPAPER_DIMS[preset];
+  const url = svgToObjectUrl(svgString);
+  try {
+    const img = await loadImage(url);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unsupported');
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+    const artSize = Math.round(Math.min(width, height) * artScale);
+    const x = Math.round((width - artSize) / 2);
+    const y = Math.round(height * yOffsetRatio - artSize / 2);
+    ctx.drawImage(img, x, y, artSize, artSize);
+    drawCornerSignature(ctx, width, isLightHex(background), height);
+    return await canvasToBlob(canvas);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Composites a square freehand canvas onto a Phone (9:16) or Desktop (16:9) wallpaper PNG blob. */
+export async function canvasToWallpaperBlob(
+  sourceCanvas: HTMLCanvasElement,
+  preset: WallpaperPreset,
+  background: string,
+): Promise<Blob> {
+  const { width, height, artScale, yOffsetRatio } = WALLPAPER_DIMS[preset];
+  const out = document.createElement('canvas');
+  out.width = width;
+  out.height = height;
+  const ctx = out.getContext('2d');
+  if (!ctx) throw new Error('Canvas unsupported');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+  const artSize = Math.round(Math.min(width, height) * artScale);
+  const x = Math.round((width - artSize) / 2);
+  const y = Math.round(height * yOffsetRatio - artSize / 2);
+  ctx.drawImage(sourceCanvas, x, y, artSize, artSize);
+  drawCornerSignature(ctx, width, isLightHex(background), height);
+  return canvasToBlob(out);
 }
 
 /** Rasterizes an SVG string onto an offscreen canvas and returns a PNG blob. */
