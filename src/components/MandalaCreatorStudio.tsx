@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import {
+  Check,
   CircleDot,
   Dices,
   Eraser,
   Flower2,
+  FolderOpen,
   Maximize,
   PaintBucket,
   Pipette,
   Redo2,
+  Save,
   SlidersHorizontal,
   Trash2,
   Undo2,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -33,10 +37,17 @@ import {
   printImage,
   readThemeColors,
   shareOrCopyImage,
+  svgToObjectUrl,
   svgToPng,
   svgToWallpaperPng,
   type ParsedArtwork,
 } from '../engine/svgColoring';
+import {
+  deleteSavedCustomMandala,
+  loadSavedCustomMandalas,
+  saveCustomMandalaItem,
+  type SavedCustomMandala,
+} from '../store/persistence';
 import { ambientRain } from '../engine/audioEngine';
 import { useStudioStore } from '../store/useStudioStore';
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
@@ -52,6 +63,25 @@ const EXPORT_SIZE = 2400;
 interface SavedCustomState {
   params: GeneratorParams;
   fills: FillState;
+  activeId?: string | null;
+  activeTitle?: string | null;
+}
+
+function CustomMandalaThumb({ item }: { item: SavedCustomMandala }) {
+  const theme = useStudioStore((s) => s.theme);
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const gen = generateCustomMandala(item.params);
+    const colors = { ...readThemeColors(), background: 'transparent' };
+    const staticSvg = buildStaticSvg(gen.svg, item.fills, colors, { size: 320, padding: 12 });
+    const objUrl = svgToObjectUrl(staticSvg);
+    setUrl(objUrl);
+    return () => URL.revokeObjectURL(objUrl);
+  }, [item.params, item.fills, theme]);
+
+  if (!url) return <div className="h-full w-full rounded-full bg-surface-2" />;
+  return <img src={url} alt={item.title} className="h-full w-full object-contain" draggable={false} />;
 }
 
 const DEFAULT_PARAMS: GeneratorParams = {
@@ -64,21 +94,32 @@ const DEFAULT_PARAMS: GeneratorParams = {
 function loadCustomState(): SavedCustomState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { params: DEFAULT_PARAMS, fills: {} };
+    if (!raw) return { params: DEFAULT_PARAMS, fills: {}, activeId: null, activeTitle: null };
     const parsed = JSON.parse(raw) as Partial<SavedCustomState>;
     if (parsed && parsed.params && typeof parsed.params.symmetry === 'number') {
-      return { params: parsed.params, fills: parsed.fills ?? {} };
+      return {
+        params: parsed.params,
+        fills: parsed.fills ?? {},
+        activeId: parsed.activeId ?? null,
+        activeTitle: parsed.activeTitle ?? null,
+      };
     }
   } catch {
     /* ignore */
   }
-  return { params: DEFAULT_PARAMS, fills: {} };
+  return { params: DEFAULT_PARAMS, fills: {}, activeId: null, activeTitle: null };
 }
 
 export function MandalaCreatorStudio() {
   const initial = useMemo(() => loadCustomState(), []);
   const [params, setParams] = useState<GeneratorParams>(initial.params);
   const [fills, setFills] = useState<FillState>(initial.fills);
+  const [activeSavedId, setActiveSavedId] = useState<string | null>(initial.activeId ?? null);
+  const [activeSavedTitle, setActiveSavedTitle] = useState<string | null>(initial.activeTitle ?? null);
+  const [savedList, setSavedList] = useState<SavedCustomMandala[]>(() => loadSavedCustomMandalas());
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [titleInput, setTitleInput] = useState('');
   const [controlsOpen, setControlsOpen] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -112,14 +153,29 @@ export function MandalaCreatorStudio() {
     ambientRain.setScene('sacred-drone', `custom-${params.motif}-${params.seed}`);
   }, [params.motif, params.seed]);
 
-  // Persist params + fills locally
+  // Persist active working mandala + keep active saved item synced when coloring
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ params, fills }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ params, fills, activeId: activeSavedId, activeTitle: activeSavedTitle }),
+      );
     } catch {
       /* ignore quota errors */
     }
-  }, [params, fills]);
+    if (activeSavedId && activeSavedTitle) {
+      setSavedList(
+        saveCustomMandalaItem({
+          id: activeSavedId,
+          title: activeSavedTitle,
+          params,
+          fills,
+          regionCount: generated.regionCount,
+          updatedAt: Date.now(),
+        }),
+      );
+    }
+  }, [params, fills, activeSavedId, activeSavedTitle, generated.regionCount]);
 
   // Close controls popover on outside click
   useEffect(() => {
@@ -168,12 +224,66 @@ export function MandalaCreatorStudio() {
 
   const updateParams = (patch: Partial<GeneratorParams>) => {
     setParams((p) => ({ ...p, ...patch }));
+    setActiveSavedId(null);
+    setActiveSavedTitle(null);
     pastRef.current = [];
     futureRef.current = [];
     fillsRef.current = {};
     setFills({});
     zoomRef.current?.resetTransform();
     bump();
+  };
+
+  const openSaveDialog = useCallback(() => {
+    const defaultName =
+      activeSavedTitle ?? `${MOTIF_LABELS[params.motif].split(' ')[0]} ${params.symmetry}-Fold`;
+    setTitleInput(defaultName);
+    setControlsOpen(false);
+    setLibraryOpen(false);
+    setSaveDialogOpen(true);
+  }, [activeSavedTitle, params.motif, params.symmetry]);
+
+  const confirmSave = (saveAsNew = false) => {
+    const cleanTitle = titleInput.trim() || `${MOTIF_LABELS[params.motif].split(' ')[0]} ${params.symmetry}-Fold`;
+    const id = !saveAsNew && activeSavedId ? activeSavedId : `cm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const next = saveCustomMandalaItem({
+      id,
+      title: cleanTitle,
+      params,
+      fills: fillsRef.current,
+      regionCount: generated.regionCount,
+      updatedAt: Date.now(),
+    });
+    setSavedList(next);
+    setActiveSavedId(id);
+    setActiveSavedTitle(cleanTitle);
+    setSaveDialogOpen(false);
+    showToast(`Saved “${cleanTitle}”`);
+  };
+
+  const openSavedItem = (item: SavedCustomMandala) => {
+    setParams(item.params);
+    pastRef.current = [];
+    futureRef.current = [];
+    fillsRef.current = item.fills;
+    setFills(item.fills);
+    setActiveSavedId(item.id);
+    setActiveSavedTitle(item.title);
+    setLibraryOpen(false);
+    setControlsOpen(false);
+    zoomRef.current?.resetTransform();
+    bump();
+    showToast(`Opened “${item.title}”`);
+  };
+
+  const removeSavedItem = (id: string) => {
+    const next = deleteSavedCustomMandala(id);
+    setSavedList(next);
+    if (activeSavedId === id) {
+      setActiveSavedId(null);
+      setActiveSavedTitle(null);
+    }
+    showToast('Removed from saved mandalas');
   };
 
   const shuffleVariation = () => {
@@ -342,8 +452,16 @@ export function MandalaCreatorStudio() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape' && (saveDialogOpen || libraryOpen)) {
+        setSaveDialogOpen(false);
+        setLibraryOpen(false);
+        return;
+      }
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        openSaveDialog();
+      } else if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
       } else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
@@ -364,7 +482,7 @@ export function MandalaCreatorStudio() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo]);
+  }, [undo, redo, saveDialogOpen, libraryOpen, openSaveDialog]);
 
   // Export options (including Share/Copy + Phone/Desktop Wallpapers + Print)
   useEffect(() => {
@@ -466,7 +584,7 @@ export function MandalaCreatorStudio() {
 
       <TopUtilityBar
         studio
-        title="Custom Mandala"
+        title={activeSavedTitle ?? 'Custom Mandala'}
         subtitle={`${params.symmetry}-fold · ${DETAIL_LABELS[params.detail]} · ${generated.regionCount} regions`}
         description="Tune symmetry, detail, and motif to generate an infinite stream of unique, fillable vector mandalas."
         soundscapeName="Harmonic Crystal Drone"
@@ -623,6 +741,20 @@ export function MandalaCreatorStudio() {
           <IconButton label="New random variation" onClick={shuffleVariation}>
             <Dices size={17} />
           </IconButton>
+          <IconButton label="Save generated mandala (Ctrl+S)" active={Boolean(activeSavedId)} onClick={openSaveDialog}>
+            <Save size={17} />
+          </IconButton>
+          <IconButton
+            label={`Saved generated mandalas (${savedList.length})`}
+            active={libraryOpen}
+            onClick={() => {
+              setControlsOpen(false);
+              setSaveDialogOpen(false);
+              setLibraryOpen((o) => !o);
+            }}
+          >
+            <FolderOpen size={17} />
+          </IconButton>
 
           <DockDivider />
 
@@ -658,6 +790,152 @@ export function MandalaCreatorStudio() {
           </IconButton>
         </DockGroup>
       </FloatingDock>
+
+      {/* Save Generated Mandala Dialog */}
+      {saveDialogOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) setSaveDialogOpen(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Save generated mandala"
+        >
+          <div className="glass fade-up w-full max-w-sm rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-2xl text-ink">Save Mandala</h2>
+              <button
+                type="button"
+                onClick={() => setSaveDialogOpen(false)}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              Saves both this generated geometry ({params.symmetry}-fold · {generated.regionCount} regions) and your
+              current colors on this device.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                confirmSave(false);
+              }}
+              className="mt-4 space-y-4"
+            >
+              <input
+                type="text"
+                autoFocus
+                maxLength={48}
+                value={titleInput}
+                onChange={(e) => setTitleInput(e.target.value)}
+                placeholder="Name your mandala"
+                className="w-full rounded-2xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+              />
+              <div className="flex items-center justify-end gap-2">
+                {activeSavedId && (
+                  <button
+                    type="button"
+                    onClick={() => confirmSave(true)}
+                    className="rounded-full bg-surface-2 px-4 py-2 text-xs text-muted transition-colors hover:text-ink"
+                  >
+                    Save as new
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-xs font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+                >
+                  <Check size={14} /> {activeSavedId ? 'Update' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Saved Generated Mandalas Library */}
+      {libraryOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) setLibraryOpen(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Saved generated mandalas"
+        >
+          <div className="glass fade-up flex max-h-[82vh] w-full max-w-lg flex-col rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-serif text-2xl text-ink">Saved Mandalas</h2>
+                <p className="text-xs text-muted">
+                  {savedList.length === 0
+                    ? 'Your saved custom mandalas will appear here.'
+                    : `${savedList.length} saved on this device`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(false)}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {savedList.length === 0 ? (
+              <div className="my-10 text-center text-sm text-muted">
+                Tap the <span className="text-ink">Save</span> icon whenever you generate a pattern you love.
+              </div>
+            ) : (
+              <div className="mt-5 grid grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3">
+                {savedList.map((item) => {
+                  const pct = Math.min(
+                    100,
+                    Math.round((Object.keys(item.fills).length / Math.max(1, item.regionCount)) * 100),
+                  );
+                  const isCurrent = activeSavedId === item.id;
+                  return (
+                    <div
+                      key={item.id}
+                      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-surface p-3 transition-colors ${
+                        isCurrent ? 'border-accent' : 'border-line hover:bg-surface-2'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openSavedItem(item)}
+                        className="flex flex-1 flex-col text-left"
+                      >
+                        <div className="aspect-square w-full p-1">
+                          <CustomMandalaThumb item={item} />
+                        </div>
+                        <p className="mt-2 truncate font-serif text-base leading-tight text-ink">{item.title}</p>
+                        <p className="mt-0.5 text-[11px] text-faint">
+                          {item.params.symmetry}-fold · {pct}% colored
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeSavedItem(item.id)}
+                        aria-label={`Delete ${item.title}`}
+                        title="Delete"
+                        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-bg/80 text-muted opacity-0 transition-opacity hover:text-accent group-hover:opacity-100 focus:opacity-100"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

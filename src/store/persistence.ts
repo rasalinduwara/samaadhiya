@@ -1,4 +1,5 @@
 import type { FillState } from '../types';
+import type { GeneratorParams } from '../engine/mandalaGenerator';
 
 const ART_PREFIX = 'samaadhiya_art_';
 
@@ -164,6 +165,52 @@ export async function deleteNamedDrawing(id: string): Promise<SavedDrawingMeta[]
   const next = loadDrawingList().filter((d) => d.id !== id);
   try {
     localStorage.setItem(DRAWINGS_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  return next;
+}
+
+// ---------------------------------------------------------------------------
+// Saved Generated Mandalas (params + fills in localStorage — tiny JSON)
+// ---------------------------------------------------------------------------
+const CUSTOM_MANDALAS_KEY = 'samaadhiya_saved_custom_mandalas_v1';
+
+export interface SavedCustomMandala {
+  id: string;
+  title: string;
+  params: GeneratorParams;
+  fills: FillState;
+  regionCount: number;
+  updatedAt: number;
+}
+
+export function loadSavedCustomMandalas(): SavedCustomMandala[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_MANDALAS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as SavedCustomMandala[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomMandalaItem(item: SavedCustomMandala): SavedCustomMandala[] {
+  const existing = loadSavedCustomMandalas().filter((m) => m.id !== item.id);
+  const next = [item, ...existing].sort((a, b) => b.updatedAt - a.updatedAt);
+  try {
+    localStorage.setItem(CUSTOM_MANDALAS_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  return next;
+}
+
+export function deleteSavedCustomMandala(id: string): SavedCustomMandala[] {
+  const next = loadSavedCustomMandalas().filter((m) => m.id !== id);
+  try {
+    localStorage.setItem(CUSTOM_MANDALAS_KEY, JSON.stringify(next));
   } catch {
     /* ignore */
   }
