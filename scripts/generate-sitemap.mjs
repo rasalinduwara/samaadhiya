@@ -41,6 +41,7 @@ const entries = [
   { loc: `${SITE_URL}/studio`, changefreq: 'monthly', priority: '0.9' },
   { loc: `${SITE_URL}/create`, changefreq: 'monthly', priority: '0.9' },
   { loc: `${SITE_URL}/books`, changefreq: 'weekly', priority: '0.8' },
+  { loc: `${SITE_URL}/sanctuary`, changefreq: 'monthly', priority: '0.7' },
   ...collections.map((col) => ({
     loc: `${SITE_URL}/collections/${encodeURIComponent(col.id)}`,
     changefreq: 'weekly',

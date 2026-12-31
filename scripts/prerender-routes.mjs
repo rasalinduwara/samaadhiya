@@ -92,6 +92,17 @@ writeRoute(
 count += 1;
 
 writeRoute(
+  '/sanctuary',
+  renderHtml(template, {
+    title: 'Samaadhiya Sanctuary — Optional Supporter Membership',
+    description:
+      'Core coloring stays 100% free and ad-free. Join Samaadhiya Sanctuary ($6/mo or $39/yr) to unlock printable PDF books, watermark-free 4K wallpapers, and cloud sync.',
+    pathname: '/sanctuary',
+  }),
+);
+count += 1;
+
+writeRoute(
   '/studio',
   renderHtml(template, {
     title: 'Free Online Radial Symmetry Studio — Samaadhiya',

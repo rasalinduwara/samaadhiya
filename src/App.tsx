@@ -21,6 +21,9 @@ const MandalaCreatorStudio = lazy(() =>
 const BooksShopPage = lazy(() =>
   import('./components/BooksShopPage').then((m) => ({ default: m.BooksShopPage })),
 );
+const SanctuaryPage = lazy(() =>
+  import('./components/SanctuaryPage').then((m) => ({ default: m.SanctuaryPage })),
+);
 const TermsPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 
@@ -143,6 +146,7 @@ export function App() {
           <Route path="/studio" element={<FreehandStudio />} />
           <Route path="/create" element={<MandalaCreatorStudio />} />
           <Route path="/books" element={<BooksShopPage />} />
+          <Route path="/sanctuary" element={<SanctuaryPage />} />
           <Route path="/collections/:countryId" element={<CollectionRoute />} />
           <Route path="/art/:artworkId" element={<ArtworkRoute />} />
           <Route path="/terms" element={<TermsPage />} />

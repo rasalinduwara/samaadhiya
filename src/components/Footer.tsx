@@ -39,6 +39,12 @@ export function Footer() {
           <span aria-hidden="true" className="opacity-40">
             ·
           </span>
+          <Link to="/sanctuary" className="transition-colors hover:text-ink">
+            Sanctuary
+          </Link>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
           <Link to="/privacy" className="transition-colors hover:text-ink">
             Privacy
           </Link>

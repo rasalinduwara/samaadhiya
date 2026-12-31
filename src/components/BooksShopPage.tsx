@@ -13,6 +13,7 @@ import {
   Palette,
   Printer,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
 import {
@@ -191,13 +192,20 @@ export function BooksShopPage() {
       <TopUtilityBar />
 
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-6 sm:pt-24">
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/"
             className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-ink"
           >
             <ArrowLeft size={14} />
             <span>Back to Gallery</span>
+          </Link>
+          <Link
+            to="/sanctuary"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+          >
+            <Sparkles size={13} className="text-accent" />
+            <span>Or unlock every book with Sanctuary ($6/mo)</span>
           </Link>
         </div>
 
