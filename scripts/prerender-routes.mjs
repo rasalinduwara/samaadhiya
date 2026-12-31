@@ -79,7 +79,18 @@ const collectionMap = new Map(collections.map((c) => [c.id, c]));
 
 let count = 0;
 
-// 1. /studio & /create
+// 1. /studio, /create & /books
+writeRoute(
+  '/books',
+  renderHtml(template, {
+    title: 'Printable Mandala Coloring Books (True-Vector PDF) — Samaadhiya',
+    description:
+      'Bring Samaadhiya\'s mindful mandalas to paper. True-vector printable PDF coloring books in Square 8.5×8.5 in and marker-safe A4 Single-Sided editions.',
+    pathname: '/books',
+  }),
+);
+count += 1;
+
 writeRoute(
   '/studio',
   renderHtml(template, {

@@ -26,6 +26,12 @@ export function Footer() {
         <span aria-hidden="true" className="opacity-40">
           ·
         </span>
+        <Link to="/books" className="transition-colors hover:text-ink">
+          Print Books
+        </Link>
+        <span aria-hidden="true" className="opacity-40">
+          ·
+        </span>
         <Link to="/privacy" className="transition-colors hover:text-ink">
           Privacy
         </Link>

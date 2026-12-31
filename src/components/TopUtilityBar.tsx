@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Cloud,
@@ -246,6 +247,15 @@ export function TopUtilityBar({
         )}
 
         <div className="ml-auto flex items-center gap-0.5">
+          {!studio && (
+            <Link
+              to="/books"
+              className="mr-1.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+            >
+              <BookOpen size={14} className="text-accent" />
+              <span className="hidden sm:inline">Print Books</span>
+            </Link>
+          )}
           {studio && (
             <IconButton label="Breathing ring (4-4-4)" active={breathing} onClick={toggleBreathing}>
               <Wind size={18} />

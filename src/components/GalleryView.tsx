@@ -524,6 +524,31 @@ export function GalleryView({ countryId }: { countryId?: string } = {}) {
             <p className="mt-10 text-center text-sm text-muted">Nothing here yet — try another filter.</p>
           )}
         </section>
+
+        {/* Quiet, non-intrusive Printable Books invitation below the gallery */}
+        {!isCollectionPage && (
+          <section
+            aria-label="Printable coloring books"
+            className="mt-16 flex flex-col items-start justify-between gap-5 rounded-[2rem] border border-line bg-surface/70 p-6 sm:flex-row sm:items-center sm:p-8"
+          >
+            <div className="max-w-xl">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-accent">Prefer Paper &amp; Pencils?</p>
+              <h2 className="mt-1 font-serif text-2xl font-normal text-ink sm:text-3xl">
+                Printable True-Vector Mandala Books
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted sm:text-sm">
+                Coloring online is always free and ad-free. Support Samaadhiya with our print-ready Square &amp;
+                marker-safe A4 PDF editions — or download a free sample page to try on your printer.
+              </p>
+            </div>
+            <Link
+              to="/books"
+              className="shrink-0 rounded-full bg-accent px-5 py-2.5 text-xs font-medium text-[#1A1918] transition-transform hover:scale-[1.02] sm:text-sm"
+            >
+              Explore Print Books
+            </Link>
+          </section>
+        )}
       </main>
 
       <Footer />
