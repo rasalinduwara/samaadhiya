@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Cloud,
+  Coffee,
   Download,
   Eye,
   EyeOff,
@@ -16,6 +17,7 @@ import {
   Volume2,
   VolumeX,
   Wind,
+  X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStudioStore } from '../store/useStudioStore';
@@ -23,6 +25,7 @@ import { ambientRain } from '../engine/audioEngine';
 import { Logo } from './Logo';
 
 const AccountModal = lazy(() => import('./AccountModal').then((m) => ({ default: m.AccountModal })));
+const TeaTipModal = lazy(() => import('./TeaTipModal').then((m) => ({ default: m.TeaTipModal })));
 
 interface TopUtilityBarProps {
   studio?: boolean;
@@ -68,7 +71,7 @@ export function IconButton({
   );
 }
 
-function ExportMenu() {
+function ExportMenu({ onExported }: { onExported: () => void }) {
   const options = useStudioStore((s) => s.exportOptions);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -105,6 +108,7 @@ function ExportMenu() {
                 setBusy(o.id);
                 try {
                   await o.run();
+                  onExported();
                 } finally {
                   setBusy(null);
                   setOpen(false);
@@ -144,8 +148,24 @@ export function TopUtilityBar({
   const userEmail = useStudioStore((s) => s.userEmail);
   const syncStatus = useStudioStore((s) => s.syncStatus);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [teaOpen, setTeaOpen] = useState(false);
+  const [exportGratitude, setExportGratitude] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const infoRef = useRef<HTMLDivElement>(null);
+  const gratitudeTimerRef = useRef<number | null>(null);
+
+  const handleExported = () => {
+    setExportGratitude(true);
+    if (gratitudeTimerRef.current !== null) window.clearTimeout(gratitudeTimerRef.current);
+    gratitudeTimerRef.current = window.setTimeout(() => setExportGratitude(false), 7500);
+  };
+
+  useEffect(
+    () => () => {
+      if (gratitudeTimerRef.current !== null) window.clearTimeout(gratitudeTimerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     setInfoOpen(false);
@@ -272,7 +292,7 @@ export function TopUtilityBar({
               {zen ? <Eye size={18} /> : <EyeOff size={18} />}
             </IconButton>
           )}
-          {studio && <ExportMenu />}
+          {studio && <ExportMenu onExported={handleExported} />}
           <IconButton
             label={userEmail ? `Cloud sync · ${userEmail}` : 'Optional cloud sync'}
             active={Boolean(userEmail)}
@@ -293,6 +313,37 @@ export function TopUtilityBar({
       {accountOpen && (
         <Suspense fallback={null}>
           <AccountModal onClose={() => setAccountOpen(false)} />
+        </Suspense>
+      )}
+      {exportGratitude && (
+        <div className="chrome fixed inset-x-0 bottom-24 z-40 flex justify-center px-4 sm:bottom-20">
+          <div className="glass fade-up flex items-center gap-3 rounded-full border border-line px-4 py-2 text-xs text-ink shadow-lg">
+            <span className="text-muted">Artwork saved ·</span>
+            <button
+              type="button"
+              onClick={() => {
+                setExportGratitude(false);
+                setTeaOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+            >
+              <Coffee size={13} />
+              <span>Gift a cup of tea?</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportGratitude(false)}
+              aria-label="Dismiss"
+              className="text-faint hover:text-ink"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+      )}
+      {teaOpen && (
+        <Suspense fallback={null}>
+          <TeaTipModal onClose={() => setTeaOpen(false)} />
         </Suspense>
       )}
     </>
