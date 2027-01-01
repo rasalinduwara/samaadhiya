@@ -153,18 +153,24 @@ export function SanctuaryPage() {
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  to="/books"
+                  to="/books/complex-mandalas-world/read"
                   className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-[#1A1918]"
                 >
                   <BookOpen size={16} />
-                  <span>Explore Print Books</span>
+                  <span>Open Your E-Book Library</span>
+                </Link>
+                <Link
+                  to="/books"
+                  className="rounded-full bg-surface-2 px-4 py-3 text-xs text-ink transition-colors hover:bg-bg"
+                >
+                  All Unlocked Books
                 </Link>
                 <button
                   type="button"
                   onClick={handleDisconnect}
                   className="rounded-full bg-surface-2 px-4 py-3 text-xs text-muted transition-colors hover:text-ink"
                 >
-                  Remove license from device
+                  Remove license
                 </button>
               </div>
             </div>

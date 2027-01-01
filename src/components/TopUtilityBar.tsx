@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStudioStore } from '../store/useStudioStore';
+import { useEntitlements } from '../hooks/useEntitlements';
 import { ambientRain } from '../engine/audioEngine';
 import { Logo } from './Logo';
 
@@ -148,6 +149,8 @@ export function TopUtilityBar({
   const toggleZen = useStudioStore((s) => s.toggleZen);
   const userEmail = useStudioStore((s) => s.userEmail);
   const syncStatus = useStudioStore((s) => s.syncStatus);
+  const { entitlements, isSanctuary } = useEntitlements();
+  const hasUnlockedBook = isSanctuary || Object.keys(entitlements.books).length > 0;
   const [accountOpen, setAccountOpen] = useState(false);
   const [teaOpen, setTeaOpen] = useState(false);
   const [exportGratitude, setExportGratitude] = useState(false);
@@ -272,10 +275,14 @@ export function TopUtilityBar({
             <>
               <Link
                 to="/books"
-                className="mr-1 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+                className={`mr-1 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                  hasUnlockedBook
+                    ? 'border-accent/40 bg-accent-soft/70 text-ink hover:border-accent'
+                    : 'border-line bg-surface/80 text-muted hover:border-accent/40 hover:text-ink'
+                }`}
               >
                 <BookOpen size={14} className="text-accent" />
-                <span className="hidden sm:inline">Print Books</span>
+                <span className="hidden sm:inline">{hasUnlockedBook ? 'My E-Books' : 'Print Books'}</span>
               </Link>
               <Link
                 to="/sanctuary"

@@ -1,3 +1,6 @@
+import type { ArtworkMeta } from '../types';
+import type { StoredEntitlements } from './entitlements';
+
 export type BookFormatId = 'online' | 'square' | 'a4-single' | 'bundle';
 
 export interface BookFormatOption {
@@ -255,3 +258,26 @@ export const PRINTABLE_BOOKS: PrintableBook[] = [
     ],
   },
 ];
+
+/** Returns the curated artworks belonging to a given book volume. */
+export function getBookArtworks(book: PrintableBook, artworks: ArtworkMeta[]): ArtworkMeta[] {
+  if (book.id === 'complex-mandalas-world') {
+    return artworks.filter((a) => a.tier === 'intricate' || a.tier === 'deep-focus');
+  }
+  const inCol = artworks.filter((a) => book.collectionIds.includes(a.collectionId));
+  if (book.id === 'sri-lanka-heritage') {
+    return inCol.filter((a) => a.tier !== 'gentle').slice(0, book.artworkCount);
+  }
+  return inCol.slice(0, book.artworkCount);
+}
+
+/** True when a user has unlocked this book via Sanctuary membership or a book license key. */
+export function isBookUnlocked(bookId: string, entitlements: StoredEntitlements): boolean {
+  if (entitlements.sanctuary?.active) return true;
+  return Boolean(entitlements.books[bookId]);
+}
+
+/** Returns all book volumes currently unlocked for this user. */
+export function getUnlockedBooks(entitlements: StoredEntitlements): PrintableBook[] {
+  return PRINTABLE_BOOKS.filter((b) => isBookUnlocked(b.id, entitlements));
+}

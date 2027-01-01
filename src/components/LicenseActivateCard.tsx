@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, KeyRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, KeyRound } from 'lucide-react';
 import {
   clearBookEntitlement,
   clearSanctuaryEntitlement,
@@ -75,13 +76,22 @@ export function LicenseActivateCard({
                   {entitlements.sanctuary?.email ? ` · ${entitlements.sanctuary.email}` : ''}
                 </span>
               </span>
-              <button
-                type="button"
-                onClick={clearSanctuaryEntitlement}
-                className="text-[11px] text-muted underline-offset-2 hover:text-ink hover:underline"
-              >
-                Remove
-              </button>
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/books/complex-mandalas-world/read"
+                  className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                >
+                  <span>Open E-Book</span>
+                  <ArrowRight size={12} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={clearSanctuaryEntitlement}
+                  className="text-[11px] text-muted underline-offset-2 hover:text-ink hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           )}
           {hasFlagship && (
@@ -95,13 +105,22 @@ export function LicenseActivateCard({
                     : ''}
                 </span>
               </span>
-              <button
-                type="button"
-                onClick={() => clearBookEntitlement('complex-mandalas-world')}
-                className="text-[11px] text-muted underline-offset-2 hover:text-ink hover:underline"
-              >
-                Remove
-              </button>
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/books/complex-mandalas-world/read"
+                  className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                >
+                  <span>Open E-Book</span>
+                  <ArrowRight size={12} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => clearBookEntitlement('complex-mandalas-world')}
+                  className="text-[11px] text-muted underline-offset-2 hover:text-ink hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           )}
         </div>

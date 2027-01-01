@@ -21,6 +21,9 @@ const MandalaCreatorStudio = lazy(() =>
 const BooksShopPage = lazy(() =>
   import('./components/BooksShopPage').then((m) => ({ default: m.BooksShopPage })),
 );
+const DigitalBookReader = lazy(() =>
+  import('./components/DigitalBookReader').then((m) => ({ default: m.DigitalBookReader })),
+);
 const SanctuaryPage = lazy(() =>
   import('./components/SanctuaryPage').then((m) => ({ default: m.SanctuaryPage })),
 );
@@ -146,6 +149,7 @@ export function App() {
           <Route path="/studio" element={<FreehandStudio />} />
           <Route path="/create" element={<MandalaCreatorStudio />} />
           <Route path="/books" element={<BooksShopPage />} />
+          <Route path="/books/:bookId/read" element={<DigitalBookReader />} />
           <Route path="/sanctuary" element={<SanctuaryPage />} />
           <Route path="/collections/:countryId" element={<CollectionRoute />} />
           <Route path="/art/:artworkId" element={<ArtworkRoute />} />

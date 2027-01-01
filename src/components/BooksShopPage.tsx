@@ -18,11 +18,16 @@ import {
 } from 'lucide-react';
 import {
   PRINTABLE_BOOKS,
+  getBookArtworks,
+  getUnlockedBooks,
+  isBookUnlocked,
   type BookFormatId,
   type BookFormatOption,
   type PrintableBook,
 } from '../data/booksCatalog';
 import { useCatalog } from '../hooks/useCatalog';
+import { useEntitlements } from '../hooks/useEntitlements';
+import { loadAllSaved } from '../store/persistence';
 import { assetUrl } from '../engine/svgColoring';
 import { TopUtilityBar } from './TopUtilityBar';
 import { Footer } from './Footer';
@@ -157,6 +162,8 @@ async function printFreeSample(artworkId: string, title: string, culturalNote?: 
 
 export function BooksShopPage() {
   const { artworks, collections } = useCatalog();
+  const { entitlements, isSanctuary } = useEntitlements();
+  const [saved] = useState(() => loadAllSaved());
   const [selectedFormats, setSelectedFormats] = useState<Record<string, BookFormatId>>({
     'complex-mandalas-world': 'square',
   });
@@ -165,6 +172,7 @@ export function BooksShopPage() {
 
   const artworkMap = useMemo(() => new Map((artworks ?? []).map((a) => [a.id, a])), [artworks]);
   const collectionMap = useMemo(() => new Map(collections.map((c) => [c.id, c])), [collections]);
+  const unlockedBooks = useMemo(() => getUnlockedBooks(entitlements), [entitlements]);
 
   const flagship = PRINTABLE_BOOKS[0];
   const regionalBooks = PRINTABLE_BOOKS.slice(1);
@@ -224,9 +232,69 @@ export function BooksShopPage() {
           </p>
         </header>
 
+        {/* Unlocked E-Books Shelf (shown whenever user has Sanctuary or a verified Book License) */}
+        {unlockedBooks.length > 0 && (
+          <section
+            aria-label="Your unlocked e-books"
+            className="mt-10 rounded-[2rem] border border-accent/35 bg-accent-soft/45 p-6 sm:p-8"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
+                  <Check size={13} />
+                  <span>{isSanctuary ? 'Sanctuary Library · All Books Unlocked' : 'Your Unlocked E-Books'}</span>
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-normal text-ink sm:text-3xl">
+                  Ready to Color Online
+                </h2>
+              </div>
+              <a
+                href="https://app.gumroad.com/library"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+              >
+                <Download size={13} className="text-accent" />
+                <span>Download PDFs in Gumroad Library</span>
+                <ExternalLink size={11} />
+              </a>
+            </div>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {unlockedBooks.map((book) => {
+                const plates = artworks ? getBookArtworks(book, artworks) : [];
+                const total = plates.length || book.artworkCount;
+                const colored = plates.filter((a) => saved[a.id] && Object.keys(saved[a.id].fills).length > 0).length;
+                return (
+                  <div
+                    key={book.id}
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase tracking-[0.18em] text-accent">{book.subtitle}</p>
+                      <h3 className="mt-0.5 truncate font-serif text-xl font-normal text-ink">{book.title}</h3>
+                      <p className="mt-1 text-xs text-muted">
+                        {colored} of {total} plates started
+                      </p>
+                    </div>
+                    <Link
+                      to={`/books/${book.id}/read`}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 py-2.5 text-xs font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+                    >
+                      <Palette size={14} />
+                      <span>Open</span>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Flagship Complete Edition */}
         {(() => {
           const fmt = getFormat(flagship);
+          const flagshipUnlocked = isBookUnlocked(flagship.id, entitlements);
           return (
             <section
               aria-label="Flagship printable coloring book"
@@ -237,7 +305,7 @@ export function BooksShopPage() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-accent-soft px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
-                    Flagship Volume
+                    {flagshipUnlocked ? 'Unlocked · Flagship Volume' : 'Flagship Volume'}
                   </span>
                   <span className="text-xs text-muted">
                     {flagship.artworkCount} true-vector plates · {flagship.tiers}
@@ -289,17 +357,50 @@ export function BooksShopPage() {
 
                 {/* Actions */}
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  {flagship.gumroadUrl && (
-                    <a
-                      href={flagship.gumroadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
-                    >
-                      <BookOpen size={16} />
-                      <span>Get {fmt.shortLabel} · ${fmt.priceUsd}</span>
-                      <ExternalLink size={14} />
-                    </a>
+                  {flagshipUnlocked ? (
+                    <>
+                      <Link
+                        to={`/books/${flagship.id}/read`}
+                        className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+                      >
+                        <Palette size={16} />
+                        <span>Open E-Book · {flagship.artworkCount} Plates</span>
+                      </Link>
+                      {flagship.gumroadUrl && (
+                        <a
+                          href="https://app.gumroad.com/library"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-5 py-3 text-sm text-ink transition-colors hover:bg-bg"
+                        >
+                          <Download size={15} />
+                          <span>PDF Downloads</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {flagship.gumroadUrl && (
+                        <a
+                          href={flagship.gumroadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+                        >
+                          <BookOpen size={16} />
+                          <span>Get {fmt.shortLabel} · ${fmt.priceUsd}</span>
+                          <ExternalLink size={14} />
+                        </a>
+                      )}
+                      <Link
+                        to={`/books/${flagship.id}/read`}
+                        className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-5 py-3 text-sm text-ink transition-colors hover:bg-bg"
+                      >
+                        <Palette size={16} />
+                        <span>Browse Plates</span>
+                      </Link>
+                    </>
                   )}
 
                   <button
@@ -406,7 +507,15 @@ export function BooksShopPage() {
                   </div>
 
                   <div className="mt-5 flex items-center gap-2 border-t border-line pt-4">
-                    {book.gumroadUrl ? (
+                    {isBookUnlocked(book.id, entitlements) ? (
+                      <Link
+                        to={`/books/${book.id}/read`}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent px-3 py-2 text-xs font-medium text-[#1A1918] transition-transform hover:scale-[1.01]"
+                      >
+                        <Palette size={13} />
+                        <span>Open E-Book</span>
+                      </Link>
+                    ) : book.gumroadUrl ? (
                       <a
                         href={book.gumroadUrl}
                         target="_blank"
