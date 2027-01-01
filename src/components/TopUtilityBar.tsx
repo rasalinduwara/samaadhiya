@@ -108,8 +108,8 @@ function ExportMenu({ onExported }: { onExported: () => void }) {
               onClick={async () => {
                 setBusy(o.id);
                 try {
-                  await o.run();
-                  onExported();
+                  const res = await o.run();
+                  if (res !== false) onExported();
                 } finally {
                   setBusy(null);
                   setOpen(false);

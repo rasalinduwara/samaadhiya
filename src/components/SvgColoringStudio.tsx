@@ -1,7 +1,22 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
-import { CircleDot, Eraser, Flower2, Maximize, PaintBucket, Pipette, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  BookOpen,
+  CircleDot,
+  Eraser,
+  Flower2,
+  Lock,
+  Maximize,
+  PaintBucket,
+  Pipette,
+  Redo2,
+  Sparkles,
+  Trash2,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import type { ArtworkMeta, FillState, WorldCollection } from '../types';
 import { TIER_INFO } from '../types';
 import {
@@ -23,11 +38,20 @@ import { useStudioStore } from '../store/useStudioStore';
 import { getArtworkDetail } from '../constants/artworkDetails';
 import { buildArtworkJsonLd, getArtworkAccessibleLabel } from '../constants/seo';
 import { ambientRain } from '../engine/audioEngine';
+import { useEntitlements } from '../hooks/useEntitlements';
 import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock';
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
 import { BreathingRing } from './BreathingRing';
 import { LogoMark } from './Logo';
 import { SeoHead } from './SeoHead';
+
+const REGIONAL_SOUNDSCAPES = new Set([
+  'koto-chimes',
+  'oud-fifths',
+  'tanpura-drone',
+  'marimba-breeze',
+  'aegean-lyre',
+]);
 
 const HISTORY_LIMIT = 50;
 const TAP_THRESHOLD = 6; // px of movement before a press counts as a pan
@@ -43,7 +67,17 @@ export function SvgColoringStudio({
   collection?: WorldCollection;
 }) {
   const navigate = useNavigate();
+  const { isSanctuary, isArtworkUnlocked } = useEntitlements();
+  const unlocked = isArtworkUnlocked(artwork);
+  const [privacyVeil, setPrivacyVeil] = useState(false);
+
   const detail = getArtworkDetail(artwork.id, artwork.category, artwork.collectionId);
+  const isRegionalSoundscape = REGIONAL_SOUNDSCAPES.has(detail.soundscape);
+  const activeSoundscape = !isSanctuary && isRegionalSoundscape ? 'gentle-rain' : detail.soundscape;
+  const displayedSoundscapeName =
+    !isSanctuary && isRegionalSoundscape
+      ? `${detail.soundscapeName} (Sanctuary · playing Warm Rain)`
+      : detail.soundscapeName;
   const accessibleLabel = getArtworkAccessibleLabel(artwork, collection);
   const seoDescription = useMemo(() => {
     const origin = collection ? ` from the ${collection.title} (${collection.country}) collection` : '';
@@ -57,10 +91,10 @@ export function SvgColoringStudio({
   const prevArtwork = currentIdx >= 0 && artworks.length > 1 ? artworks[(currentIdx - 1 + artworks.length) % artworks.length] : undefined;
   const nextArtwork = currentIdx >= 0 && artworks.length > 1 ? artworks[(currentIdx + 1) % artworks.length] : undefined;
 
-  // Set this artwork's uniquely tuned ambient music
+  // Set this artwork's ambient soundscape (regional soundscapes unlocked with Sanctuary)
   useEffect(() => {
-    ambientRain.setScene(detail.soundscape, artwork.id);
-  }, [detail.soundscape, artwork.id]);
+    ambientRain.setScene(activeSoundscape, artwork.id);
+  }, [activeSoundscape, artwork.id]);
 
   // Pre-load the country collection's curated default palette automatically
   useEffect(() => {
@@ -342,6 +376,10 @@ export function SvgColoringStudio({
     if (!d || d.id !== e.pointerId || multiRef.current || d.longPressed) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP_THRESHOLD) return;
+    if (!unlocked) {
+      showToast('Sanctuary Preview — unlock with Sanctuary or an E-Book to color');
+      return;
+    }
     applyAt(e.target, useStudioStore.getState().tool === 'erase');
   };
   const onPointerCancel = (e: React.PointerEvent) => {
@@ -351,8 +389,42 @@ export function SvgColoringStudio({
   };
   const onContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (!unlocked) {
+      showToast('Preview mode — saving and right-click are disabled');
+      return;
+    }
     applyAt(e.target, true);
   };
+
+  // Anti-screenshot & anti-print deterrents when viewing a locked Sanctuary Preview
+  useEffect(() => {
+    if (unlocked) {
+      setPrivacyVeil(false);
+      return;
+    }
+    const onBlur = () => setPrivacyVeil(true);
+    const onFocus = () => setPrivacyVeil(false);
+    const onVis = () => setPrivacyVeil(document.hidden);
+    const onProtectKey = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (e.key === 'PrintScreen' || (mod && (e.key.toLowerCase() === 'p' || e.key.toLowerCase() === 's'))) {
+        e.preventDefault();
+        setPrivacyVeil(true);
+        showToast('Preview mode — unlock Sanctuary to save or print this mandala');
+        window.setTimeout(() => setPrivacyVeil(false), 1200);
+      }
+    };
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('keydown', onProtectKey, true);
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('keydown', onProtectKey, true);
+    };
+  }, [unlocked, showToast]);
 
   const jumpTo = useCallback(
     (target?: ArtworkMeta) => {
@@ -398,6 +470,10 @@ export function SvgColoringStudio({
 
   // ---- Export -----------------------------------------------------------------
   useEffect(() => {
+    if (!unlocked) {
+      setExportOptions([]);
+      return () => setExportOptions([]);
+    }
     const slug = `samaadhiya-${artwork.id}`;
     const render = async (colors = readThemeColors(), blank = false, watermark = false) => {
       const markup = markupRef.current || (await fetchArtworkSvg(artwork.file));
@@ -409,9 +485,9 @@ export function SvgColoringStudio({
       {
         id: 'share',
         label: 'Share / Copy image',
-        hint: 'With subtle samaadhiya.com mark',
+        hint: isSanctuary ? 'Clean · watermark-free' : 'With subtle samaadhiya.com mark',
         run: async () => {
-          const blob = await render(readThemeColors(), false, true);
+          const blob = await render(readThemeColors(), false, !isSanctuary);
           const res = await shareOrCopyImage(blob, `${slug}.png`, artwork.title);
           if (res === 'copied') showToast('Image copied to clipboard');
           else if (res === 'downloaded') showToast('Saved PNG image');
@@ -420,14 +496,18 @@ export function SvgColoringStudio({
       {
         id: 'png',
         label: 'Download PNG',
-        hint: '2400 × 2400 · current theme',
-        run: async () => downloadBlob(await render(), `${slug}.png`),
+        hint: isSanctuary ? '2400 × 2400 · watermark-free' : '2400 × 2400 · subtle corner mark',
+        run: async () => downloadBlob(await render(readThemeColors(), false, !isSanctuary), `${slug}.png`),
       },
       {
         id: 'wallpaper-phone',
-        label: 'Phone wallpaper (9:16)',
-        hint: '1170 × 2532 · lock-screen ready',
+        label: isSanctuary ? 'Phone wallpaper (9:16)' : 'Phone wallpaper (9:16) · Sanctuary',
+        hint: isSanctuary ? '1170 × 2532 · watermark-free 4K' : 'Unlock clean 4K wallpapers with Sanctuary',
         run: async () => {
+          if (!isSanctuary) {
+            navigate('/sanctuary');
+            return false;
+          }
           const colors = readThemeColors();
           const markup = markupRef.current || (await fetchArtworkSvg(artwork.file));
           const svg = buildStaticSvg(markup, fillsRef.current, { ...colors, background: 'transparent' }, { size: 1200, padding: 20 });
@@ -436,9 +516,13 @@ export function SvgColoringStudio({
       },
       {
         id: 'wallpaper-desktop',
-        label: 'Desktop wallpaper (16:9)',
-        hint: '2560 × 1440 · widescreen',
+        label: isSanctuary ? 'Desktop wallpaper (16:9)' : 'Desktop wallpaper (16:9) · Sanctuary',
+        hint: isSanctuary ? '2560 × 1440 · watermark-free 4K' : 'Unlock clean 4K wallpapers with Sanctuary',
         run: async () => {
+          if (!isSanctuary) {
+            navigate('/sanctuary');
+            return false;
+          }
           const colors = readThemeColors();
           const markup = markupRef.current || (await fetchArtworkSvg(artwork.file));
           const svg = buildStaticSvg(markup, fillsRef.current, { ...colors, background: 'transparent' }, { size: 1400, padding: 20 });
@@ -465,7 +549,7 @@ export function SvgColoringStudio({
       },
     ]);
     return () => setExportOptions([]);
-  }, [artwork.file, artwork.id, artwork.title, setExportOptions]);
+  }, [artwork.file, artwork.id, artwork.title, setExportOptions, showToast, unlocked, isSanctuary, navigate]);
 
   const filledCount = Object.keys(fills).length;
   const progress = Math.min(100, Math.round((filledCount / Math.max(1, artwork.regionCount)) * 100));
@@ -482,9 +566,13 @@ export function SvgColoringStudio({
       <TopUtilityBar
         studio
         title={artwork.title}
-        subtitle={`${TIER_INFO[artwork.tier].label} · ${progress}% colored`}
+        subtitle={
+          !unlocked
+            ? `Sanctuary Preview · ${artwork.regionCount} regions`
+            : `${TIER_INFO[artwork.tier].label} · ${progress}% colored`
+        }
         description={detail.description}
-        soundscapeName={detail.soundscapeName}
+        soundscapeName={displayedSoundscapeName}
         onPrev={prevArtwork ? () => jumpTo(prevArtwork) : undefined}
         onNext={nextArtwork ? () => jumpTo(nextArtwork) : undefined}
         prevTitle={prevArtwork?.title}
@@ -499,12 +587,15 @@ export function SvgColoringStudio({
           {breathing && <BreathingRing size="calc(min(100cqw, 100cqh) * 1.02)" />}
 
           <div
-            className="absolute inset-0"
+            className={`absolute inset-0 select-none ${!unlocked ? 'preview-protected' : ''}`}
             onPointerDownCapture={onPointerDown}
             onPointerMoveCapture={onPointerMove}
             onPointerUpCapture={onPointerUp}
             onPointerCancelCapture={onPointerCancel}
             onContextMenu={onContextMenu}
+            onDragStart={(e) => {
+              if (!unlocked) e.preventDefault();
+            }}
           >
             <TransformWrapper
               ref={zoomRef}
@@ -530,6 +621,53 @@ export function SvgColoringStudio({
                 />
               </TransformComponent>
             </TransformWrapper>
+
+            {!unlocked && status === 'ready' && (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 select-none overflow-hidden opacity-[0.14]"
+                >
+                  <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <pattern id="sanctuary-wm" width="260" height="170" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
+                        <text
+                          x="14"
+                          y="65"
+                          fill="currentColor"
+                          fontSize="13"
+                          letterSpacing="3"
+                          fontFamily="Georgia, serif"
+                        >
+                          SAMAADHIYA SANCTUARY PREVIEW
+                        </text>
+                        <text
+                          x="56"
+                          y="130"
+                          fill="currentColor"
+                          fontSize="10"
+                          letterSpacing="2.5"
+                          fontFamily="system-ui, sans-serif"
+                        >
+                          UNLOCK TO COLOR OR SAVE
+                        </text>
+                      </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#sanctuary-wm)" className="text-ink" />
+                  </svg>
+                </div>
+
+                {privacyVeil && (
+                  <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-bg/95 px-6 text-center backdrop-blur-2xl">
+                    <Lock size={24} className="text-accent" />
+                    <p className="mt-3 font-serif text-2xl text-ink">Sanctuary Preview Protected</p>
+                    <p className="mt-1 max-w-xs text-xs text-muted">
+                      Return focus to continue admiring, or unlock Sanctuary to color and export cleanly.
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
           </div>
 
           {status === 'loading' && (
@@ -572,38 +710,63 @@ export function SvgColoringStudio({
         </IconButton>
       </div>
 
-      <FloatingDock>
-        <PaletteBar dimmed={tool === 'erase'} />
-        <DockDivider />
-        <DockGroup>
-          <IconButton label="Fill" active={tool === 'fill'} onClick={() => setTool('fill')}>
-            <PaintBucket size={18} />
-          </IconButton>
-          <IconButton label="Eyedropper — sample color (I · or long-press)" active={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>
-            <Pipette size={18} />
-          </IconButton>
-          <IconButton label="Erase fill (E · or right-click)" active={tool === 'erase'} onClick={() => setTool('erase')}>
-            <Eraser size={18} />
-          </IconButton>
+      {unlocked ? (
+        <FloatingDock>
+          <PaletteBar dimmed={tool === 'erase'} />
           <DockDivider />
-          <IconButton label="Single region" active={fillScope === 'single'} onClick={() => setFillScope('single')}>
-            <CircleDot size={18} />
-          </IconButton>
-          <IconButton label="Symmetric — fill matching regions (S)" active={fillScope === 'symmetric'} onClick={() => setFillScope('symmetric')}>
-            <Flower2 size={18} />
-          </IconButton>
-          <DockDivider />
-          <IconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={pastRef.current.length === 0}>
-            <Undo2 size={18} />
-          </IconButton>
-          <IconButton label="Redo (Ctrl+Y)" onClick={redo} disabled={futureRef.current.length === 0}>
-            <Redo2 size={18} />
-          </IconButton>
-          <IconButton label="Clear all colors" onClick={clearAll} disabled={filledCount === 0}>
-            <Trash2 size={17} />
-          </IconButton>
-        </DockGroup>
-      </FloatingDock>
+          <DockGroup>
+            <IconButton label="Fill" active={tool === 'fill'} onClick={() => setTool('fill')}>
+              <PaintBucket size={18} />
+            </IconButton>
+            <IconButton label="Eyedropper — sample color (I · or long-press)" active={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>
+              <Pipette size={18} />
+            </IconButton>
+            <IconButton label="Erase fill (E · or right-click)" active={tool === 'erase'} onClick={() => setTool('erase')}>
+              <Eraser size={18} />
+            </IconButton>
+            <DockDivider />
+            <IconButton label="Single region" active={fillScope === 'single'} onClick={() => setFillScope('single')}>
+              <CircleDot size={18} />
+            </IconButton>
+            <IconButton label="Symmetric — fill matching regions (S)" active={fillScope === 'symmetric'} onClick={() => setFillScope('symmetric')}>
+              <Flower2 size={18} />
+            </IconButton>
+            <DockDivider />
+            <IconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={pastRef.current.length === 0}>
+              <Undo2 size={18} />
+            </IconButton>
+            <IconButton label="Redo (Ctrl+Y)" onClick={redo} disabled={futureRef.current.length === 0}>
+              <Redo2 size={18} />
+            </IconButton>
+            <IconButton label="Clear all colors" onClick={clearAll} disabled={filledCount === 0}>
+              <Trash2 size={17} />
+            </IconButton>
+          </DockGroup>
+        </FloatingDock>
+      ) : (
+        <div className="chrome fixed inset-x-0 bottom-5 z-30 flex justify-center px-4">
+          <div className="glass fade-up flex flex-wrap items-center justify-center gap-3 rounded-3xl border border-accent/30 px-5 py-3 text-xs sm:rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-ink">
+              <Lock size={14} className="text-accent" />
+              <span>Sanctuary Preview · Zoom &amp; admire freely</span>
+            </span>
+            <Link
+              to="/sanctuary"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+            >
+              <Sparkles size={13} />
+              <span>Unlock with Sanctuary · $6/mo</span>
+            </Link>
+            <Link
+              to="/books"
+              className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3.5 py-1.5 text-muted transition-colors hover:text-ink"
+            >
+              <BookOpen size={13} />
+              <span>Or E-Book ($8)</span>
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

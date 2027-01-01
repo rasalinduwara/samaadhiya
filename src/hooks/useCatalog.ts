@@ -40,9 +40,9 @@ export function useCatalog(): {
   };
 }
 
-/** The daily mandala — stable for a calendar day, chosen from the lighter tiers. */
+/** The daily mandala — stable for a calendar day, always chosen from the free Gentle tier. */
 export function pickDailyMandala(artworks: ArtworkMeta[], date = new Date()): ArtworkMeta | undefined {
-  const pool = artworks.filter((a) => a.tier !== 'deep-focus');
+  const pool = artworks.filter((a) => a.tier === 'gentle');
   const list = pool.length ? pool : artworks;
   if (!list.length) return undefined;
   const start = Date.UTC(date.getFullYear(), 0, 0);

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Check, Cloud, CloudOff, LogOut, Mail, RefreshCw, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, Cloud, CloudOff, Lock, LogOut, Mail, RefreshCw, Sparkles, X } from 'lucide-react';
 import { isCloudConfigured } from '../lib/supabase';
 import { signInWithGoogle, signInWithMagicLink, signOutCloud, syncAll } from '../store/cloudSync';
 import { useStudioStore } from '../store/useStudioStore';
+import { useEntitlements } from '../hooks/useEntitlements';
 
 export function AccountModal({ onClose }: { onClose: () => void }) {
   const userEmail = useStudioStore((s) => s.userEmail);
@@ -12,6 +14,7 @@ export function AccountModal({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { isSanctuary } = useEntitlements();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -72,7 +75,31 @@ export function AccountModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        {!isCloudConfigured ? (
+        {!isSanctuary && !userEmail ? (
+          <div className="mt-4 space-y-3 text-xs">
+            <p className="leading-relaxed text-muted">
+              Your mandalas and drawings are already saved automatically on this device for free — no account needed.
+            </p>
+            <div className="rounded-2xl border border-accent/30 bg-accent-soft/50 p-4">
+              <p className="flex items-center gap-1.5 font-medium text-ink">
+                <Lock size={13} className="text-accent" />
+                <span>Multi-device Cloud Sync · Sanctuary Perk</span>
+              </p>
+              <p className="mt-1 leading-relaxed text-muted">
+                Sync your colored mandalas, saved custom creations, and palettes across phone, tablet, and desktop with
+                Samaadhiya Sanctuary.
+              </p>
+              <Link
+                to="/sanctuary"
+                onClick={onClose}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-medium text-[#1A1918]"
+              >
+                <Sparkles size={12} />
+                <span>Explore Sanctuary · $6/mo</span>
+              </Link>
+            </div>
+          </div>
+        ) : !isCloudConfigured ? (
           <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted">
             <p>Your mandalas and custom palettes are already saved automatically on this device.</p>
             <p className="rounded-2xl bg-surface-2/70 p-3.5 text-xs">

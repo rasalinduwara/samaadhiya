@@ -60,5 +60,6 @@ export interface ExportOption {
   id: string;
   label: string;
   hint?: string;
-  run: () => Promise<void>;
+  /** Return `false` when gated so post-export gratitude toast is skipped. */
+  run: () => Promise<boolean | void>;
 }

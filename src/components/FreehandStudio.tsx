@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Brush,
   Check,
@@ -26,6 +27,7 @@ import {
   shareOrCopyImage,
 } from '../engine/svgColoring';
 import { ambientRain } from '../engine/audioEngine';
+import { useEntitlements } from '../hooks/useEntitlements';
 import {
   createDebounced,
   deleteNamedDrawing,
@@ -232,7 +234,9 @@ export function FreehandStudio() {
   const clearedRef = useRef(false);
   const [, bump] = useReducer((x: number) => x + 1, 0);
 
+  const navigate = useNavigate();
   const [brushMenuOpen, setBrushMenuOpen] = useState(false);
+  const { isSanctuary } = useEntitlements();
   const [foldMenuOpen, setFoldMenuOpen] = useState(false);
   const [hasContent, setHasContent] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -738,9 +742,9 @@ export function FreehandStudio() {
       {
         id: 'share',
         label: 'Share / Copy image',
-        hint: 'With subtle samaadhiya.com mark',
+        hint: isSanctuary ? 'Clean · watermark-free' : 'With subtle samaadhiya.com mark',
         run: async () => {
-          const blob = await composeExport(readThemeColors().background, true);
+          const blob = await composeExport(readThemeColors().background, !isSanctuary);
           const res = await shareOrCopyImage(blob, `${slug}.png`, activeDrawing?.title ?? 'Freehand Mandala');
           if (res === 'copied') showToast('Image copied to clipboard');
           else if (res === 'downloaded') showToast('Saved PNG image');
@@ -749,14 +753,18 @@ export function FreehandStudio() {
       {
         id: 'png',
         label: 'Download PNG',
-        hint: 'High resolution · current theme',
-        run: async () => downloadBlob(await composeExport(readThemeColors().background), `${slug}.png`),
+        hint: isSanctuary ? 'High resolution · watermark-free' : 'High resolution · subtle corner mark',
+        run: async () => downloadBlob(await composeExport(readThemeColors().background, !isSanctuary), `${slug}.png`),
       },
       {
         id: 'wallpaper-phone',
-        label: 'Phone wallpaper (9:16)',
-        hint: '1170 × 2532 · lock-screen ready',
+        label: isSanctuary ? 'Phone wallpaper (9:16)' : 'Phone wallpaper (9:16) · Sanctuary',
+        hint: isSanctuary ? '1170 × 2532 · watermark-free 4K' : 'Unlock clean 4K wallpapers with Sanctuary',
         run: async () => {
+          if (!isSanctuary) {
+            navigate('/sanctuary');
+            return false;
+          }
           const art = artCanvasRef.current;
           if (!art) return;
           downloadBlob(
@@ -767,9 +775,13 @@ export function FreehandStudio() {
       },
       {
         id: 'wallpaper-desktop',
-        label: 'Desktop wallpaper (16:9)',
-        hint: '2560 × 1440 · widescreen',
+        label: isSanctuary ? 'Desktop wallpaper (16:9)' : 'Desktop wallpaper (16:9) · Sanctuary',
+        hint: isSanctuary ? '2560 × 1440 · watermark-free 4K' : 'Unlock clean 4K wallpapers with Sanctuary',
         run: async () => {
+          if (!isSanctuary) {
+            navigate('/sanctuary');
+            return false;
+          }
           const art = artCanvasRef.current;
           if (!art) return;
           downloadBlob(
@@ -792,7 +804,7 @@ export function FreehandStudio() {
       },
     ]);
     return () => setExportOptions([]);
-  }, [setExportOptions, activeDrawing]);
+  }, [setExportOptions, activeDrawing, isSanctuary, navigate]);
 
   const artSize = 'calc(min(100cqw, 100cqh) * 0.96)';
   const studioJsonLd = useMemo(() => buildStudioJsonLd(), []);

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import {
   Check,
@@ -54,6 +55,7 @@ import { DockDivider, DockGroup, FloatingDock, PaletteBar } from './FloatingDock
 import { IconButton, TopUtilityBar } from './TopUtilityBar';
 import { BreathingRing } from './BreathingRing';
 import { DEFAULT_OG_IMAGE, SITE_URL, SeoHead } from './SeoHead';
+import { FREE_CUSTOM_SAVE_LIMIT, useEntitlements } from '../hooks/useEntitlements';
 
 const STORAGE_KEY = 'samaadhiya_custom_mandala_v1';
 const HISTORY_LIMIT = 50;
@@ -120,8 +122,10 @@ export function MandalaCreatorStudio() {
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [titleInput, setTitleInput] = useState('');
+  const navigate = useNavigate();
   const [controlsOpen, setControlsOpen] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const { isSanctuary } = useEntitlements();
 
   const generated = useMemo(() => generateCustomMandala(params), [params]);
 
@@ -243,7 +247,15 @@ export function MandalaCreatorStudio() {
     setSaveDialogOpen(true);
   }, [activeSavedTitle, params.motif, params.symmetry]);
 
+  const atFreeSaveLimit = !isSanctuary && savedList.length >= FREE_CUSTOM_SAVE_LIMIT;
+
   const confirmSave = (saveAsNew = false) => {
+    const creatingNew = saveAsNew || !activeSavedId;
+    if (creatingNew && atFreeSaveLimit) {
+      setSaveDialogOpen(false);
+      navigate('/sanctuary');
+      return;
+    }
     const cleanTitle = titleInput.trim() || `${MOTIF_LABELS[params.motif].split(' ')[0]} ${params.symmetry}-Fold`;
     const id = !saveAsNew && activeSavedId ? activeSavedId : `cm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     const next = saveCustomMandalaItem({
@@ -497,9 +509,9 @@ export function MandalaCreatorStudio() {
       {
         id: 'share',
         label: 'Share / Copy image',
-        hint: 'With subtle samaadhiya.com mark',
+        hint: isSanctuary ? 'Clean · watermark-free' : 'With subtle samaadhiya.com mark',
         run: async () => {
-          const blob = await render(readThemeColors(), false, true);
+          const blob = await render(readThemeColors(), false, !isSanctuary);
           const res = await shareOrCopyImage(blob, `${slug}.png`, 'My Custom Mandala');
           if (res === 'copied') showToast('Image copied to clipboard');
           else if (res === 'downloaded') showToast('Saved PNG image');
@@ -508,14 +520,18 @@ export function MandalaCreatorStudio() {
       {
         id: 'png',
         label: 'Download PNG',
-        hint: '2400 × 2400 · current theme',
-        run: async () => downloadBlob(await render(), `${slug}.png`),
+        hint: isSanctuary ? '2400 × 2400 · watermark-free' : '2400 × 2400 · subtle corner mark',
+        run: async () => downloadBlob(await render(readThemeColors(), false, !isSanctuary), `${slug}.png`),
       },
       {
         id: 'wallpaper-phone',
-        label: 'Phone wallpaper (9:16)',
-        hint: '1170 × 2532 · lock-screen ready',
+        label: isSanctuary ? 'Phone wallpaper (9:16)' : 'Phone wallpaper (9:16) · Sanctuary',
+        hint: isSanctuary ? '1170 × 2532 · watermark-free 4K' : 'Unlock clean 4K wallpapers with Sanctuary',
         run: async () => {
+          if (!isSanctuary) {
+            navigate('/sanctuary');
+            return false;
+          }
           const colors = readThemeColors();
           const svg = buildStaticSvg(generated.svg, fillsRef.current, { ...colors, background: 'transparent' }, { size: 1200, padding: 20 });
           downloadBlob(await svgToWallpaperPng(svg, 'phone', colors.background), `${slug}-phone-wallpaper.png`);
@@ -523,9 +539,13 @@ export function MandalaCreatorStudio() {
       },
       {
         id: 'wallpaper-desktop',
-        label: 'Desktop wallpaper (16:9)',
-        hint: '2560 × 1440 · widescreen',
+        label: isSanctuary ? 'Desktop wallpaper (16:9)' : 'Desktop wallpaper (16:9) · Sanctuary',
+        hint: isSanctuary ? '2560 × 1440 · watermark-free 4K' : 'Unlock clean 4K wallpapers with Sanctuary',
         run: async () => {
+          if (!isSanctuary) {
+            navigate('/sanctuary');
+            return false;
+          }
           const colors = readThemeColors();
           const svg = buildStaticSvg(generated.svg, fillsRef.current, { ...colors, background: 'transparent' }, { size: 1400, padding: 20 });
           downloadBlob(await svgToWallpaperPng(svg, 'desktop', colors.background), `${slug}-desktop-wallpaper.png`);
@@ -551,7 +571,7 @@ export function MandalaCreatorStudio() {
       },
     ]);
     return () => setExportOptions([]);
-  }, [generated.svg, params.motif, params.symmetry, params.seed, setExportOptions, showToast]);
+  }, [generated.svg, params.motif, params.symmetry, params.seed, setExportOptions, showToast, isSanctuary, navigate]);
 
   const jsonLd = useMemo(
     () => ({
@@ -817,41 +837,75 @@ export function MandalaCreatorStudio() {
             <p className="mt-2 text-xs leading-relaxed text-muted">
               Saves both this generated geometry ({params.symmetry}-fold · {generated.regionCount} regions) and your
               current colors on this device.
+              {!isSanctuary && (
+                <span className="mt-1 block text-faint">
+                  Free shelf: {Math.min(savedList.length, FREE_CUSTOM_SAVE_LIMIT)} of {FREE_CUSTOM_SAVE_LIMIT} slots used
+                  {atFreeSaveLimit ? ' · Unlock unlimited with Sanctuary' : ''}.
+                </span>
+              )}
             </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                confirmSave(false);
-              }}
-              className="mt-4 space-y-4"
-            >
-              <input
-                type="text"
-                autoFocus
-                maxLength={48}
-                value={titleInput}
-                onChange={(e) => setTitleInput(e.target.value)}
-                placeholder="Name your mandala"
-                className="w-full rounded-2xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none"
-              />
-              <div className="flex items-center justify-end gap-2">
-                {activeSavedId && (
+            {atFreeSaveLimit && !activeSavedId ? (
+              <div className="mt-4 space-y-3">
+                <p className="rounded-2xl border border-accent/30 bg-accent-soft/60 p-3.5 text-xs leading-relaxed text-ink">
+                  You’ve filled all {FREE_CUSTOM_SAVE_LIMIT} free saved mandala slots. Unlock unlimited saved creations
+                  and cloud sync with Samaadhiya Sanctuary, or remove an older mandala from your shelf.
+                </p>
+                <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => confirmSave(true)}
-                    className="rounded-full bg-surface-2 px-4 py-2 text-xs text-muted transition-colors hover:text-ink"
+                    onClick={() => {
+                      setSaveDialogOpen(false);
+                      setLibraryOpen(true);
+                    }}
+                    className="rounded-full bg-surface-2 px-4 py-2 text-xs text-muted hover:text-ink"
                   >
-                    Save as new
+                    Manage shelf
                   </button>
-                )}
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-xs font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
-                >
-                  <Check size={14} /> {activeSavedId ? 'Update' : 'Save'}
-                </button>
+                  <Link
+                    to="/sanctuary"
+                    onClick={() => setSaveDialogOpen(false)}
+                    className="rounded-full bg-accent px-5 py-2 text-xs font-medium text-[#1A1918]"
+                  >
+                    Explore Sanctuary · $6/mo
+                  </Link>
+                </div>
               </div>
-            </form>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  confirmSave(false);
+                }}
+                className="mt-4 space-y-4"
+              >
+                <input
+                  type="text"
+                  autoFocus
+                  maxLength={48}
+                  value={titleInput}
+                  onChange={(e) => setTitleInput(e.target.value)}
+                  placeholder="Name your mandala"
+                  className="w-full rounded-2xl border border-line bg-bg px-4 py-2.5 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  {activeSavedId && (
+                    <button
+                      type="button"
+                      onClick={() => confirmSave(true)}
+                      className="rounded-full bg-surface-2 px-4 py-2 text-xs text-muted transition-colors hover:text-ink"
+                    >
+                      {atFreeSaveLimit ? 'Save as new (Sanctuary)' : 'Save as new'}
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-xs font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
+                  >
+                    <Check size={14} /> {activeSavedId ? 'Update' : 'Save'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronUp, Palette as PaletteIcon, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronUp, Lock, Palette as PaletteIcon, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PALETTES, getPalette, type Palette } from '../constants/palettes';
 import { useStudioStore } from '../store/useStudioStore';
 import { pushPalette, removeCloudPalette } from '../store/cloudSync';
+import { FREE_PALETTE_COUNT, useEntitlements } from '../hooks/useEntitlements';
 import { PaletteEditorModal } from './PaletteEditorModal';
 
 /** Bottom floating toolbar shell, shared across studios. Fades away in Zen Mode. */
@@ -37,8 +39,10 @@ export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
   const deleteCustomPalette = useStudioStore((s) => s.deleteCustomPalette);
 
   const palette = getPalette(paletteId, customPalettes, regionPalette);
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<{ mode: 'new' } | { mode: 'edit'; palette: Palette } | null>(null);
+  const { isSanctuary } = useEntitlements();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -131,12 +135,23 @@ export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
               type="button"
               onClick={() => {
                 setOpen(false);
+                if (!isSanctuary) {
+                  navigate('/sanctuary');
+                  return;
+                }
                 setEditing({ mode: 'new' });
               }}
-              className="mb-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-accent transition-colors hover:bg-accent-soft"
+              className="mb-1 flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-accent transition-colors hover:bg-accent-soft"
             >
-              <Plus size={15} />
-              Create custom palette
+              <span className="inline-flex items-center gap-2">
+                <Plus size={15} />
+                Create custom palette
+              </span>
+              {!isSanctuary && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] text-muted">
+                  <Lock size={9} /> Sanctuary
+                </span>
+              )}
             </button>
 
             {regionPalette && (
@@ -216,26 +231,41 @@ export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
               </>
             )}
 
-            {PALETTES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  setPalette(p.id);
-                  setOpen(false);
-                }}
-                className={`flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-2 ${
-                  p.id === paletteId ? 'bg-surface-2' : ''
-                }`}
-              >
-                <span className="text-sm text-ink">{p.name}</span>
-                <span className="flex gap-1">
-                  {p.colors.map((c) => (
-                    <span key={c} className="h-4 w-4 rounded-full" style={{ background: c }} />
-                  ))}
-                </span>
-              </button>
-            ))}
+            {PALETTES.map((p, index) => {
+              const locked = !isSanctuary && index >= FREE_PALETTE_COUNT;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    if (locked) {
+                      setOpen(false);
+                      navigate('/sanctuary');
+                      return;
+                    }
+                    setPalette(p.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-2 ${
+                    p.id === paletteId ? 'bg-surface-2' : ''
+                  } ${locked ? 'opacity-75' : ''}`}
+                >
+                  <span className="flex w-full items-center justify-between gap-2 text-sm text-ink">
+                    <span>{p.name}</span>
+                    {locked && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] text-accent">
+                        <Lock size={9} /> Sanctuary
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex gap-1">
+                    {p.colors.map((c) => (
+                      <span key={c} className="h-4 w-4 rounded-full" style={{ background: c }} />
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brush, Clock, Compass, Feather, Globe, Heart, Moon, Music, Sparkles, Wand2 } from 'lucide-react';
+import { ArrowRight, Brush, Clock, Compass, Feather, Globe, Heart, Lock, Moon, Music, Sparkles, Wand2 } from 'lucide-react';
 import type { ArtworkMeta, Tier, WorldCollection } from '../types';
 import { TIER_INFO, TIER_ORDER } from '../types';
 import { getArtworkDetail } from '../constants/artworkDetails';
 import { buildCollectionJsonLd, getArtworkAccessibleLabel } from '../constants/seo';
 import { ambientRain } from '../engine/audioEngine';
 import { pickDailyMandala, useCatalog } from '../hooks/useCatalog';
+import { useEntitlements } from '../hooks/useEntitlements';
 import { loadAllSaved, type SavedArt } from '../store/persistence';
 import { useStudioStore } from '../store/useStudioStore';
 import { TopUtilityBar } from './TopUtilityBar';
@@ -50,11 +51,13 @@ function ArtworkCard({
   art,
   collection,
   saved,
+  locked,
   index,
 }: {
   art: ArtworkMeta;
   collection?: WorldCollection;
   saved?: SavedArt;
+  locked?: boolean;
   index: number;
 }) {
   const progress = progressOf(art, saved);
@@ -81,6 +84,15 @@ function ArtworkCard({
           </span>
         )}
         <ProgressBadge value={progress} />
+        {locked && (
+          <span
+            title="Sanctuary Preview — unlock with Sanctuary or an E-Book to color"
+            className="glass absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-medium text-accent"
+          >
+            <Lock size={10} />
+            <span>Preview</span>
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col justify-between gap-2 px-5 pb-5">
         <div className="min-w-0">
@@ -103,6 +115,7 @@ function ArtworkCard({
 
 export function GalleryView({ countryId }: { countryId?: string } = {}) {
   const { artworks, collections, error } = useCatalog();
+  const { isArtworkUnlocked } = useEntitlements();
   const [tier, setTier] = useState<TierFilter>('all');
   const [onlyMine, setOnlyMine] = useState(false);
   const syncVersion = useStudioStore((s) => s.syncVersion);
@@ -515,6 +528,7 @@ export function GalleryView({ countryId }: { countryId?: string } = {}) {
                 art={art}
                 collection={collectionMap.get(art.collectionId)}
                 saved={saved[art.id]}
+                locked={!isArtworkUnlocked(art)}
                 index={i}
               />
             ))}

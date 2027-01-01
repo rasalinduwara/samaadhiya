@@ -254,3 +254,10 @@ input[type='range'].calm-range::-moz-range-thumb {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Protect locked Sanctuary Preview canvases from browser print/PDF capture */
+@media print {
+  .preview-protected {
+    display: none !important;
+  }
+}
