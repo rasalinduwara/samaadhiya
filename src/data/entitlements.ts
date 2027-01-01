@@ -1,7 +1,7 @@
 /**
  * Production Gumroad product & entitlement helpers for Samaadhiya.
- * Verifies real Gumroad License Keys via our serverless verifier endpoint
- * (Cloudflare Pages Function `/api/verify-license` or configured Worker URL).
+ * Verifies real Gumroad License Keys via our live Cloudflare Worker at
+ * `POST /api/verify-license` (auto-detects Sanctuary OR Flagship Book keys).
  */
 
 export const GUMROAD_PRODUCTS = {
@@ -67,8 +67,17 @@ export function clearSanctuaryEntitlement(): void {
   saveEntitlements({ ...cur, sanctuary: undefined });
 }
 
+export function clearBookEntitlement(bookId: string): void {
+  const cur = loadEntitlements();
+  const nextBooks = { ...cur.books };
+  delete nextBooks[bookId];
+  saveEntitlements({ ...cur, books: nextBooks });
+}
+
 export interface VerifyLicenseResult {
   ok: boolean;
+  productType?: 'sanctuary' | 'flagshipBook';
+  productId?: string;
   email?: string;
   variant?: string;
   recurrence?: string;
@@ -78,43 +87,73 @@ export interface VerifyLicenseResult {
 const env = import.meta.env as Record<string, string | undefined>;
 const VERIFY_ENDPOINT = env.VITE_LICENSE_VERIFY_URL || '/api/verify-license';
 
-export async function verifyGumroadLicense(
-  productId: string,
+export async function verifyAndActivateLicense(
   licenseKey: string,
+  preferredProductId?: string,
 ): Promise<VerifyLicenseResult> {
   const cleanKey = licenseKey.trim();
-  if (!cleanKey) {
-    return { ok: false, error: 'Please paste your Gumroad license key.' };
+  if (!cleanKey || cleanKey.length < 8) {
+    return { ok: false, error: 'Please paste your full Gumroad license key.' };
   }
 
   try {
     const res = await fetch(VERIFY_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId, licenseKey: cleanKey }),
+      body: JSON.stringify({
+        productId: preferredProductId ?? '',
+        licenseKey: cleanKey,
+      }),
     });
     const contentType = res.headers.get('content-type') ?? '';
     if (!contentType.includes('application/json')) {
       return {
         ok: false,
-        error: 'License verification service is not reachable yet. Please try again shortly.',
+        error: 'License verification service is unavailable right now. Please try again shortly.',
       };
     }
-    const data = (await res.json()) as {
-      ok?: boolean;
-      email?: string;
-      variant?: string;
-      recurrence?: string;
-      error?: string;
-    };
+    const data = (await res.json()) as VerifyLicenseResult;
     if (!res.ok || !data.ok) {
       return {
         ok: false,
         error: data.error || 'We could not verify that license key. Please double-check your Gumroad receipt.',
       };
     }
+
+    const cur = loadEntitlements();
+    const isSanctuaryKey =
+      data.productType === 'sanctuary' || data.productId === GUMROAD_PRODUCTS.sanctuary.productId;
+
+    if (isSanctuaryKey) {
+      saveEntitlements({
+        ...cur,
+        sanctuary: {
+          active: true,
+          licenseKey: cleanKey,
+          email: data.email ?? '',
+          recurrence: data.recurrence,
+          verifiedAt: Date.now(),
+        },
+      });
+    } else {
+      saveEntitlements({
+        ...cur,
+        books: {
+          ...cur.books,
+          'complex-mandalas-world': {
+            licenseKey: cleanKey,
+            email: data.email ?? '',
+            variant: data.variant,
+            verifiedAt: Date.now(),
+          },
+        },
+      });
+    }
+
     return {
       ok: true,
+      productType: isSanctuaryKey ? 'sanctuary' : 'flagshipBook',
+      productId: data.productId,
       email: data.email,
       variant: data.variant,
       recurrence: data.recurrence,

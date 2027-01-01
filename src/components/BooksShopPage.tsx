@@ -27,6 +27,8 @@ import { assetUrl } from '../engine/svgColoring';
 import { TopUtilityBar } from './TopUtilityBar';
 import { Footer } from './Footer';
 import { SeoHead } from './SeoHead';
+import { LicenseActivateCard } from './LicenseActivateCard';
+import { GUMROAD_PRODUCTS } from '../data/entitlements';
 
 const svgCache = new Map<string, Promise<string>>();
 
@@ -345,6 +347,15 @@ export function BooksShopPage() {
             </section>
           );
         })()}
+
+        {/* Post-Purchase Gumroad License Key Activation */}
+        <div className="mt-10">
+          <LicenseActivateCard
+            preferredProductId={GUMROAD_PRODUCTS.flagshipBook.productId}
+            heading="Already purchased an E-Book or Sanctuary on Gumroad?"
+            subheading="Paste your Gumroad License Key below to unlock all 53 Intricate & Deep Focus plates for online coloring on this device."
+          />
+        </div>
 
         {/* Regional Folios */}
         <section className="mt-16" aria-label="Regional mandala folios">

@@ -45,6 +45,12 @@ export function Footer() {
           <span aria-hidden="true" className="opacity-40">
             ·
           </span>
+          <Link to="/sanctuary#activate" className="transition-colors hover:text-ink">
+            Activate License
+          </Link>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
           <Link to="/privacy" className="transition-colors hover:text-ink">
             Privacy
           </Link>

@@ -9,20 +9,17 @@ import {
   ExternalLink,
   Heart,
   Image as ImageIcon,
-  KeyRound,
   Sparkles,
 } from 'lucide-react';
 import {
   GUMROAD_PRODUCTS,
   clearSanctuaryEntitlement,
-  loadEntitlements,
-  saveEntitlements,
-  verifyGumroadLicense,
-  type StoredEntitlements,
 } from '../data/entitlements';
+import { useEntitlements } from '../hooks/useEntitlements';
 import { TopUtilityBar } from './TopUtilityBar';
 import { Footer } from './Footer';
 import { SeoHead } from './SeoHead';
+import { LicenseActivateCard } from './LicenseActivateCard';
 
 const PERKS = [
   {
@@ -49,10 +46,7 @@ const PERKS = [
 
 export function SanctuaryPage() {
   const [plan, setPlan] = useState<'monthly' | 'yearly'>('yearly');
-  const [entitlements, setEntitlements] = useState<StoredEntitlements>(() => loadEntitlements());
-  const [licenseInput, setLicenseInput] = useState('');
-  const [verifying, setVerifying] = useState(false);
-  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const { entitlements } = useEntitlements();
   const [toast, setToast] = useState<string | null>(null);
 
   const sanctuary = entitlements.sanctuary;
@@ -62,35 +56,8 @@ export function SanctuaryPage() {
     window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3400);
   };
 
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setVerifyError(null);
-    setVerifying(true);
-    const res = await verifyGumroadLicense(GUMROAD_PRODUCTS.sanctuary.productId, licenseInput);
-    setVerifying(false);
-    if (!res.ok) {
-      setVerifyError(res.error ?? 'Could not verify license key.');
-      return;
-    }
-    const next: StoredEntitlements = {
-      ...loadEntitlements(),
-      sanctuary: {
-        active: true,
-        licenseKey: licenseInput.trim(),
-        email: res.email ?? '',
-        recurrence: res.recurrence,
-        verifiedAt: Date.now(),
-      },
-    };
-    saveEntitlements(next);
-    setEntitlements(next);
-    setLicenseInput('');
-    showToast('Welcome to Samaadhiya Sanctuary — membership activated on this device.');
-  };
-
   const handleDisconnect = () => {
     clearSanctuaryEntitlement();
-    setEntitlements(loadEntitlements());
     showToast('Sanctuary license removed from this device.');
   };
 
@@ -202,7 +169,7 @@ export function SanctuaryPage() {
               </div>
             </div>
           ) : (
-            <div className="mt-6 space-y-6">
+            <div className="mt-6">
               <a
                 href={checkoutUrl}
                 target="_blank"
@@ -213,40 +180,23 @@ export function SanctuaryPage() {
                 <span>Join Sanctuary via Gumroad · {plan === 'yearly' ? '$39/yr' : '$6/mo'}</span>
                 <ExternalLink size={14} />
               </a>
-
-              {/* Real Gumroad License Key Activation */}
-              <form onSubmit={handleVerify} className="border-t border-line pt-5">
-                <label className="block">
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-ink">
-                    <KeyRound size={13} className="text-accent" />
-                    Already a Sanctuary member? Activate with your Gumroad License Key
-                  </span>
-                  <div className="mt-2 flex gap-2">
-                    <input
-                      type="text"
-                      value={licenseInput}
-                      onChange={(e) => setLicenseInput(e.target.value)}
-                      placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"
-                      className="min-w-0 flex-1 rounded-2xl border border-line bg-bg px-3.5 py-2 font-mono text-xs text-ink placeholder:text-faint focus:border-accent focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      disabled={verifying || !licenseInput.trim()}
-                      className="shrink-0 rounded-2xl bg-surface-2 px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-bg disabled:opacity-40"
-                    >
-                      {verifying ? 'Verifying…' : 'Activate'}
-                    </button>
-                  </div>
-                </label>
-                {verifyError && (
-                  <p role="alert" className="mt-2 text-xs text-[#E8A592]">
-                    {verifyError}
-                  </p>
-                )}
-              </form>
             </div>
           )}
         </section>
+
+        {/* Dedicated Unified License Key Activation */}
+        <div className="mx-auto mt-8 max-w-xl">
+          <LicenseActivateCard
+            preferredProductId={GUMROAD_PRODUCTS.sanctuary.productId}
+            onActivated={(type) =>
+              showToast(
+                type === 'sanctuary'
+                  ? 'Welcome to Samaadhiya Sanctuary — all perks unlocked!'
+                  : 'Complex Mandalas of the World unlocked on this device!',
+              )
+            }
+          />
+        </div>
 
         {/* Perks Grid */}
         <section className="mt-12 grid gap-4 sm:grid-cols-2" aria-label="Sanctuary member perks">
