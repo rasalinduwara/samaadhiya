@@ -8,6 +8,7 @@ import { ambientRain } from './engine/audioEngine';
 import { GalleryView } from './components/GalleryView';
 import { LogoMark } from './components/Logo';
 import { SeoHead } from './components/SeoHead';
+import { TermsPage, PrivacyPage } from './components/LegalPage';
 
 const SvgColoringStudio = lazy(() =>
   import('./components/SvgColoringStudio').then((m) => ({ default: m.SvgColoringStudio })),
@@ -27,8 +28,6 @@ const DigitalBookReader = lazy(() =>
 const SanctuaryPage = lazy(() =>
   import('./components/SanctuaryPage').then((m) => ({ default: m.SanctuaryPage })),
 );
-const TermsPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.TermsPage })));
-const PrivacyPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 
 function RouteFallback() {
   return (

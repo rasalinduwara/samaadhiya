@@ -64,7 +64,7 @@ export function IconButton({
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-30 ${
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10 ${
         active ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'
       } ${className}`}
     >
@@ -206,7 +206,7 @@ export function TopUtilityBar({
   return (
     <>
       <header
-        className={`chrome chrome-top z-30 flex items-center gap-2 px-3 py-3 sm:px-5 ${
+        className={`chrome chrome-top z-30 flex items-center gap-1.5 px-2.5 py-2.5 sm:gap-2 sm:px-5 sm:py-3 ${
           studio ? 'absolute inset-x-0 top-0' : 'relative mx-auto w-full max-w-6xl'
         }`}
       >
@@ -275,7 +275,8 @@ export function TopUtilityBar({
             <>
               <Link
                 to="/books"
-                className={`mr-1 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                aria-label={hasUnlockedBook ? 'My E-Books' : 'Print Books'}
+                className={`mr-0.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs transition-colors sm:mr-1 sm:px-3 ${
                   hasUnlockedBook
                     ? 'border-accent/40 bg-accent-soft/70 text-ink hover:border-accent'
                     : 'border-line bg-surface/80 text-muted hover:border-accent/40 hover:text-ink'
@@ -286,7 +287,8 @@ export function TopUtilityBar({
               </Link>
               <Link
                 to="/sanctuary"
-                className="mr-1.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+                aria-label="Sanctuary"
+                className="mr-0.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink sm:mr-1.5 sm:px-3"
               >
                 <Sparkles size={13} className="text-accent" />
                 <span className="hidden md:inline">Sanctuary</span>

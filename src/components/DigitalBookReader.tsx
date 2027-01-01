@@ -26,12 +26,10 @@ import { LogoMark } from './Logo';
 import { SeoHead } from './SeoHead';
 import { LicenseActivateCard } from './LicenseActivateCard';
 
-const FREE_PREVIEW_PLATES = 3;
-
 export function DigitalBookReader() {
   const { bookId } = useParams<{ bookId: string }>();
   const { artworks, collections } = useCatalog();
-  const { entitlements, isSanctuary } = useEntitlements();
+  const { entitlements, isSanctuary, isArtworkUnlocked } = useEntitlements();
   const [saved] = useState(() => loadAllSaved());
   const [countryFilter, setCountryFilter] = useState<string>('all');
 
@@ -91,6 +89,10 @@ export function DigitalBookReader() {
   }
 
   const unlocked = isBookUnlocked(book.id, entitlements);
+  const freeSampleCount = useMemo(
+    () => bookPlates.filter((a) => isArtworkUnlocked(a)).length,
+    [bookPlates, isArtworkUnlocked],
+  );
   const plateTotal = bookPlates.length || book.artworkCount;
   const progressPct = plateTotal > 0 ? Math.round((coloredPlates / plateTotal) * 100) : 0;
   const onlineFormat = book.formats[0];
@@ -134,7 +136,9 @@ export function DigitalBookReader() {
             ) : (
               <>
                 <BookOpen size={13} className="text-accent" />
-                <span>Preview · {FREE_PREVIEW_PLATES} Free Sample Plates</span>
+                <span>
+                  Preview · {freeSampleCount} Free {freeSampleCount === 1 ? 'Plate' : 'Plates'} Included
+                </span>
               </>
             )}
           </span>
@@ -271,7 +275,7 @@ export function DigitalBookReader() {
               const pct = artSaved
                 ? Math.min(100, Math.round((Object.keys(artSaved.fills).length / Math.max(1, art.regionCount)) * 100))
                 : 0;
-              const isLockedInReader = !unlocked && globalIndex >= FREE_PREVIEW_PLATES && pct === 0;
+              const isLockedInReader = !unlocked && !isArtworkUnlocked(art);
 
               const cardInner = (
                 <>
@@ -284,7 +288,7 @@ export function DigitalBookReader() {
                     ) : pct > 0 ? (
                       <span className="text-accent">{pct >= 100 ? 'Complete' : `${pct}%`}</span>
                     ) : !unlocked ? (
-                      <span className="text-accent">Sample</span>
+                      <span className="text-accent">Free</span>
                     ) : null}
                   </div>
                   <div className={`mt-2 aspect-square w-full ${isLockedInReader ? 'opacity-65' : ''}`}>

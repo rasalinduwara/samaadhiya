@@ -28,11 +28,17 @@ export function LogoMark({ size = 40, className }: LogoMarkProps) {
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="flex items-center gap-3">
-      <LogoMark size={compact ? 34 : 42} />
+    <span className="flex items-center gap-2 sm:gap-3">
+      <LogoMark size={compact ? 34 : 36} className={compact ? '' : 'sm:h-[42px] sm:w-[42px]'} />
       <span className="flex flex-col leading-none">
-        <span className={`font-serif font-semibold tracking-wide text-ink ${compact ? 'text-xl' : 'text-2xl'}`}>Samaadhiya</span>
-        {!compact && <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.32em] text-muted">Mindful Mandala Arts</span>}
+        <span className={`font-serif font-semibold tracking-wide text-ink ${compact ? 'text-xl' : 'text-lg sm:text-2xl'}`}>
+          Samaadhiya
+        </span>
+        {!compact && (
+          <span className="mt-1 hidden text-[9px] font-medium uppercase tracking-[0.32em] text-muted sm:block">
+            Mindful Mandala Arts
+          </span>
+        )}
       </span>
     </span>
   );
