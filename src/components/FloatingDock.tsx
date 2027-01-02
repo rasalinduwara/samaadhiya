@@ -11,7 +11,7 @@ import { PaletteEditorModal } from './PaletteEditorModal';
 export function FloatingDock({ children }: { children: React.ReactNode }) {
   return (
     <div className="chrome chrome-bottom pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="glass pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-1.5 rounded-3xl px-2 py-2 sm:flex-nowrap sm:rounded-full sm:px-3">
+      <div className="glass pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-1.5 rounded-3xl px-2 py-2 lg:flex-nowrap lg:rounded-full lg:px-3">
         {children}
       </div>
     </div>
@@ -130,7 +130,7 @@ export function PaletteBar({ dimmed = false }: { dimmed?: boolean }) {
         </div>
 
         {open && (
-          <div className="glass fade-up absolute bottom-14 left-0 z-40 max-h-[65vh] w-72 overflow-y-auto rounded-2xl p-1.5">
+          <div className="fade-up absolute bottom-14 left-0 z-40 max-h-[65vh] w-72 overflow-y-auto rounded-2xl border border-line bg-surface/95 p-1.5 shadow-2xl backdrop-blur-xl">
             <button
               type="button"
               onClick={() => {

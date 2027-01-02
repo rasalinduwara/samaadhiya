@@ -100,7 +100,7 @@ function ExportMenu({ onExported }: { onExported: () => void }) {
         <Download size={18} />
       </IconButton>
       {open && (
-        <div className="glass fade-up absolute right-0 top-12 z-40 w-64 rounded-2xl p-1.5">
+        <div className="fade-up absolute right-0 top-12 z-40 w-64 rounded-2xl border border-line bg-surface/95 p-1.5 shadow-2xl backdrop-blur-xl">
           {options.map((o) => (
             <button
               key={o.id}
@@ -230,9 +230,16 @@ export function TopUtilityBar({
         )}
 
         {studio && title && (
-          <div ref={infoRef} className="relative flex min-w-0 items-center gap-1 md:absolute md:left-1/2 md:-translate-x-1/2">
+          <div
+            ref={infoRef}
+            className="relative flex min-w-0 flex-1 items-center gap-0.5 sm:justify-center sm:gap-1 md:absolute md:left-1/2 md:flex-none md:-translate-x-1/2"
+          >
             {onPrev && (
-              <IconButton label={prevTitle ? `Previous: ${prevTitle}` : 'Previous artwork'} onClick={onPrev} className="h-8 w-8">
+              <IconButton
+                label={prevTitle ? `Previous: ${prevTitle}` : 'Previous artwork'}
+                onClick={onPrev}
+                className="hidden h-8 w-8 sm:inline-flex"
+              >
                 <ChevronLeft size={17} />
               </IconButton>
             )}
@@ -240,23 +247,27 @@ export function TopUtilityBar({
               type="button"
               onClick={() => description && setInfoOpen((o) => !o)}
               disabled={!description}
-              className="flex min-w-0 flex-col items-center rounded-2xl px-2 py-1 text-center transition-colors hover:bg-surface-2/70 disabled:cursor-default disabled:hover:bg-transparent"
+              className="flex min-w-0 flex-col items-start rounded-2xl px-1.5 py-1 text-left transition-colors hover:bg-surface-2/70 disabled:cursor-default disabled:hover:bg-transparent sm:items-center sm:px-2 sm:text-center"
               title={description ? 'View artwork story' : undefined}
             >
-              <h1 className="flex max-w-[140px] items-center gap-1.5 font-serif text-base font-normal leading-tight text-ink sm:max-w-none sm:text-lg">
+              <h1 className="flex max-w-full items-center gap-1 font-serif text-sm font-normal leading-tight text-ink sm:max-w-none sm:gap-1.5 sm:text-lg">
                 <span className="truncate">{title}</span>
-                {description && <Info size={13} className="shrink-0 text-muted" />}
+                {description && <Info size={12} className="shrink-0 text-muted sm:h-[13px] sm:w-[13px]" />}
               </h1>
               {subtitle && <span className="hidden text-xs text-muted sm:block">{subtitle}</span>}
             </button>
             {onNext && (
-              <IconButton label={nextTitle ? `Next: ${nextTitle}` : 'Next artwork'} onClick={onNext} className="h-8 w-8">
+              <IconButton
+                label={nextTitle ? `Next: ${nextTitle}` : 'Next artwork'}
+                onClick={onNext}
+                className="hidden h-8 w-8 sm:inline-flex"
+              >
                 <ChevronRight size={17} />
               </IconButton>
             )}
 
             {infoOpen && description && (
-              <div className="glass fade-up absolute left-1/2 top-14 z-40 w-72 -translate-x-1/2 rounded-2xl p-4 text-left sm:w-80">
+              <div className="fade-up absolute left-1/2 top-14 z-40 w-72 -translate-x-1/2 rounded-2xl border border-line bg-surface/95 p-4 text-left shadow-2xl backdrop-blur-xl sm:w-80">
                 <p className="font-serif text-lg leading-snug text-ink">{title}</p>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">{description}</p>
                 {soundscapeName && (
@@ -270,7 +281,7 @@ export function TopUtilityBar({
           </div>
         )}
 
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {!studio && (
             <>
               <Link

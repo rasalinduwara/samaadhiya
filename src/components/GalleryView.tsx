@@ -177,14 +177,20 @@ export function GalleryView({ countryId }: { countryId?: string } = {}) {
     const pickFrom = (pool: ArtworkMeta[], offset: number) =>
       pool.length ? pool[(daySeed + offset) % pool.length] : artworks[0];
     const gentle = artworks.filter((a) => a.tier === 'gentle');
-    const deep = artworks.filter((a) => a.tier === 'deep-focus');
-    const evening = artworks.filter((a) => a.category === 'celestial' || a.tier === 'balanced');
+    const freeDeep = artworks.filter((a) => a.tier === 'deep-focus' && isArtworkUnlocked(a));
+    const deep = freeDeep.length ? freeDeep : artworks.filter((a) => a.tier === 'deep-focus');
+    const freeEvening = artworks.filter(
+      (a) => (a.category === 'celestial' || a.tier === 'balanced') && isArtworkUnlocked(a),
+    );
+    const evening = freeEvening.length
+      ? freeEvening
+      : artworks.filter((a) => a.category === 'celestial' || a.tier === 'balanced');
     return {
       unwind: pickFrom(gentle, 1)!,
       deepFocus: pickFrom(deep, 3)!,
       evening: pickFrom(evening, 5)!,
     };
-  }, [artworks]);
+  }, [artworks, isArtworkUnlocked]);
 
   const collectionJsonLd = useMemo(
     () => (activeCollection ? buildCollectionJsonLd(activeCollection, collectionArtworks) : undefined),

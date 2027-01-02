@@ -228,9 +228,9 @@ export function BooksShopPage() {
             Bring Samaadhiya to Paper
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-            Every mandala on Samaadhiya remains free and ad-free online. For evenings away from screens, our true-vector
-            printable PDF books are calibrated for home printers and fine art paper — and every edition directly
-            sustains this quiet, independent space.
+            Core mandalas, the Blank Canvas, and the Mandala Generator remain free and ad-free online. For evenings away
+            from screens — or to unlock all 53 Intricate &amp; Deep Focus collector plates — our true-vector editions
+            directly sustain this quiet, independent space.
           </p>
         </header>
 
@@ -456,15 +456,31 @@ export function BooksShopPage() {
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-faint">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check size={13} className="text-accent" /> Instant true-vector PDF download
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check size={13} className="text-accent" /> Unlimited personal reprints
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check size={13} className="text-accent" /> Zero DRM or watermarks
-                  </span>
+                  {fmt.access === 'online' ? (
+                    <>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Check size={13} className="text-accent" /> Instant license key by email
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Check size={13} className="text-accent" /> Unlocks all 53 plates online
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Check size={13} className="text-accent" /> Online only (upgrade to PDF anytime)
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Check size={13} className="text-accent" /> Instant true-vector PDF + online key
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Check size={13} className="text-accent" /> Unlimited personal reprints
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Check size={13} className="text-accent" /> Zero DRM or watermarks
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </section>

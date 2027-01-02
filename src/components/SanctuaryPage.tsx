@@ -25,7 +25,7 @@ const PERKS = [
   {
     icon: BookOpen,
     title: 'All Printable True-Vector PDF Books',
-    body: 'Instant access to every Square 8.5×8.5 in and marker-safe A4 Single-Sided PDF edition as we release each volume.',
+    body: 'Download Square 8.5×8.5 in and marker-safe A4 Single-Sided PDFs directly from your Gumroad Library, plus unlock every plate online with your license key.',
   },
   {
     icon: ImageIcon,

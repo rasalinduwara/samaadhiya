@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Check, Cloud, CloudOff, Lock, LogOut, Mail, RefreshCw, Sparkles, X } from 'lucide-react';
 import { isCloudConfigured } from '../lib/supabase';
 import { signInWithGoogle, signInWithMagicLink, signOutCloud, syncAll } from '../store/cloudSync';
@@ -15,6 +15,7 @@ export function AccountModal({ onClose }: { onClose: () => void }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { isSanctuary } = useEntitlements();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -89,14 +90,16 @@ export function AccountModal({ onClose }: { onClose: () => void }) {
                 Sync your colored mandalas, saved custom creations, and palettes across phone, tablet, and desktop with
                 Samaadhiya Sanctuary.
               </p>
-              <Link
-                to="/sanctuary"
-                onClick={onClose}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-medium text-[#1A1918]"
-              >
-                <Sparkles size={12} />
-                <span>Explore Sanctuary · $6/mo</span>
-              </Link>
+              {pathname !== '/sanctuary' && (
+                <Link
+                  to="/sanctuary"
+                  onClick={onClose}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-medium text-[#1A1918]"
+                >
+                  <Sparkles size={12} />
+                  <span>Explore Sanctuary · $6/mo</span>
+                </Link>
+              )}
             </div>
           </div>
         ) : !isCloudConfigured ? (

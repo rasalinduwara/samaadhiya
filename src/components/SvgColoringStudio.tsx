@@ -757,12 +757,25 @@ export function SvgColoringStudio({
               <Eraser size={18} />
             </IconButton>
             <DockDivider />
-            <IconButton label="Single region" active={fillScope === 'single'} onClick={() => setFillScope('single')}>
-              <CircleDot size={18} />
-            </IconButton>
-            <IconButton label="Symmetric — fill matching regions (S)" active={fillScope === 'symmetric'} onClick={() => setFillScope('symmetric')}>
-              <Flower2 size={18} />
-            </IconButton>
+            <button
+              type="button"
+              onClick={() => setFillScope(fillScope === 'symmetric' ? 'single' : 'symmetric')}
+              aria-pressed={fillScope === 'symmetric'}
+              title={
+                fillScope === 'symmetric'
+                  ? 'Symmetric fill active (S) — click for single region'
+                  : 'Single region fill active (S) — click for symmetric mirror'
+              }
+              aria-label={fillScope === 'symmetric' ? 'Symmetric fill (S)' : 'Single region fill (S)'}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors sm:h-10 sm:px-3 ${
+                fillScope === 'symmetric'
+                  ? 'bg-accent-soft font-medium text-accent'
+                  : 'text-muted hover:bg-surface-2 hover:text-ink'
+              }`}
+            >
+              {fillScope === 'symmetric' ? <Flower2 size={16} /> : <CircleDot size={16} />}
+              <span>{fillScope === 'symmetric' ? 'Mirror' : 'Single'}</span>
+            </button>
             <DockDivider />
             <IconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={pastRef.current.length === 0}>
               <Undo2 size={18} />

@@ -219,7 +219,7 @@ export function DigitalBookReader() {
                       className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-[#1A1918] transition-transform hover:scale-[1.02]"
                     >
                       <BookOpen size={16} />
-                      <span>Unlock All {plateTotal} Plates · ${onlineFormat.priceUsd}+</span>
+                      <span>Unlock All {plateTotal} Plates · from ${onlineFormat.priceUsd}</span>
                       <ExternalLink size={13} />
                     </a>
                   )}
@@ -327,23 +327,11 @@ export function DigitalBookReader() {
                 </>
               );
 
-              if (isLockedInReader) {
-                return (
-                  <button
-                    key={art.id}
-                    type="button"
-                    onClick={scrollToActivate}
-                    className="group flex flex-col rounded-3xl border border-line bg-surface p-3.5 text-left transition-colors hover:border-accent/40 hover:bg-surface-2"
-                  >
-                    {cardInner}
-                  </button>
-                );
-              }
-
               return (
                 <Link
                   key={art.id}
                   to={`/art/${art.id}`}
+                  aria-label={isLockedInReader ? `Preview ${art.title} (locked)` : `Color ${art.title}`}
                   className="group flex flex-col rounded-3xl border border-line bg-surface p-3.5 transition-colors hover:border-accent/40 hover:bg-surface-2"
                 >
                   {cardInner}
