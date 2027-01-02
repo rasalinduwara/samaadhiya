@@ -83,7 +83,6 @@ export function hasBookPdfAccess(bookId: string, entitlements: StoredEntitlement
   const book = entitlements.books[bookId];
   if (!book) return false;
   const v = (book.variant ?? '').toLowerCase();
-  if (!v || v.includes('online')) return false;
   return (
     v.includes('square') ||
     v.includes('a4') ||
