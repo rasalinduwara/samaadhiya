@@ -8,6 +8,7 @@ import { buildCollectionJsonLd, getArtworkAccessibleLabel } from '../constants/s
 import { ambientRain } from '../engine/audioEngine';
 import { pickDailyMandala, useCatalog } from '../hooks/useCatalog';
 import { useEntitlements } from '../hooks/useEntitlements';
+import { useAdminConfig } from '../lib/adminConfig';
 import { loadAllSaved, type SavedArt } from '../store/persistence';
 import { useStudioStore } from '../store/useStudioStore';
 import { TopUtilityBar } from './TopUtilityBar';
@@ -134,7 +135,11 @@ export function GalleryView({ countryId }: { countryId?: string } = {}) {
   const isCollectionPage = Boolean(countryId);
   const missingCollection = isCollectionPage && artworks !== null && !activeCollection;
 
-  const daily = useMemo(() => (artworks ? pickDailyMandala(artworks) : undefined), [artworks]);
+  const { dailyOverride } = useAdminConfig();
+  const daily = useMemo(
+    () => (artworks ? pickDailyMandala(artworks, new Date(), dailyOverride) : undefined),
+    [artworks, dailyOverride],
+  );
   const dailyCollection = daily ? collectionMap.get(daily.collectionId) : undefined;
   const dailyDetail = useMemo(
     () => (daily ? getArtworkDetail(daily.id, daily.category, daily.collectionId) : undefined),

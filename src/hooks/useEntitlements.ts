@@ -3,6 +3,7 @@ import type { ArtworkMeta } from '../types';
 import { useCatalog } from './useCatalog';
 import { hasBookPdfAccess, loadEntitlements, type StoredEntitlements } from '../data/entitlements';
 import { loadFills } from '../store/persistence';
+import { useAdminConfig, type AccessOverride } from '../lib/adminConfig';
 
 export const FREE_CUSTOM_SAVE_LIMIT = 3;
 export const FREE_PALETTE_COUNT = 4;
@@ -14,7 +15,10 @@ export const FREE_PALETTE_COUNT = 4;
  * - Intricate (higher complex): 8 free / 18 paid (3 in Sri Lanka + 1 per world country)
  * - Deep Focus (highest complex): 3 free / 24 paid (3 taste-makers in Sri Lanka)
  */
-export function buildFreeArtworkIds(artworks: ArtworkMeta[]): Set<string> {
+export function buildFreeArtworkIds(
+  artworks: ArtworkMeta[],
+  freeOverrides?: Record<string, AccessOverride>,
+): Set<string> {
   const freeIds = new Set<string>();
   const byColTier = new Map<string, ArtworkMeta[]>();
 
@@ -44,12 +48,19 @@ export function buildFreeArtworkIds(artworks: ArtworkMeta[]): Set<string> {
     }
   }
 
+  if (freeOverrides) {
+    for (const [id, mode] of Object.entries(freeOverrides)) {
+      if (mode === 'free') freeIds.add(id);
+      else if (mode === 'paid') freeIds.delete(id);
+    }
+  }
+
   return freeIds;
 }
 
 export function isPremiumArtwork(art: ArtworkMeta, freeIds?: Set<string>): boolean {
-  if (art.tier === 'gentle') return false;
   if (freeIds) return !freeIds.has(art.id);
+  if (art.tier === 'gentle') return false;
   return art.tier === 'deep-focus';
 }
 
@@ -78,8 +89,12 @@ export function isArtworkUnlocked(
 
 export function useEntitlements() {
   const { artworks } = useCatalog();
+  const { freeOverrides } = useAdminConfig();
   const [entitlements, setEntitlements] = useState<StoredEntitlements>(() => loadEntitlements());
-  const freeIds = useMemo(() => (artworks ? buildFreeArtworkIds(artworks) : undefined), [artworks]);
+  const freeIds = useMemo(
+    () => (artworks ? buildFreeArtworkIds(artworks, freeOverrides) : undefined),
+    [artworks, freeOverrides],
+  );
 
   useEffect(() => {
     const sync = () => setEntitlements(loadEntitlements());

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ArtworkMeta, Catalog, WorldCollection } from '../types';
 import { assetUrl } from '../engine/svgColoring';
+import { todayLocalDateKey, type DailyMandalaOverride } from '../lib/adminConfig';
 
 let catalogPromise: Promise<Catalog> | null = null;
 
@@ -40,8 +41,16 @@ export function useCatalog(): {
   };
 }
 
-/** The daily mandala — stable for a calendar day, always chosen from the free Gentle tier. */
-export function pickDailyMandala(artworks: ArtworkMeta[], date = new Date()): ArtworkMeta | undefined {
+/** The daily mandala — stable for a calendar day, always chosen from the free Gentle tier unless overridden by admin. */
+export function pickDailyMandala(
+  artworks: ArtworkMeta[],
+  date = new Date(),
+  dailyOverride?: DailyMandalaOverride | null,
+): ArtworkMeta | undefined {
+  if (dailyOverride && dailyOverride.date === todayLocalDateKey(date)) {
+    const picked = artworks.find((a) => a.id === dailyOverride.artworkId);
+    if (picked) return picked;
+  }
   const pool = artworks.filter((a) => a.tier === 'gentle');
   const list = pool.length ? pool : artworks;
   if (!list.length) return undefined;

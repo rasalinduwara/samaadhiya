@@ -1,30 +1,52 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart3,
   BookOpen,
   Check,
+  Copy,
   ExternalLink,
+  Gift,
   Globe,
   KeyRound,
   LayoutDashboard,
   Lock,
   LogOut,
   Palette,
+  RefreshCw,
+  RotateCcw,
   Search,
   ShieldCheck,
   Sparkles,
+  Users,
   XCircle,
 } from 'lucide-react';
 import type { Tier } from '../types';
 import { TIER_INFO, TIER_ORDER } from '../types';
 import { pickDailyMandala, useCatalog } from '../hooks/useCatalog';
-import { buildFreeArtworkIds, isPremiumArtwork, useEntitlements } from '../hooks/useEntitlements';
+import { buildFreeArtworkIds, isPremiumArtwork } from '../hooks/useEntitlements';
 import { PRINTABLE_BOOKS, getBookArtworks } from '../data/booksCatalog';
-import { GUMROAD_PRODUCTS, hasBookPdfAccess } from '../data/entitlements';
+import { GUMROAD_PRODUCTS } from '../data/entitlements';
 import { useStudioStore } from '../store/useStudioStore';
 import { signInWithGoogle, signOutCloud } from '../store/cloudSync';
-import { loadAllSaved } from '../store/persistence';
+import {
+  loadAdminConfig,
+  todayLocalDateKey,
+  useAdminConfig,
+  type AccessOverride,
+} from '../lib/adminConfig';
+import {
+  createVipKey,
+  fetchAdminDashboardStats,
+  fetchLicenseEvents,
+  fetchVipKeys,
+  saveDailyOverride,
+  saveFreeOverrides,
+  setVipKeyActive,
+  type AdminDashboardStats,
+  type LicenseEventRow,
+  type VipKeyRow,
+} from '../lib/adminApi';
 import { ArtworkThumb } from './ArtworkThumb';
 import { LogoMark } from './Logo';
 
@@ -37,10 +59,11 @@ const ADMIN_EMAILS = new Set(
 );
 const VERIFY_ENDPOINT = env.VITE_LICENSE_VERIFY_URL || '/api/verify-license';
 
-type AdminTab = 'overview' | 'artworks' | 'licenses' | 'books' | 'marketing';
+type AdminTab = 'overview' | 'artworks' | 'licenses' | 'users' | 'books' | 'marketing';
 
 interface LicenseInspectResult {
   ok: boolean;
+  source?: 'gumroad' | 'vip';
   productType?: 'sanctuary' | 'flagshipBook';
   productId?: string;
   email?: string;
@@ -52,31 +75,69 @@ interface LicenseInspectResult {
 const QUICK_LINKS = [
   { label: 'Gumroad Products & Sales', url: 'https://app.gumroad.com/dashboard', tag: 'Revenue' },
   { label: 'Cloudflare Pages & Analytics', url: 'https://dash.cloudflare.com/', tag: 'Hosting' },
+  { label: 'Supabase Project Console', url: 'https://supabase.com/dashboard/project/nmgglkiefercmplzighp', tag: 'Database' },
   { label: 'Google Search Console', url: 'https://search.google.com/search-console?resource_id=sc-domain%3Asamaadhiya.com', tag: 'SEO' },
   { label: 'Bing Webmaster Tools', url: 'https://www.bing.com/webmasters/sitemaps?siteUrl=https://samaadhiya.com/', tag: 'SEO' },
   { label: 'Pinterest Business Board', url: 'https://www.pinterest.com/rasaldasanayake/mindful-mandala-coloring-samaadhiya/', tag: 'Social' },
   { label: 'Product Hunt Launch Draft', url: 'https://www.producthunt.com/posts/samaadhiya/edit', tag: 'Launch' },
 ];
 
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function formatDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export function AdminPage() {
   const userEmail = useStudioStore((s) => s.userEmail);
   const { artworks, collections } = useCatalog();
-  const { entitlements, isSanctuary } = useEntitlements();
+  const { freeOverrides, dailyOverride } = useAdminConfig();
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  // Artworks filter state
+  // Phase 2 live Supabase data
+  const [loadingLive, setLoadingLive] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [userStats, setUserStats] = useState<AdminDashboardStats | null>(null);
+  const [vipKeys, setVipKeys] = useState<VipKeyRow[]>([]);
+  const [licenseEvents, setLicenseEvents] = useState<LicenseEventRow[]>([]);
+
+  // Artworks filter & override state
   const [search, setSearch] = useState('');
   const [countryFilter, setCountryFilter] = useState<string>('all');
   const [tierFilter, setTierFilter] = useState<'all' | Tier>('all');
   const [accessFilter, setAccessFilter] = useState<'all' | 'free' | 'paid'>('all');
+  const [savingArtId, setSavingArtId] = useState<string | null>(null);
+  const [savingDaily, setSavingDaily] = useState(false);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   // Read-only License Key Inspector state
   const [inspectKey, setInspectKey] = useState('');
   const [inspecting, setInspecting] = useState(false);
   const [inspectResult, setInspectResult] = useState<LicenseInspectResult | null>(null);
+
+  // VIP Key Generator state
+  const [vipLabel, setVipLabel] = useState('');
+  const [vipEmail, setVipEmail] = useState('');
+  const [vipProduct, setVipProduct] = useState<'sanctuary' | 'flagshipBook'>('sanctuary');
+  const [vipCreating, setVipCreating] = useState(false);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [togglingVipCode, setTogglingVipCode] = useState<string | null>(null);
 
   // Enforce noindex, nofollow while on /admin
   useEffect(() => {
@@ -93,10 +154,47 @@ export function AdminPage() {
   const normalizedEmail = (userEmail ?? '').trim().toLowerCase();
   const isAuthorized = Boolean(normalizedEmail) && ADMIN_EMAILS.has(normalizedEmail);
 
-  const freeIds = useMemo(() => (artworks ? buildFreeArtworkIds(artworks) : new Set<string>()), [artworks]);
+  const loadLiveData = useCallback(async () => {
+    if (!isAuthorized) return;
+    setLoadingLive(true);
+    setLiveError(null);
+    const [statsRes, vipRes, eventsRes] = await Promise.all([
+      fetchAdminDashboardStats(),
+      fetchVipKeys(),
+      fetchLicenseEvents(50),
+      loadAdminConfig(true),
+    ]);
+    if (statsRes.data) setUserStats(statsRes.data);
+    setVipKeys(vipRes.data);
+    setLicenseEvents(eventsRes.data);
+    const firstErr = statsRes.error || vipRes.error || eventsRes.error;
+    if (firstErr) setLiveError(firstErr);
+    setLoadingLive(false);
+  }, [isAuthorized]);
+
+  useEffect(() => {
+    if (isAuthorized) {
+      void loadLiveData();
+    }
+  }, [isAuthorized, loadLiveData]);
+
+  const showNotice = (msg: string) => {
+    setActionNotice(msg);
+    window.setTimeout(() => setActionNotice((cur) => (cur === msg ? null : cur)), 3500);
+  };
+
+  const defaultFreeIds = useMemo(() => (artworks ? buildFreeArtworkIds(artworks) : new Set<string>()), [artworks]);
+  const freeIds = useMemo(
+    () => (artworks ? buildFreeArtworkIds(artworks, freeOverrides) : new Set<string>()),
+    [artworks, freeOverrides],
+  );
   const collectionMap = useMemo(() => new Map(collections.map((c) => [c.id, c])), [collections]);
-  const dailyMandala = useMemo(() => (artworks ? pickDailyMandala(artworks) : undefined), [artworks]);
-  const localSavedCount = useMemo(() => Object.keys(loadAllSaved()).length, []);
+  const todayKey = todayLocalDateKey();
+  const dailyMandala = useMemo(
+    () => (artworks ? pickDailyMandala(artworks, new Date(), dailyOverride) : undefined),
+    [artworks, dailyOverride],
+  );
+  const isDailyOverriddenToday = Boolean(dailyOverride && dailyOverride.date === todayKey);
 
   const stats = useMemo(() => {
     const list = artworks ?? [];
@@ -106,8 +204,10 @@ export function AdminPage() {
       if (isPremiumArtwork(a, freeIds)) paid++;
       else free++;
     }
-    return { total: list.length, free, paid };
-  }, [artworks, freeIds]);
+    return { total: list.length, free, paid, overrideCount: Object.keys(freeOverrides).length };
+  }, [artworks, freeIds, freeOverrides]);
+
+  const activeVipCount = useMemo(() => vipKeys.filter((k) => k.active).length, [vipKeys]);
 
   const filteredArtworks = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -138,6 +238,51 @@ export function AdminPage() {
     setAuthBusy(false);
   };
 
+  const handleToggleArtworkAccess = async (artworkId: string, currentlyPaid: boolean) => {
+    setSavingArtId(artworkId);
+    const nextMode: AccessOverride = currentlyPaid ? 'free' : 'paid';
+    const defaultIsFree = defaultFreeIds.has(artworkId);
+    const nextOverrides: Record<string, AccessOverride> = { ...freeOverrides };
+
+    // Keep config clean: remove override if toggling back to the default state
+    if ((nextMode === 'free' && defaultIsFree) || (nextMode === 'paid' && !defaultIsFree)) {
+      delete nextOverrides[artworkId];
+    } else {
+      nextOverrides[artworkId] = nextMode;
+    }
+
+    const { error } = await saveFreeOverrides(nextOverrides, dailyOverride);
+    setSavingArtId(null);
+    if (error) {
+      showNotice(`Could not save override: ${error}`);
+    } else {
+      showNotice(`Updated access live (${nextMode === 'free' ? 'Free' : 'Paid'}).`);
+    }
+  };
+
+  const handleResetAllOverrides = async () => {
+    setSavingArtId('__reset__');
+    const { error } = await saveFreeOverrides({}, dailyOverride);
+    setSavingArtId(null);
+    if (error) {
+      showNotice(`Could not reset overrides: ${error}`);
+    } else {
+      showNotice('Restored default 50/50 Free/Paid catalog split.');
+    }
+  };
+
+  const handleChangeDailyOverride = async (artworkId: string) => {
+    setSavingDaily(true);
+    const next = artworkId ? { date: todayKey, artworkId } : null;
+    const { error } = await saveDailyOverride(next, freeOverrides);
+    setSavingDaily(false);
+    if (error) {
+      showNotice(`Could not update Daily Mandala: ${error}`);
+    } else {
+      showNotice(next ? 'Updated Today’s Daily Mandala live.' : 'Restored automatic Daily Mandala.');
+    }
+  };
+
   const handleInspectLicense = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = inspectKey.trim();
@@ -148,7 +293,7 @@ export function AdminPage() {
       const res = await fetch(VERIFY_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId: '', licenseKey: clean }),
+        body: JSON.stringify({ productId: '', licenseKey: clean, dryRun: true }),
       });
       const data = (await res.json()) as LicenseInspectResult;
       setInspectResult(data);
@@ -156,6 +301,56 @@ export function AdminPage() {
       setInspectResult({ ok: false, error: 'Could not reach /api/verify-license.' });
     } finally {
       setInspecting(false);
+    }
+  };
+
+  const handleCreateVipKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVipCreating(true);
+    const variant = vipProduct === 'sanctuary' ? 'Complimentary VIP Sanctuary' : 'Complimentary PDF + Online';
+    const { data, error } = await createVipKey({
+      label: vipLabel,
+      recipientEmail: vipEmail,
+      productType: vipProduct,
+      variant,
+    });
+    setVipCreating(false);
+    if (error || !data) {
+      showNotice(`Could not create VIP key: ${error ?? 'Unknown error'}`);
+      return;
+    }
+    setVipKeys((prev) => [data, ...prev]);
+    setVipLabel('');
+    setVipEmail('');
+    showNotice(`Created VIP key ${data.code}`);
+  };
+
+  const handleToggleVipKey = async (row: VipKeyRow) => {
+    setTogglingVipCode(row.code);
+    const nextActive = !row.active;
+    const { error } = await setVipKeyActive(row.code, nextActive);
+    setTogglingVipCode(null);
+    if (error) {
+      showNotice(`Could not update VIP key: ${error}`);
+      return;
+    }
+    setVipKeys((prev) =>
+      prev.map((k) =>
+        k.code === row.code
+          ? { ...k, active: nextActive, revoked_at: nextActive ? null : new Date().toISOString() }
+          : k,
+      ),
+    );
+    showNotice(nextActive ? `Reactivated ${row.code}` : `Revoked ${row.code}`);
+  };
+
+  const handleCopyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      window.setTimeout(() => setCopiedCode((cur) => (cur === code ? null : cur)), 2000);
+    } catch {
+      showNotice('Copy failed — please select the key manually.');
     }
   };
 
@@ -202,8 +397,8 @@ export function AdminPage() {
           ) : (
             <div className="mt-5 space-y-4">
               <p className="text-xs leading-relaxed text-muted">
-                Sign in with your authorized owner Google account to manage artworks, inspect Gumroad licenses, and
-                monitor Samaadhiya’s live catalog.
+                Sign in with your authorized owner Google account to manage artworks, issue VIP keys, and monitor
+                Samaadhiya’s live catalog and cloud sync.
               </p>
               <button
                 type="button"
@@ -215,10 +410,7 @@ export function AdminPage() {
                 <span>{authBusy ? 'Redirecting to Google…' : 'Sign in with Google'}</span>
               </button>
               {authError && <p className="text-xs text-[#E8A592]">{authError}</p>}
-              <Link
-                to="/"
-                className="inline-block text-xs text-muted transition-colors hover:text-ink"
-              >
+              <Link to="/" className="inline-block text-xs text-muted transition-colors hover:text-ink">
                 Return to samaadhiya.com
               </Link>
             </div>
@@ -232,7 +424,13 @@ export function AdminPage() {
   const navItems: Array<{ id: AdminTab; label: string; icon: typeof LayoutDashboard; badge?: string }> = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'artworks', label: 'Artworks', icon: Palette, badge: String(stats.total) },
-    { id: 'licenses', label: 'License Inspector', icon: KeyRound },
+    { id: 'licenses', label: 'Licenses & VIP', icon: KeyRound, badge: String(vipKeys.length) },
+    {
+      id: 'users',
+      label: 'Users & Sync',
+      icon: Users,
+      badge: userStats ? String(userStats.total_users) : undefined,
+    },
     { id: 'books', label: 'Books & Gumroad', icon: BookOpen, badge: String(PRINTABLE_BOOKS.length) },
     { id: 'marketing', label: 'Marketing & SEO', icon: Globe },
   ];
@@ -251,11 +449,20 @@ export function AdminPage() {
             <LogoMark size={30} />
             <div className="leading-tight">
               <p className="font-serif text-lg text-ink">Samaadhiya Admin</p>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-accent">Phase 1 · Owner Console</p>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-accent">Phase 2 · Live Operations</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={loadingLive}
+              onClick={() => void loadLiveData()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink disabled:opacity-50"
+            >
+              <RefreshCw size={12} className={loadingLive ? 'animate-spin text-accent' : ''} />
+              <span className="hidden sm:inline">{loadingLive ? 'Syncing…' : 'Refresh'}</span>
+            </button>
             <Link
               to="/"
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
@@ -263,7 +470,7 @@ export function AdminPage() {
               <span>View Site</span>
               <ExternalLink size={12} />
             </Link>
-            <span className="hidden rounded-full bg-surface px-3 py-1.5 text-xs text-muted sm:inline">
+            <span className="hidden rounded-full bg-surface px-3 py-1.5 text-xs text-muted md:inline">
               {userEmail}
             </span>
             <button
@@ -312,63 +519,88 @@ export function AdminPage() {
 
         {/* Main Panel Content */}
         <main className="min-w-0 space-y-6">
+          {actionNotice && (
+            <div className="rounded-2xl border border-accent/40 bg-accent-soft/60 px-4 py-2.5 text-xs text-ink">
+              {actionNotice}
+            </div>
+          )}
+
+          {liveError && (
+            <div className="rounded-2xl border border-[#E8A592]/35 bg-surface px-4 py-3 text-xs text-[#E8A592]">
+              <strong>Live Supabase notice:</strong> {liveError}. If you haven’t run{' '}
+              <code className="text-ink">supabase/admin_phase2.sql</code> in Supabase SQL Editor yet, run it once and
+              click Refresh.
+            </div>
+          )}
+
           {/* TAB 1: OVERVIEW */}
           {tab === 'overview' && (
             <>
               <div>
                 <h1 className="font-serif text-3xl font-normal text-ink">Sanctuary Pulse</h1>
                 <p className="mt-1 text-xs text-muted">
-                  Live snapshot of Samaadhiya’s catalog, monetization setup, and operations links.
+                  Live snapshot of Samaadhiya’s catalog, signed-in cloud users, license activations, and VIP keys.
                 </p>
               </div>
 
-              {/* KPI Cards */}
+              {/* Live KPI Cards */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-3xl border border-line bg-surface p-5">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Mandala Archive</p>
                   <p className="mt-2 font-serif text-3xl text-ink">{stats.total}</p>
                   <p className="mt-1 text-xs text-muted">
                     {stats.free} Free · {stats.paid} Paid
+                    {stats.overrideCount > 0 && ` (${stats.overrideCount} live)`}
                   </p>
                 </div>
                 <div className="rounded-3xl border border-line bg-surface p-5">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">World Collections</p>
-                  <p className="mt-2 font-serif text-3xl text-ink">{collections.length}</p>
-                  <p className="mt-1 text-xs text-muted">Sri Lanka, Japan, Morocco, India, Mexico, Greece</p>
-                </div>
-                <div className="rounded-3xl border border-line bg-surface p-5">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Print Books</p>
-                  <p className="mt-2 font-serif text-3xl text-ink">{PRINTABLE_BOOKS.length}</p>
-                  <p className="mt-1 text-xs text-muted">1 Live on Gumroad · 4 Regional Folios</p>
-                </div>
-                <div className="rounded-3xl border border-line bg-surface p-5">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">This Device</p>
-                  <p className="mt-2 font-serif text-3xl text-ink">{localSavedCount}</p>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Signed-In Users</p>
+                  <p className="mt-2 font-serif text-3xl text-ink">
+                    {userStats ? userStats.total_users : '—'}
+                  </p>
                   <p className="mt-1 text-xs text-muted">
-                    {isSanctuary
-                      ? 'Sanctuary active'
-                      : entitlements.books['complex-mandalas-world']
-                        ? hasBookPdfAccess('complex-mandalas-world', entitlements)
-                          ? 'PDF Book unlocked'
-                          : 'Online E-Book unlocked'
-                        : 'Free tier active'}
+                    {userStats
+                      ? `${userStats.total_synced_artworks} synced arts · ${userStats.total_custom_palettes} palettes`
+                      : 'Loading Supabase metrics…'}
+                  </p>
+                </div>
+                <div className="rounded-3xl border border-line bg-surface p-5">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Verified Activations</p>
+                  <p className="mt-2 font-serif text-3xl text-ink">{licenseEvents.length}</p>
+                  <p className="mt-1 text-xs text-muted">
+                    {licenseEvents.filter((e) => e.source === 'gumroad').length} Gumroad ·{' '}
+                    {licenseEvents.filter((e) => e.source === 'vip').length} VIP
+                  </p>
+                </div>
+                <div className="rounded-3xl border border-line bg-surface p-5">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Active VIP Keys</p>
+                  <p className="mt-2 font-serif text-3xl text-ink">{activeVipCount}</p>
+                  <p className="mt-1 text-xs text-muted">
+                    {vipKeys.length} issued total · 1-click revoke
                   </p>
                 </div>
               </div>
 
-              {/* Daily Mandala + Quick Operations Links */}
+              {/* Daily Mandala Override + Quick Operations Links */}
               <div className="grid gap-5 lg:grid-cols-2">
                 {dailyMandala && (
                   <section className="rounded-3xl border border-line bg-surface p-6">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-accent">Today’s Daily Mandala</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-accent">Today’s Daily Mandala</p>
+                      {isDailyOverriddenToday && (
+                        <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-medium text-accent">
+                          Manual Override ({todayKey})
+                        </span>
+                      )}
+                    </div>
                     <div className="mt-4 flex items-center gap-5">
-                      <div className="h-28 w-28 shrink-0 rounded-2xl bg-bg p-2">
+                      <div className="h-24 w-24 shrink-0 rounded-2xl bg-bg p-2">
                         <ArtworkThumb
                           artwork={dailyMandala}
                           collection={collectionMap.get(dailyMandala.collectionId)}
                         />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <h2 className="truncate font-serif text-2xl text-ink">{dailyMandala.title}</h2>
                         <p className="mt-1 text-xs text-muted">
                           {collectionMap.get(dailyMandala.collectionId)?.country ?? dailyMandala.collectionId} ·{' '}
@@ -382,6 +614,34 @@ export function AdminPage() {
                           <ExternalLink size={11} />
                         </Link>
                       </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+                      <select
+                        aria-label="Override today's daily mandala"
+                        disabled={savingDaily}
+                        value={isDailyOverriddenToday ? dailyOverride?.artworkId ?? '' : ''}
+                        onChange={(e) => void handleChangeDailyOverride(e.target.value)}
+                        className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                      >
+                        <option value="">Automatic daily pick (default)</option>
+                        {(artworks ?? []).map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.title} ({a.complexityTier})
+                          </option>
+                        ))}
+                      </select>
+                      {isDailyOverriddenToday && (
+                        <button
+                          type="button"
+                          disabled={savingDaily}
+                          onClick={() => void handleChangeDailyOverride('')}
+                          className="inline-flex items-center gap-1 rounded-xl border border-line bg-bg px-3 py-2 text-xs text-muted hover:text-ink"
+                        >
+                          <RotateCcw size={12} />
+                          <span>Reset</span>
+                        </button>
+                      )}
                     </div>
                   </section>
                 )}
@@ -404,19 +664,76 @@ export function AdminPage() {
                   </div>
                 </section>
               </div>
+
+              {/* Recent License Activations Preview */}
+              <section className="rounded-3xl border border-line bg-surface p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-accent">Recent License Activations</p>
+                  <button
+                    type="button"
+                    onClick={() => setTab('licenses')}
+                    className="text-xs text-muted hover:text-ink"
+                  >
+                    Manage Licenses &amp; VIP →
+                  </button>
+                </div>
+                {licenseEvents.length === 0 ? (
+                  <p className="mt-3 text-xs text-muted">
+                    No activations recorded yet. Every Gumroad or VIP license redeemed on samaadhiya.com appears here
+                    automatically.
+                  </p>
+                ) : (
+                  <div className="mt-3 divide-y divide-line">
+                    {licenseEvents.slice(0, 5).map((ev) => (
+                      <div key={ev.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-ink">
+                            {ev.buyer_email || 'Guest'}{' '}
+                            <span className="font-mono text-[11px] font-normal text-faint">
+                              ({ev.license_key_masked})
+                            </span>
+                          </p>
+                          <p className="text-[11px] text-muted">
+                            {ev.product_type === 'sanctuary' ? 'Sanctuary' : 'Flagship E-Book'}
+                            {ev.variant ? ` · ${ev.variant}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-full bg-bg px-2.5 py-0.5 text-[10px] uppercase text-accent">
+                            {ev.source}
+                          </span>
+                          <span className="text-[11px] text-faint">{formatDateTime(ev.created_at)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             </>
           )}
 
-          {/* TAB 2: ARTWORKS MANAGER */}
+          {/* TAB 2: ARTWORKS & LIVE FREE/PAID MANAGER */}
           {tab === 'artworks' && (
             <>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h1 className="font-serif text-3xl font-normal text-ink">Artworks Archive</h1>
+                  <h1 className="font-serif text-3xl font-normal text-ink">Artworks &amp; Live Access</h1>
                   <p className="mt-1 text-xs text-muted">
-                    Showing {filteredArtworks.length} of {stats.total} mandalas ({stats.free} Free · {stats.paid} Paid)
+                    Showing {filteredArtworks.length} of {stats.total} mandalas ({stats.free} Free · {stats.paid} Paid).
+                    Toggle any artwork between Free and Paid live — no redeploy needed.
                   </p>
                 </div>
+                {stats.overrideCount > 0 && (
+                  <button
+                    type="button"
+                    disabled={savingArtId === '__reset__'}
+                    onClick={() => void handleResetAllOverrides()}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs text-muted hover:border-accent/40 hover:text-ink"
+                  >
+                    <RotateCcw size={12} />
+                    <span>Reset {stats.overrideCount} Overrides</span>
+                  </button>
+                )}
               </div>
 
               {/* Filter Bar */}
@@ -478,17 +795,26 @@ export function AdminPage() {
                   {filteredArtworks.map((art) => {
                     const col = collectionMap.get(art.collectionId);
                     const paid = isPremiumArtwork(art, freeIds);
+                    const isOverridden = Boolean(freeOverrides[art.id]);
+                    const busy = savingArtId === art.id;
                     return (
                       <div
                         key={art.id}
-                        className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-2/60"
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-2/60"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <div className="h-11 w-11 shrink-0 rounded-xl bg-bg p-1">
                             <ArtworkThumb artwork={art} collection={col} />
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate font-serif text-base text-ink">{art.title}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="truncate font-serif text-base text-ink">{art.title}</p>
+                              {isOverridden && (
+                                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[9px] uppercase tracking-wider text-accent">
+                                  Override
+                                </span>
+                              )}
+                            </div>
                             <p className="truncate text-[11px] text-muted">
                               {col?.country ?? art.collectionId} · {art.complexityTier} · {art.symmetryAxes}-fold ·{' '}
                               {art.regionCount} regions
@@ -496,16 +822,20 @@ export function AdminPage() {
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2.5">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleToggleArtworkAccess(art.id, paid)}
+                            title={paid ? 'Click to make Free' : 'Click to make Paid'}
+                            className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 ${
                               paid
-                                ? 'border border-accent/35 bg-accent-soft text-accent'
-                                : 'bg-bg text-muted'
+                                ? 'border border-accent/35 bg-accent-soft text-accent hover:bg-accent hover:text-[#1A1918]'
+                                : 'border border-line bg-bg text-muted hover:border-accent/40 hover:text-ink'
                             }`}
                           >
-                            {paid ? 'Paid' : 'Free'}
-                          </span>
+                            {busy ? 'Saving…' : paid ? 'Paid · Make Free' : 'Free · Make Paid'}
+                          </button>
                           <Link
                             to={`/art/${art.id}`}
                             className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1.5 text-[11px] text-ink hover:bg-bg"
@@ -525,24 +855,127 @@ export function AdminPage() {
             </>
           )}
 
-          {/* TAB 3: LIVE GUMROAD LICENSE INSPECTOR */}
+          {/* TAB 3: LICENSES, VIP KEYS & ACTIVATION LOG */}
           {tab === 'licenses' && (
             <>
               <div>
-                <h1 className="font-serif text-3xl font-normal text-ink">Gumroad License Inspector</h1>
+                <h1 className="font-serif text-3xl font-normal text-ink">Licenses &amp; Complimentary VIP Keys</h1>
                 <p className="mt-1 text-xs text-muted">
-                  Verify any customer’s Gumroad License Key live against <code className="text-ink">/api/verify-license</code>{' '}
-                  in read-only mode (does not alter your own browser entitlements).
+                  Issue complimentary VIP Sanctuary keys for reviewers, art therapists, or friends, inspect any key in
+                  read-only mode, and review real-time activations.
                 </p>
               </div>
 
+              {/* Complimentary VIP Key Generator */}
               <section className="rounded-3xl border border-line bg-surface p-6">
-                <form onSubmit={handleInspectLicense} className="flex flex-col gap-2.5 sm:flex-row">
+                <p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-accent">
+                  <Gift size={13} />
+                  <span>Generate Complimentary VIP Key</span>
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Recipients paste the generated <code className="text-ink">SAMA-VIP-…</code> key directly into{' '}
+                  <code className="text-ink">/books#activate</code> or <code className="text-ink">/sanctuary</code>.
+                </p>
+
+                <form onSubmit={handleCreateVipKey} className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  <input
+                    type="text"
+                    value={vipLabel}
+                    onChange={(e) => setVipLabel(e.target.value)}
+                    placeholder="Label (e.g. Art Therapist Gift)"
+                    className="rounded-2xl border border-line bg-bg px-3.5 py-2.5 text-xs text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+                  />
+                  <input
+                    type="email"
+                    value={vipEmail}
+                    onChange={(e) => setVipEmail(e.target.value)}
+                    placeholder="Recipient email (optional)"
+                    className="rounded-2xl border border-line bg-bg px-3.5 py-2.5 text-xs text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+                  />
+                  <select
+                    value={vipProduct}
+                    onChange={(e) => setVipProduct(e.target.value as 'sanctuary' | 'flagshipBook')}
+                    aria-label="VIP access level"
+                    className="rounded-2xl border border-line bg-bg px-3.5 py-2.5 text-xs text-ink focus:border-accent focus:outline-none"
+                  >
+                    <option value="sanctuary">Full Sanctuary (All 105 + PDFs)</option>
+                    <option value="flagshipBook">Flagship E-Book + PDF (53 plates)</option>
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={vipCreating}
+                    className="rounded-2xl bg-accent px-5 py-2.5 text-xs font-medium text-[#1A1918] disabled:opacity-50"
+                  >
+                    {vipCreating ? 'Generating…' : 'Generate VIP Key'}
+                  </button>
+                </form>
+
+                {vipKeys.length > 0 && (
+                  <div className="mt-5 divide-y divide-line rounded-2xl border border-line bg-bg/50">
+                    {vipKeys.map((row) => (
+                      <div
+                        key={row.code}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <code className="font-mono text-xs text-ink">{row.code}</code>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                row.active ? 'bg-accent-soft text-accent' : 'bg-surface-2 text-faint line-through'
+                              }`}
+                            >
+                              {row.active ? 'Active' : 'Revoked'}
+                            </span>
+                            <span className="text-[11px] text-faint">Uses: {row.uses_count}</span>
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-muted">
+                            {row.label}
+                            {row.recipient_email ? ` · ${row.recipient_email}` : ''} ·{' '}
+                            {row.product_type === 'sanctuary' ? 'Sanctuary' : 'Flagship Book'} · Created{' '}
+                            {formatDate(row.created_at)}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyCode(row.code)}
+                            className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[11px] text-ink hover:bg-surface-2"
+                          >
+                            {copiedCode === row.code ? <Check size={12} className="text-accent" /> : <Copy size={12} />}
+                            <span>{copiedCode === row.code ? 'Copied' : 'Copy'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={togglingVipCode === row.code}
+                            onClick={() => void handleToggleVipKey(row)}
+                            className="rounded-full border border-line px-3 py-1.5 text-[11px] text-muted hover:border-accent/40 hover:text-ink disabled:opacity-50"
+                          >
+                            {row.active ? 'Revoke' : 'Reactivate'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Read-Only Live License Inspector */}
+              <section className="rounded-3xl border border-line bg-surface p-6">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-accent">
+                  Live License Inspector (Read-Only)
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Checks any Gumroad or <code className="text-ink">SAMA-VIP-…</code> key via{' '}
+                  <code className="text-ink">/api/verify-license</code> with <code className="text-ink">dryRun: true</code>.
+                </p>
+                <form onSubmit={handleInspectLicense} className="mt-3 flex flex-col gap-2.5 sm:flex-row">
                   <input
                     type="text"
                     value={inspectKey}
                     onChange={(e) => setInspectKey(e.target.value)}
-                    placeholder="Paste customer Gumroad License Key…"
+                    placeholder="Paste Gumroad or SAMA-VIP-… license key…"
                     className="min-w-0 flex-1 rounded-2xl border border-line bg-bg px-4 py-2.5 font-mono text-xs text-ink placeholder:text-faint focus:border-accent focus:outline-none"
                   />
                   <button
@@ -550,7 +983,7 @@ export function AdminPage() {
                     disabled={inspecting || !inspectKey.trim()}
                     className="shrink-0 rounded-2xl bg-accent px-5 py-2.5 text-xs font-medium text-[#1A1918] disabled:opacity-45"
                   >
-                    {inspecting ? 'Checking Gumroad…' : 'Inspect Key'}
+                    {inspecting ? 'Checking…' : 'Inspect Key'}
                   </button>
                 </form>
 
@@ -566,7 +999,7 @@ export function AdminPage() {
                       <div className="space-y-1.5">
                         <p className="inline-flex items-center gap-1.5 font-medium text-accent">
                           <Check size={14} />
-                          <span>Valid &amp; Active License</span>
+                          <span>Valid &amp; Active ({inspectResult.source === 'vip' ? 'VIP Gift Key' : 'Gumroad'})</span>
                         </p>
                         <p>
                           <strong>Product:</strong>{' '}
@@ -576,17 +1009,12 @@ export function AdminPage() {
                         </p>
                         {inspectResult.email && (
                           <p>
-                            <strong>Buyer Email:</strong> {inspectResult.email}
+                            <strong>Recipient / Buyer:</strong> {inspectResult.email}
                           </p>
                         )}
                         {inspectResult.variant && (
                           <p>
-                            <strong>Gumroad Variant:</strong> {inspectResult.variant}
-                          </p>
-                        )}
-                        {inspectResult.recurrence && (
-                          <p>
-                            <strong>Recurrence:</strong> {inspectResult.recurrence}
+                            <strong>Variant:</strong> {inspectResult.variant}
                           </p>
                         )}
                         <p>
@@ -608,6 +1036,41 @@ export function AdminPage() {
                 )}
               </section>
 
+              {/* Activation Log */}
+              <section className="rounded-3xl border border-line bg-surface p-6">
+                <h2 className="font-serif text-xl text-ink">License Activation Log ({licenseEvents.length})</h2>
+                {licenseEvents.length === 0 ? (
+                  <p className="mt-2 text-xs text-muted">No verified license activations recorded yet.</p>
+                ) : (
+                  <div className="mt-4 divide-y divide-line">
+                    {licenseEvents.map((ev) => (
+                      <div key={ev.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-ink">
+                            {ev.buyer_email || 'Guest'}{' '}
+                            <span className="font-mono text-[11px] font-normal text-faint">
+                              {ev.license_key_masked}
+                            </span>
+                          </p>
+                          <p className="text-[11px] text-muted">
+                            {ev.product_type === 'sanctuary' ? 'Sanctuary' : 'Flagship Book'}
+                            {ev.variant ? ` · ${ev.variant}` : ''}
+                            {ev.recurrence ? ` · ${ev.recurrence}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-full bg-bg px-2.5 py-0.5 text-[10px] uppercase text-accent">
+                            {ev.source}
+                          </span>
+                          <span className="text-[11px] text-faint">{formatDateTime(ev.created_at)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Connected Gumroad Products */}
               <section className="rounded-3xl border border-line bg-surface p-6">
                 <h2 className="font-serif text-xl text-ink">Connected Gumroad Products</h2>
                 <div className="mt-4 space-y-2.5 text-xs">
@@ -641,27 +1104,77 @@ export function AdminPage() {
                       <ExternalLink size={12} />
                     </a>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-bg/70 px-4 py-3">
-                    <div>
-                      <p className="font-medium text-ink">Gift a Cup of Tea (Tip Jar)</p>
-                      <p className="text-[11px] text-faint">Pay-what-you-want ($5 / $9 / $15)</p>
-                    </div>
-                    <a
-                      href={GUMROAD_PRODUCTS.tipJar.permalink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-accent hover:underline"
-                    >
-                      <span>Open on Gumroad</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  </div>
                 </div>
               </section>
             </>
           )}
 
-          {/* TAB 4: BOOKS & GUMROAD CATALOG */}
+          {/* TAB 4: USERS & CLOUD SYNC */}
+          {tab === 'users' && (
+            <>
+              <div>
+                <h1 className="font-serif text-3xl font-normal text-ink">Users &amp; Cloud Sync</h1>
+                <p className="mt-1 text-xs text-muted">
+                  Privacy-respecting operational view of Supabase accounts and cloud-synced works.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-3xl border border-line bg-surface p-5">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Signed-In Accounts</p>
+                  <p className="mt-2 font-serif text-3xl text-ink">{userStats ? userStats.total_users : '—'}</p>
+                </div>
+                <div className="rounded-3xl border border-line bg-surface p-5">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Cloud-Synced Artworks</p>
+                  <p className="mt-2 font-serif text-3xl text-ink">
+                    {userStats ? userStats.total_synced_artworks : '—'}
+                  </p>
+                </div>
+                <div className="rounded-3xl border border-line bg-surface p-5">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-faint">Custom Palettes</p>
+                  <p className="mt-2 font-serif text-3xl text-ink">
+                    {userStats ? userStats.total_custom_palettes : '—'}
+                  </p>
+                </div>
+              </div>
+
+              <section className="overflow-hidden rounded-3xl border border-line bg-surface">
+                <div className="divide-y divide-line">
+                  {(userStats?.users ?? []).map((u) => (
+                    <div
+                      key={u.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-ink">{u.email || 'Anonymous user'}</p>
+                        <p className="mt-0.5 text-[11px] text-muted">
+                          Joined {formatDate(u.created_at)} · Last sign-in {formatDate(u.last_sign_in_at)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-bg px-3 py-1 text-[11px] text-muted">
+                          {u.artworks_count} {u.artworks_count === 1 ? 'artwork' : 'artworks'}
+                        </span>
+                        <span className="rounded-full bg-bg px-3 py-1 text-[11px] text-muted">
+                          {u.palettes_count} {u.palettes_count === 1 ? 'palette' : 'palettes'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                  {userStats && userStats.users.length === 0 && (
+                    <p className="p-8 text-center text-xs text-muted">No signed-in users yet.</p>
+                  )}
+                  {!userStats && (
+                    <p className="p-8 text-center text-xs text-muted">
+                      {loadingLive ? 'Loading Supabase user stats…' : 'Run admin_phase2.sql to enable live user stats.'}
+                    </p>
+                  )}
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* TAB 5: BOOKS & GUMROAD CATALOG */}
           {tab === 'books' && (
             <>
               <div>
@@ -681,9 +1194,7 @@ export function AdminPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
-                                book.gumroadUrl
-                                  ? 'bg-accent-soft text-accent'
-                                  : 'bg-bg text-muted'
+                                book.gumroadUrl ? 'bg-accent-soft text-accent' : 'bg-bg text-muted'
                               }`}
                             >
                               {book.gumroadUrl ? 'Live on Gumroad' : 'Coming Soon'}
@@ -735,7 +1246,7 @@ export function AdminPage() {
             </>
           )}
 
-          {/* TAB 5: MARKETING & SEO COMMAND CENTER */}
+          {/* TAB 6: MARKETING & SEO COMMAND CENTER */}
           {tab === 'marketing' && (
             <>
               <div>
