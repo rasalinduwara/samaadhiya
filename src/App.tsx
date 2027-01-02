@@ -28,6 +28,9 @@ const DigitalBookReader = lazy(() =>
 const SanctuaryPage = lazy(() =>
   import('./components/SanctuaryPage').then((m) => ({ default: m.SanctuaryPage })),
 );
+const AdminPage = lazy(() =>
+  import('./components/AdminPage').then((m) => ({ default: m.AdminPage })),
+);
 
 function RouteFallback() {
   return (
@@ -150,6 +153,7 @@ export function App() {
           <Route path="/books" element={<BooksShopPage />} />
           <Route path="/books/:bookId/read" element={<DigitalBookReader />} />
           <Route path="/sanctuary" element={<SanctuaryPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/collections/:countryId" element={<CollectionRoute />} />
           <Route path="/art/:artworkId" element={<ArtworkRoute />} />
           <Route path="/terms" element={<TermsPage />} />
