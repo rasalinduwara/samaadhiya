@@ -162,7 +162,7 @@ async function printFreeSample(artworkId: string, title: string, culturalNote?: 
 
 export function BooksShopPage() {
   const { artworks, collections } = useCatalog();
-  const { entitlements, isSanctuary } = useEntitlements();
+  const { entitlements, isSanctuary, hasBookPdfAccess } = useEntitlements();
   const [saved] = useState(() => loadAllSaved());
   const [selectedFormats, setSelectedFormats] = useState<Record<string, BookFormatId>>({
     'complex-mandalas-world': 'square',
@@ -210,13 +210,15 @@ export function BooksShopPage() {
             <ArrowLeft size={14} />
             <span>Back to Gallery</span>
           </Link>
-          <Link
-            to="/sanctuary"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
-          >
-            <Sparkles size={13} className="text-accent" />
-            <span>Or unlock every book with Sanctuary ($6/mo)</span>
-          </Link>
+          {!isSanctuary && (
+            <Link
+              to="/sanctuary"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+            >
+              <Sparkles size={13} className="text-accent" />
+              <span>Or unlock every book with Sanctuary ($6/mo)</span>
+            </Link>
+          )}
         </div>
 
         {/* Calm Editorial Hero */}
@@ -248,16 +250,23 @@ export function BooksShopPage() {
                   Ready to Color Online
                 </h2>
               </div>
-              <a
-                href="https://app.gumroad.com/library"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
-              >
-                <Download size={13} className="text-accent" />
-                <span>Download PDFs in Gumroad Library</span>
-                <ExternalLink size={11} />
-              </a>
+              {isSanctuary || unlockedBooks.some((b) => hasBookPdfAccess(b.id)) ? (
+                <a
+                  href="https://app.gumroad.com/library"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+                >
+                  <Download size={13} className="text-accent" />
+                  <span>Download PDFs in Gumroad Library</span>
+                  <ExternalLink size={11} />
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted">
+                  <Printer size={13} className="text-accent" />
+                  <span>Online Edition · Printable PDFs available below</span>
+                </span>
+              )}
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -295,6 +304,7 @@ export function BooksShopPage() {
         {(() => {
           const fmt = getFormat(flagship);
           const flagshipUnlocked = isBookUnlocked(flagship.id, entitlements);
+          const flagshipHasPdf = hasBookPdfAccess(flagship.id);
           return (
             <section
               aria-label="Flagship printable coloring book"
@@ -366,7 +376,19 @@ export function BooksShopPage() {
                         <Palette size={16} />
                         <span>Open E-Book · {flagship.artworkCount} Plates</span>
                       </Link>
-                      {flagship.gumroadUrl && (
+                      {flagship.gumroadUrl && fmt.access === 'pdf' && (
+                        <a
+                          href={flagship.gumroadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full border border-accent/50 bg-accent-soft/70 px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-accent"
+                        >
+                          <Download size={15} className="text-accent" />
+                          <span>Buy {fmt.shortLabel} · ${fmt.priceUsd}</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                      {flagshipHasPdf && (
                         <a
                           href="https://app.gumroad.com/library"
                           target="_blank"

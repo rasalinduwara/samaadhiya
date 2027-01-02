@@ -74,6 +74,25 @@ export function clearBookEntitlement(bookId: string): void {
   saveEntitlements({ ...cur, books: nextBooks });
 }
 
+/**
+ * True when the user has Printable PDF access for a book (via Sanctuary or a
+ * Square / A4 / Bundle PDF purchase). Online-only ($8) book licenses return false.
+ */
+export function hasBookPdfAccess(bookId: string, entitlements: StoredEntitlements): boolean {
+  if (entitlements.sanctuary?.active) return true;
+  const book = entitlements.books[bookId];
+  if (!book) return false;
+  const v = (book.variant ?? '').toLowerCase();
+  if (!v || v.includes('online')) return false;
+  return (
+    v.includes('square') ||
+    v.includes('a4') ||
+    v.includes('bundle') ||
+    v.includes('pdf') ||
+    v.includes('print')
+  );
+}
+
 export interface VerifyLicenseResult {
   ok: boolean;
   productType?: 'sanctuary' | 'flagshipBook';

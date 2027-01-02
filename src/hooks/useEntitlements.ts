@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ArtworkMeta } from '../types';
 import { useCatalog } from './useCatalog';
-import { loadEntitlements, type StoredEntitlements } from '../data/entitlements';
+import { hasBookPdfAccess, loadEntitlements, type StoredEntitlements } from '../data/entitlements';
 import { loadFills } from '../store/persistence';
 
 export const FREE_CUSTOM_SAVE_LIMIT = 3;
@@ -93,10 +93,29 @@ export function useEntitlements() {
 
   const isSanctuary = Boolean(entitlements.sanctuary?.active);
 
+  /**
+   * True when the user can print or download blank outlines for this artwork:
+   * - All free artworks (and grandfathered progress) are always printable
+   * - Sanctuary members and Printable PDF Edition buyers can print paid plates
+   * - $8 Online-only E-Book buyers can color & save watermarked colored PNGs,
+   *   but cannot print or download blank outlines of paid book plates.
+   */
+  const canPrintArtwork = (art: ArtworkMeta): boolean => {
+    if (!isPremiumArtwork(art, freeIds)) return true;
+    if (isSanctuary) return true;
+    if (hasBookPdfAccess('complex-mandalas-world', entitlements)) return true;
+    if (Object.keys(loadFills(art.id)).length > 0 && !entitlements.books['complex-mandalas-world']) {
+      return true;
+    }
+    return false;
+  };
+
   return {
     entitlements,
     isSanctuary,
     freeIds,
     isArtworkUnlocked: (art: ArtworkMeta) => isArtworkUnlocked(art, entitlements, freeIds),
+    canPrintArtwork,
+    hasBookPdfAccess: (bookId: string) => hasBookPdfAccess(bookId, entitlements),
   };
 }

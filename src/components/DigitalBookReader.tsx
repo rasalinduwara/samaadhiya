@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BookOpen,
   Check,
+  Download,
   ExternalLink,
   KeyRound,
   Lock,
@@ -29,7 +30,7 @@ import { LicenseActivateCard } from './LicenseActivateCard';
 export function DigitalBookReader() {
   const { bookId } = useParams<{ bookId: string }>();
   const { artworks, collections } = useCatalog();
-  const { entitlements, isSanctuary, isArtworkUnlocked } = useEntitlements();
+  const { entitlements, isSanctuary, isArtworkUnlocked, hasBookPdfAccess } = useEntitlements();
   const [saved] = useState(() => loadAllSaved());
   const [countryFilter, setCountryFilter] = useState<string>('all');
 
@@ -89,6 +90,7 @@ export function DigitalBookReader() {
   }
 
   const unlocked = isBookUnlocked(book.id, entitlements);
+  const hasPdf = hasBookPdfAccess(book.id);
   const freeSampleCount = useMemo(
     () => bookPlates.filter((a) => isArtworkUnlocked(a)).length,
     [bookPlates, isArtworkUnlocked],
@@ -131,7 +133,13 @@ export function DigitalBookReader() {
             {unlocked ? (
               <>
                 {isSanctuary ? <Sparkles size={13} /> : <Check size={13} />}
-                <span>{isSanctuary ? 'Unlocked via Sanctuary' : 'Unlocked via E-Book License'}</span>
+                <span>
+                  {isSanctuary
+                    ? 'Unlocked via Sanctuary'
+                    : hasPdf
+                      ? 'Unlocked · Printable PDF Edition'
+                      : 'Unlocked · Online E-Book'}
+                </span>
               </>
             ) : (
               <>
@@ -180,15 +188,26 @@ export function DigitalBookReader() {
                     <Palette size={16} />
                     <span>{coloredPlates > 0 ? 'Continue Coloring' : 'Start Plate 01'}</span>
                   </Link>
-                  <a
-                    href="https://app.gumroad.com/library"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-bg/60 px-5 py-2.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
-                  >
-                    <span>Download PDF from Gumroad Library</span>
-                    <ExternalLink size={12} />
-                  </a>
+                  {hasPdf ? (
+                    <a
+                      href="https://app.gumroad.com/library"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-bg/60 px-5 py-2.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
+                    >
+                      <Download size={13} className="text-accent" />
+                      <span>Download PDF from Gumroad Library</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  ) : (
+                    <Link
+                      to="/books"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-accent/40 bg-accent-soft/60 px-5 py-2.5 text-xs text-ink transition-colors hover:border-accent"
+                    >
+                      <Download size={13} className="text-accent" />
+                      <span>Buy Printable PDF Edition ($16+)</span>
+                    </Link>
+                  )}
                 </>
               ) : (
                 <>

@@ -67,8 +67,9 @@ export function SvgColoringStudio({
   collection?: WorldCollection;
 }) {
   const navigate = useNavigate();
-  const { isSanctuary, isArtworkUnlocked } = useEntitlements();
+  const { isSanctuary, isArtworkUnlocked, canPrintArtwork } = useEntitlements();
   const unlocked = isArtworkUnlocked(artwork);
+  const canPrint = canPrintArtwork(artwork);
   const [privacyVeil, setPrivacyVeil] = useState(false);
 
   const detail = getArtworkDetail(artwork.id, artwork.category, artwork.collectionId);
@@ -426,6 +427,19 @@ export function SvgColoringStudio({
     };
   }, [unlocked, showToast]);
 
+  // Block browser Ctrl/Cmd+P printing for Online-only E-Book buyers on paid plates
+  useEffect(() => {
+    if (!unlocked || canPrint) return;
+    const onPrintKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        showToast('Online E-Book edition — get a Printable PDF on Print Books to print');
+      }
+    };
+    window.addEventListener('keydown', onPrintKey, true);
+    return () => window.removeEventListener('keydown', onPrintKey, true);
+  }, [unlocked, canPrint, showToast]);
+
   const jumpTo = useCallback(
     (target?: ArtworkMeta) => {
       if (!target) return;
@@ -531,25 +545,43 @@ export function SvgColoringStudio({
       },
       {
         id: 'print-color',
-        label: 'Print-friendly PNG (colored)',
-        hint: 'Your colors on white paper',
-        run: async () => downloadBlob(await render(PRINT_COLORS), `${slug}-print.png`),
+        label: canPrint ? 'Print-friendly PNG (colored)' : 'Print-friendly PNG · Printable PDF',
+        hint: canPrint ? 'Your colors on white paper' : 'Upgrade to Printable PDF Edition or Sanctuary',
+        run: async () => {
+          if (!canPrint) {
+            navigate('/books');
+            return false;
+          }
+          downloadBlob(await render(PRINT_COLORS), `${slug}-print.png`);
+        },
       },
       {
         id: 'print-blank',
-        label: 'Blank outline PNG',
-        hint: 'Color it by hand, offline',
-        run: async () => downloadBlob(await render(PRINT_COLORS, true), `${slug}-outline.png`),
+        label: canPrint ? 'Blank outline PNG' : 'Blank outline PNG · Printable PDF',
+        hint: canPrint ? 'Color it by hand, offline' : 'Upgrade to Printable PDF Edition or Sanctuary',
+        run: async () => {
+          if (!canPrint) {
+            navigate('/books');
+            return false;
+          }
+          downloadBlob(await render(PRINT_COLORS, true), `${slug}-outline.png`);
+        },
       },
       {
         id: 'print',
-        label: 'Print…',
-        hint: 'Open the print dialog',
-        run: async () => printImage(await render(PRINT_COLORS), `Samaadhiya — ${artwork.title}`),
+        label: canPrint ? 'Print…' : 'Print… · Printable PDF',
+        hint: canPrint ? 'Open the print dialog' : 'Upgrade to Printable PDF Edition or Sanctuary',
+        run: async () => {
+          if (!canPrint) {
+            navigate('/books');
+            return false;
+          }
+          printImage(await render(PRINT_COLORS), `Samaadhiya — ${artwork.title}`);
+        },
       },
     ]);
     return () => setExportOptions([]);
-  }, [artwork.file, artwork.id, artwork.title, setExportOptions, showToast, unlocked, isSanctuary, navigate]);
+  }, [artwork.file, artwork.id, artwork.title, setExportOptions, showToast, unlocked, isSanctuary, canPrint, navigate]);
 
   const filledCount = Object.keys(fills).length;
   const progress = Math.min(100, Math.round((filledCount / Math.max(1, artwork.regionCount)) * 100));
