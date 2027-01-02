@@ -240,3 +240,9 @@ end;
 $$;
 
 grant execute on function public.get_admin_dashboard_stats() to authenticated;
+
+-- 7. Explicit table-level privileges (protected by RLS policies above)
+grant select on public.admin_config to anon, authenticated;
+grant insert, update, delete on public.admin_config to authenticated;
+grant select, insert, update, delete on public.vip_keys to authenticated;
+grant select, delete on public.license_events to authenticated;
